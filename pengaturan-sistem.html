@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Sistem — SIGURU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body>
+  <div id="app-shell-root"></div>
+
+  <div id="page-content" class="hidden space-y-5 morph-panel">
+
+    <section class="flat-card p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Konfigurasi Database, TTD Kepsek &amp; Sistem</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Kelola identitas sekolah, kop surat, TTD Kepala Sekolah, Drive, kurikulum &amp; endpoint API.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-setup-sheets" class="flat-btn flat-btn-info text-xs">Sinkronkan Sheet DB</button>
+          <button type="button" id="btn-save-top" class="flat-btn flat-btn-primary text-xs">Simpan Perubahan</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 text-xs">
+        <a href="#sec-identitas" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">1. Identitas &amp; Kop</a>
+        <a href="#sec-ttd-kepsek" class="flat-btn flat-btn-soft py-1.5 px-3 text-xs">2. TTD Kepala Sekolah</a>
+        <a href="#sec-drive-api" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">3. Drive &amp; API</a>
+        <a href="#sec-kurikulum" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">4. Kurikulum &amp; TA</a>
+      </div>
+    </section>
+
+    <form id="form-pengaturan" class="space-y-5">
+
+      <!-- 1. IDENTITAS SEKOLAH & KOP SURAT -->
+      <section id="sec-identitas" class="flat-card p-5 space-y-4">
+        <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">1. Identitas Sekolah &amp; Kop Surat</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="flat-label" for="p-sekolah">Nama Instansi / Sekolah</label>
+            <input id="p-sekolah" type="text" required class="flat-input">
+          </div>
+          <div>
+            <label class="flat-label" for="p-logo">URL Logo Sekolah (atau ID Drive)</label>
+            <div class="flex gap-2">
+              <input id="p-logo" type="text" class="flat-input font-mono-code text-xs" placeholder="https://drive.google.com/...">
+              <label class="flat-btn flat-btn-secondary text-xs cursor-pointer shrink-0">
+                Upload <input id="f-logo" type="file" accept="image/*" class="hidden">
+              </label>
+            </div>
+            <div id="preview-logo" class="mt-2 p-2 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center min-h-[48px]"></div>
+          </div>
+          <div>
+            <label class="flat-label" for="p-alamat">Alamat Sekolah (Cadangan Kop)</label>
+            <input id="p-alamat" type="text" class="flat-input" placeholder="Jl. Pendidikan No. 1...">
+          </div>
+          <div>
+            <label class="flat-label" for="p-kontak">Kontak / Telp / Email Sekolah</label>
+            <input id="p-kontak" type="text" class="flat-input" placeholder="Telp. ... | info@sekolah.sch.id">
+          </div>
+          <div>
+            <label class="flat-label" for="p-kepsek">Nama Kepala Sekolah (TTD PDF Kiri)</label>
+            <input id="p-kepsek" type="text" class="flat-input" placeholder="Nama lengkap & gelar">
+          </div>
+          <div>
+            <label class="flat-label" for="p-nip-kepsek">NIP Kepala Sekolah</label>
+            <input id="p-nip-kepsek" type="text" class="flat-input font-mono-code" placeholder="NIP atau -">
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <label class="flat-label mb-0" for="p-kop">Kop Surat Laporan (URL Gambar / Teks)</label>
+            <label class="flat-btn flat-btn-info text-[11px] py-1 px-2.5 cursor-pointer">
+              Unggah Gambar Kop <input id="f-kop" type="file" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <textarea id="p-kop" rows="3" class="flat-textarea font-mono-code text-xs" placeholder="URL gambar banner kop surat atau teks kop multi-baris..."></textarea>
+          <div id="preview-kop" class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center min-h-[56px] flex items-center justify-center"></div>
+        </div>
+      </section>
+
+      <!-- 2. MENU TTD KEPALA SEKOLAH -->
+      <section id="sec-ttd-kepsek" class="flat-card p-5 space-y-4 border-l-4 border-l-[#0F766E]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">2. Tanda Tangan &amp; Stempel Kepala Sekolah (Dokumen PDF)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Otomatis disematkan di sisi kiri seluruh PDF Rekap Absen dan Hasil Jurnal yang mencantumkan TTD Kepala Sekolah.</p>
+          </div>
+          <span class="flat-badge badge-ok">TTD Dokumen Resmi</span>
+        </div>
+
+        <div class="morph-seg-track" id="ttd-kepsek-mode-tabs">
+          <button type="button" data-ttd-mode="URL" class="morph-seg-btn active">URL / ID Google Drive</button>
+          <button type="button" data-ttd-mode="UPLOAD" class="morph-seg-btn">Upload PNG / Gambar</button>
+          <button type="button" data-ttd-mode="DRAW" class="morph-seg-btn">Gambar TTD Langsung</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <div class="md:col-span-7 space-y-3">
+            <div id="panel-ttd-url" class="space-y-2 morph-panel">
+              <label class="flat-label" for="p-ttd-kepsek">URL / File ID Drive TTD Kepala Sekolah</label>
+              <input id="p-ttd-kepsek" type="text" class="flat-input font-mono-code text-xs" placeholder="https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-ttd-default" class="flat-btn flat-btn-soft text-xs py-1.5 px-3">Gunakan Default URL</button>
+                <button type="button" id="btn-ttd-clear-url" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Kosongkan (-)</button>
+              </div>
+              <p class="text-[11px] text-slate-500">Default: <code class="font-mono-code text-slate-700 break-all">https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI</code></p>
+            </div>
+
+            <div id="panel-ttd-upload" class="hidden space-y-2 morph-panel">
+              <label class="evidence-dropzone">
+                <div class="text-xs font-bold text-sky-900">Pilih Gambar TTD / Stempel (PNG Transparan disarankan)</div>
+                <div class="text-[11px] text-slate-500 mt-1">Otomatis diunggah ke folder Drive AsetSekolah saat Anda klik Simpan</div>
+                <input id="f-ttd-kepsek" type="file" accept="image/*" class="hidden">
+              </label>
+            </div>
+
+            <div id="panel-ttd-draw" class="hidden ttd-card space-y-2 morph-panel">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-indigo-950">Goreskan TTD Kepala Sekolah pada kanvas:</span>
+                <button type="button" id="btn-clear-kepsek-canvas" class="flat-btn flat-btn-danger text-[11px] py-1 px-2.5">Ulangi</button>
+              </div>
+              <div class="ttd-canvas-box p-2 flex justify-center">
+                <canvas id="canvas-ttd-kepsek" width="360" height="130" class="w-full max-w-[360px] h-[130px] touch-none cursor-crosshair"></canvas>
+              </div>
+              <p class="text-[11px] text-indigo-800">Hasil kanvas PNG akan tersimpan aman ke Drive saat tombol Simpan Perubahan ditekan.</p>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 space-y-1.5">
+            <div class="flat-label mb-0">Pratinjau TTD Kepala Sekolah di Dokumen</div>
+            <div id="preview-ttd-kepsek" class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center min-h-[116px] flex items-center justify-center"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INTEGRASI DRIVE & ENDPOINT -->
+      <section id="sec-drive-api" class="flat-card p-5 space-y-4">
+        <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">3. Integrasi Google Drive, Tautan &amp; Endpoint API</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="flat-label" for="p-folder">Folder ID Google Drive</label>
+            <input id="p-folder" type="text" class="flat-input font-mono-code text-xs">
+          </div>
+          <div>
+            <label class="flat-label" for="p-link-absen">Sumber Data Hasil Absen</label>
+            <input id="p-link-absen" type="text" class="flat-input font-mono-code text-xs">
+          </div>
+          <div>
+            <label class="flat-label" for="p-link-jurnal">Sumber Data Hasil Jurnal</label>
+            <input id="p-link-jurnal" type="text" class="flat-input font-mono-code text-xs">
+          </div>
+          <div>
+            <label class="flat-label" for="p-exec-url">Override Web App /exec (Lokal Browser)</label>
+            <div class="flex gap-2">
+              <input id="p-exec-url" type="url" class="flat-input font-mono-code text-xs" placeholder="https://script.google.com/macros/s/.../exec">
+              <button type="button" id="btn-test-api" class="flat-btn flat-btn-secondary text-xs shrink-0">Uji API</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. KURIKULUM & DATA AKADEMIK -->
+      <section id="sec-kurikulum" class="flat-card p-5 space-y-4">
+        <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">4. Parameter Kurikulum &amp; Akademik (1 nilai per baris)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <div class="flex justify-between mb-1">
+              <label class="flat-label mb-0" for="p-mapel">Mata Pelajaran</label>
+              <span id="cnt-mapel" class="flat-badge badge-info">0</span>
+            </div>
+            <textarea id="p-mapel" rows="8" class="flat-textarea text-xs"></textarea>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1">
+              <label class="flat-label mb-0" for="p-kelas">Rombel / Kelas</label>
+              <span id="cnt-kelas" class="flat-badge badge-ok">0</span>
+            </div>
+            <textarea id="p-kelas" rows="8" class="flat-textarea text-xs"></textarea>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="flat-label mb-0" for="p-ta">Daftar Tahun Ajaran</label>
+                <span id="cnt-ta" class="flat-badge badge-warn">0</span>
+              </div>
+              <textarea id="p-ta" rows="4" class="flat-textarea text-xs"></textarea>
+            </div>
+            <div>
+              <label class="flat-label" for="p-ta-aktif">Tahun Ajaran Aktif</label>
+              <select id="p-ta-aktif" class="flat-select font-bold"></select>
+            </div>
+            <div>
+              <label class="flat-label" for="p-sem-aktif">Semester Aktif</label>
+              <select id="p-sem-aktif" class="flat-select font-bold">
+                <option value="Ganjil">Ganjil</option>
+                <option value="Genap">Genap</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex justify-end gap-3">
+        <button type="button" id="btn-reload" class="flat-btn flat-btn-secondary">Muat Ulang</button>
+        <button type="submit" class="flat-btn flat-btn-primary px-7">Simpan Semua Pengaturan</button>
+      </div>
+    </form>
+
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script>
+    (async function () {
+      var user = await AppCore.requireAuthPage(['Admin']);
+      if (!user) return;
+
+      var pendingFiles = { logoFile: null, kopFile: null, ttdKepsekFile: null };
+      var defaultTtdUrl = (window.APP_CONFIG && window.APP_CONFIG.DEFAULT_TTD_KEPSEK_URL) || 'https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI';
+      var ttdKepsekPad = AppCore.createSignaturePad('canvas-ttd-kepsek');
+      var ttdMode = 'URL';
+      var clearTtdFlag = false;
+
+      function setTtdMode(mode) {
+        ttdMode = mode;
+        document.querySelectorAll('#ttd-kepsek-mode-tabs [data-ttd-mode]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-ttd-mode') === mode);
+        });
+        document.getElementById('panel-ttd-url').classList.toggle('hidden', mode !== 'URL');
+        document.getElementById('panel-ttd-upload').classList.toggle('hidden', mode !== 'UPLOAD');
+        document.getElementById('panel-ttd-draw').classList.toggle('hidden', mode !== 'DRAW');
+      }
+      document.querySelectorAll('#ttd-kepsek-mode-tabs [data-ttd-mode]').forEach(function (b) {
+        b.addEventListener('click', function () { setTtdMode(b.getAttribute('data-ttd-mode')); });
+      });
+
+      document.getElementById('btn-ttd-default').addEventListener('click', function () {
+        clearTtdFlag = false;
+        pendingFiles.ttdKepsekFile = null;
+        ttdKepsekPad.clear();
+        document.getElementById('p-ttd-kepsek').value = defaultTtdUrl;
+        renderPreview('preview-ttd-kepsek', defaultTtdUrl, null);
+        AppCore.showToast('URL default TTD Kepsek dipasang (klik Simpan untuk menerapkan).', 'info');
+      });
+      document.getElementById('btn-ttd-clear-url').addEventListener('click', function () {
+        clearTtdFlag = true;
+        pendingFiles.ttdKepsekFile = null;
+        ttdKepsekPad.clear();
+        document.getElementById('p-ttd-kepsek').value = '-';
+        renderPreview('preview-ttd-kepsek', '', null);
+      });
+      document.getElementById('btn-clear-kepsek-canvas').addEventListener('click', function () {
+        ttdKepsekPad.clear();
+        renderPreview('preview-ttd-kepsek', document.getElementById('p-ttd-kepsek').value.trim(), null);
+      });
+
+      AppCore.renderAppShell({
+        user: user,
+        title: 'Pengaturan Sistem',
+        subtitle: 'Konfigurasi database, kop surat, Drive & tahun ajaran aktif'
+      });
+
+      document.getElementById('p-exec-url').value = AppCore.getActiveWebAppUrl();
+
+      function updateCounts() {
+        var mp = document.getElementById('p-mapel').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+        var kl = document.getElementById('p-kelas').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+        var ta = document.getElementById('p-ta').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+        document.getElementById('cnt-mapel').textContent = mp.length + ' Mapel';
+        document.getElementById('cnt-kelas').textContent = kl.length + ' Kelas';
+        document.getElementById('cnt-ta').textContent = ta.length + ' TA';
+        var curTa = document.getElementById('p-ta-aktif').value;
+        AppCore.populateSelectEl('p-ta-aktif', ta, '-- Pilih TA Aktif --', curTa || ta[0] || '');
+      }
+
+      function renderPreview(containerId, val, pendingDataUrl) {
+        var box = document.getElementById(containerId);
+        if (!val || val === '-' || val.toUpperCase() === 'NONE') val = '';
+        var src = pendingDataUrl || AppCore.getDriveThumbUrl(val);
+        if (!val && !pendingDataUrl) {
+          box.innerHTML = '<span class="text-xs text-slate-400 italic">Belum diatur / Dinonaktifkan</span>';
+          return;
+        }
+        if (pendingDataUrl || /^(https?:|data:image\/)/i.test(val) || /^[a-zA-Z0-9_-]{20,}$/.test(val.trim())) {
+          box.innerHTML = '<img src="' + AppCore.escapeHtml(src) + '" class="max-h-24 object-contain" alt="Preview">';
+        } else {
+          box.innerHTML = '<div class="text-xs font-semibold text-slate-700 whitespace-pre-line">' + AppCore.escapeHtml(val) + '</div>';
+        }
+      }
+
+      function bindImagePicker(inputId, key, targetTextId, previewId) {
+        document.getElementById(inputId).addEventListener('change', function (ev) {
+          var file = ev.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (e) {
+            if (key === 'ttdKepsekFile') clearTtdFlag = false;
+            pendingFiles[key] = { name: file.name, mimeType: file.type, base64: e.target.result };
+            if (previewId) renderPreview(previewId, '', e.target.result);
+            AppCore.showToast('Berkas "' + file.name + '" siap diunggah saat Simpan.', 'info');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      bindImagePicker('f-logo', 'logoFile', 'p-logo', 'preview-logo');
+      bindImagePicker('f-kop', 'kopFile', 'p-kop', 'preview-kop');
+      bindImagePicker('f-ttd-kepsek', 'ttdKepsekFile', 'p-ttd-kepsek', 'preview-ttd-kepsek');
+
+      ['p-mapel', 'p-kelas', 'p-ta'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', updateCounts);
+      });
+      document.getElementById('p-logo').addEventListener('input', function () { renderPreview('preview-logo', this.value.trim(), null); });
+      document.getElementById('p-kop').addEventListener('input', function () { renderPreview('preview-kop', this.value.trim(), null); });
+      document.getElementById('p-ttd-kepsek').addEventListener('input', function () {
+        var v = this.value.trim();
+        clearTtdFlag = (v === '-' || v.toUpperCase() === 'NONE');
+        renderPreview('preview-ttd-kepsek', v, null);
+      });
+
+      document.getElementById('btn-test-api').addEventListener('click', async function () {
+        var val = document.getElementById('p-exec-url').value.trim();
+        if (val && !AppCore.setWebAppUrlOverride(val)) {
+          AppCore.showToast('Format URL /exec tidak valid.', 'error');
+          return;
+        }
+        AppCore.showLoading('Menguji koneksi ke backend...');
+        try {
+          var t0 = Date.now();
+          var h = await AppCore.apiCall('health', {}, { method: 'GET' });
+          AppCore.hideLoading();
+          if (h && h.ok) AppCore.showToast('Terhubung! Schema v' + h.schemaVersion + ' (' + (Date.now() - t0) + ' ms).', 'success');
+          else throw new Error((h && h.error) || 'Respon tidak valid.');
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      async function loadSettings() {
+        AppCore.showLoading('Memuat pengaturan...');
+        try {
+          var res = await AppCore.apiCall('getPengaturan', {}, { bypassCache: true });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal memuat pengaturan.');
+          var p = res.pengaturan || {};
+          AppCore.updateShellBranding(p);
+          document.getElementById('p-sekolah').value = p.namaSekolah || '';
+          document.getElementById('p-logo').value = p.logoUrl || '';
+          document.getElementById('p-alamat').value = p.alamatSekolah || '';
+          document.getElementById('p-kontak').value = p.kontakSekolah || '';
+          document.getElementById('p-kepsek').value = p.kepalaSekolah || '';
+          document.getElementById('p-nip-kepsek').value = p.nipKepalaSekolah || '';
+          var ttdVal = p.ttdKepsekDisabled ? '-' : (p.ttdKepalaSekolah || defaultTtdUrl);
+          clearTtdFlag = !!p.ttdKepsekDisabled;
+          document.getElementById('p-kop').value = p.kopSurat || '';
+          document.getElementById('p-ttd-kepsek').value = ttdVal;
+          document.getElementById('p-folder').value = p.folderIdDrive || '';
+          document.getElementById('p-link-absen').value = p.linkHasilAbsen || '';
+          document.getElementById('p-link-jurnal').value = p.linkHasilJurnal || '';
+          document.getElementById('p-mapel').value = (p.mapelList || []).join('\n');
+          document.getElementById('p-kelas').value = (p.kelasList || []).join('\n');
+          document.getElementById('p-ta').value = (p.taList || []).join('\n');
+          updateCounts();
+          if (p.tahunAjaranAktif) document.getElementById('p-ta-aktif').value = p.tahunAjaranAktif;
+          if (p.semesterAktif) document.getElementById('p-sem-aktif').value = p.semesterAktif;
+          renderPreview('preview-logo', p.logoUrl || '', null);
+          renderPreview('preview-kop', p.kopSurat || '', null);
+          renderPreview('preview-ttd-kepsek', p.ttdKepsekDisabled ? '' : ttdVal, null);
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        } finally {
+          AppCore.hideLoading();
+        }
+      }
+
+      async function saveAll(e) {
+        if (e) e.preventDefault();
+        var execOverride = document.getElementById('p-exec-url').value.trim();
+        if (execOverride && !AppCore.setWebAppUrlOverride(execOverride)) {
+          AppCore.showToast('Format URL Web App /exec tidak valid.', 'error');
+          return;
+        }
+        var ttdUpload = pendingFiles.ttdKepsekFile;
+        if (!ttdUpload && ttdMode === 'DRAW' && !ttdKepsekPad.isEmpty()) {
+          clearTtdFlag = false;
+          ttdUpload = {
+            name: 'ttd_kepsek_' + Date.now() + '.png',
+            mimeType: 'image/png',
+            base64: ttdKepsekPad.toDataUrl()
+          };
+        }
+        var rawTtdInput = document.getElementById('p-ttd-kepsek').value.trim();
+        var isExplicitClear = clearTtdFlag || rawTtdInput === '-' || rawTtdInput.toUpperCase() === 'NONE';
+        var payload = {
+          namaSekolah: document.getElementById('p-sekolah').value.trim(),
+          logoUrl: document.getElementById('p-logo').value.trim(),
+          alamatSekolah: document.getElementById('p-alamat').value.trim(),
+          kontakSekolah: document.getElementById('p-kontak').value.trim(),
+          kepalaSekolah: document.getElementById('p-kepsek').value.trim(),
+          nipKepalaSekolah: document.getElementById('p-nip-kepsek').value.trim(),
+          kopSurat: document.getElementById('p-kop').value.trim(),
+          ttdKepalaSekolah: isExplicitClear ? '-' : (rawTtdInput || defaultTtdUrl),
+          clearTtdKepsek: !ttdUpload && isExplicitClear,
+          folderIdDrive: document.getElementById('p-folder').value.trim(),
+          linkHasilAbsen: document.getElementById('p-link-absen').value.trim(),
+          linkHasilJurnal: document.getElementById('p-link-jurnal').value.trim(),
+          mapelList: document.getElementById('p-mapel').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+          kelasList: document.getElementById('p-kelas').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+          taList: document.getElementById('p-ta').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+          tahunAjaranAktif: document.getElementById('p-ta-aktif').value,
+          semesterAktif: document.getElementById('p-sem-aktif').value,
+          logoFile: pendingFiles.logoFile,
+          kopFile: pendingFiles.kopFile,
+          ttdKepsekFile: ttdUpload
+        };
+
+        AppCore.showLoading('Menyimpan pengaturan sistem...');
+        try {
+          var res = await AppCore.apiCall('savePengaturan', { pengaturan: payload });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan pengaturan.');
+          pendingFiles = { logoFile: null, kopFile: null, ttdKepsekFile: null };
+          ttdKepsekPad.clear();
+          setTtdMode('URL');
+          AppCore.updateShellBranding(res.pengaturan);
+          AppCore.showToast(res.message, 'success');
+          await loadSettings();
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        } finally {
+          AppCore.hideLoading();
+        }
+      }
+
+      document.getElementById('form-pengaturan').addEventListener('submit', saveAll);
+      document.getElementById('btn-save-top').addEventListener('click', saveAll);
+      document.getElementById('btn-reload').addEventListener('click', loadSettings);
+
+      document.getElementById('btn-setup-sheets').addEventListener('click', async function () {
+        AppCore.showLoading('Memverifikasi & menyinkronkan sheet database...');
+        try {
+          var res = await AppCore.apiCall('setupSheets', {});
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal sinkronisasi sheet.');
+          AppCore.showToast(res.message + (res.createdSheets && res.createdSheets.length ? (' Sheet baru: ' + res.createdSheets.join(', ')) : ''), 'success');
+        } catch (err) { AppCore.showToast(err.message, 'error'); }
+        finally { AppCore.hideLoading(); }
+      });
+
+      window.addEventListener('hashchange', function () {
+        var h = window.location.hash || '';
+        document.querySelectorAll('#app-sidebar [data-nav-href]').forEach(function (a) {
+          var target = 'pengaturan-sistem.html' + h;
+          a.classList.toggle('active', a.getAttribute('data-nav-href') === target);
+        });
+      });
+
+      await loadSettings();
+      if (window.location.hash === '#sec-ttd-kepsek') {
+        var secTtd = document.getElementById('sec-ttd-kepsek');
+        if (secTtd) setTimeout(function () { secTtd.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+      }
+    })();
+  </script>
+</body>
+</html>

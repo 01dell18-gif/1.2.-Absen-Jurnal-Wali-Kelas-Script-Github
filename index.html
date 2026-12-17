@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGURU — Sistem Informasi Guru, Absensi &amp; Jurnal KBM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body class="min-h-[100dvh] flex flex-col bg-[#F6F8FA] pb-20 lg:pb-0">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 no-underline min-w-0">
+        <img id="pub-logo" src="" alt="Logo" class="w-9 h-9 rounded-lg object-contain bg-slate-50 border border-slate-200 p-0.5 hidden shrink-0">
+        <div class="min-w-0">
+          <div id="pub-school-name" class="font-extrabold text-slate-900 text-sm sm:text-base truncate">SIGURU — Portal Sekolah</div>
+          <div class="text-[11px] text-teal-700 font-semibold hidden sm:block">Sistem Absensi Murid &amp; Jurnal KBM</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="rekap-absen.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Rekap Absen</a>
+        <a href="hasil-jurnal.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Hasil Jurnal</a>
+        <a id="btn-auth-action" href="login.html" class="flat-btn flat-btn-primary text-xs py-2 px-3.5">Masuk Sistem</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 edu-hero-surface py-8 px-4">
+    <div class="max-w-6xl mx-auto space-y-6 morph-panel">
+
+      <!-- Hero Banner -->
+      <section class="rounded-2xl bg-[#0F766E] text-white p-6 sm:p-8 border border-[#115E59] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span id="pub-academic-badge">Portal Transparansi Akademik</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Portal Presensi Murid &amp; Jurnal Mengajar Guru (<span id="pub-hero-school">SIGURU</span>)
+          </h1>
+          <p class="text-xs sm:text-sm text-teal-100 leading-relaxed">
+            Pantau rekapitulasi kehadiran siswa serta laporan kegiatan belajar mengajar (KBM) secara real-time, terstruktur, dan siap cetak dokumen PDF resmi sekolah.
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-2">
+            <a id="hero-primary-cta" href="login.html" class="flat-btn bg-white text-teal-900 hover:bg-teal-50 text-xs sm:text-sm font-bold">
+              Masuk Portal Guru / Murid / Admin
+            </a>
+            <a href="rekap-absen.html" class="flat-btn bg-teal-900/60 text-white border border-white/25 hover:bg-teal-900 text-xs sm:text-sm">
+              Lihat Rekap Absen Publik
+            </a>
+            <a href="hasil-jurnal.html" class="flat-btn bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs sm:text-sm font-bold">
+              Lihat Hasil Jurnal Guru
+            </a>
+          </div>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-xl p-4 w-full lg:w-72 space-y-2 text-xs">
+          <div class="font-bold text-teal-100 uppercase tracking-wider text-[11px]">Status Koneksi Server</div>
+          <div id="pub-server-status" class="font-semibold text-white">Menghubungkan ke Apps Script...</div>
+          <div id="pub-today-summary" class="text-teal-100 text-[11px] leading-relaxed">-</div>
+        </div>
+      </section>
+
+      <!-- KPI Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 morph-stagger">
+        <div class="flat-card morph-tile p-4 border-l-4 border-l-[#0369A1]">
+          <div class="text-xs font-bold text-slate-500">Total Murid Terdaftar</div>
+          <div id="stat-murid" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">-</div>
+          <div class="text-[11px] text-sky-700 font-semibold mt-1">Siswa aktif sekolah</div>
+        </div>
+        <div class="flat-card morph-tile p-4 border-l-4 border-l-[#0F766E]">
+          <div class="text-xs font-bold text-slate-500">Dewan Guru</div>
+          <div id="stat-guru" class="text-2xl sm:text-3xl font-extrabold text-teal-800 mt-1">-</div>
+          <div class="text-[11px] text-teal-700 font-semibold mt-1">Tenaga pendidik</div>
+        </div>
+        <div class="flat-card morph-tile p-4 border-l-4 border-l-[#6366F1]">
+          <div class="text-xs font-bold text-slate-500">Rombel / Kelas</div>
+          <div id="stat-kelas" class="text-2xl sm:text-3xl font-extrabold text-indigo-800 mt-1">-</div>
+          <div class="text-[11px] text-indigo-700 font-semibold mt-1">Rombongan belajar</div>
+        </div>
+        <div class="flat-card morph-tile p-4 border-l-4 border-l-[#D97706]">
+          <div class="text-xs font-bold text-slate-500">Mata Pelajaran</div>
+          <div id="stat-mapel" class="text-2xl sm:text-3xl font-extrabold text-amber-800 mt-1">-</div>
+          <div class="text-[11px] text-amber-700 font-semibold mt-1">Kurikulum aktif</div>
+        </div>
+      </section>
+
+      <!-- Module Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 morph-stagger">
+        <div class="flat-card morph-tile p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="flat-badge badge-ok">Akses Publik</span>
+            <h2 class="text-base font-extrabold text-slate-900">Rekap Absensi Siswa</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Lihat statistik kehadiran siswa (Hadir, Sakit, Izin, Alpa, Dispen) per kelas, mapel, semester, dan tahun ajaran serta ekspor ke PDF.
+            </p>
+          </div>
+          <a href="rekap-absen.html" class="flat-btn flat-btn-soft text-xs w-full">Buka Rekap Absen &rarr;</a>
+        </div>
+
+        <div class="flat-card morph-tile p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="flat-badge badge-info">Akses Publik</span>
+            <h2 class="text-base font-extrabold text-slate-900">Hasil Jurnal Mengajar</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Pantau materi pembelajaran harian, pertemuan ke-, ketercapaian target mengajar efektif, dan dokumentasi bukti kegiatan KBM.
+            </p>
+          </div>
+          <a href="hasil-jurnal.html" class="flat-btn flat-btn-info text-xs w-full">Buka Hasil Jurnal &rarr;</a>
+        </div>
+
+        <div class="flat-card morph-tile p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="flat-badge badge-warn">Terproteksi Akun</span>
+            <h2 class="text-base font-extrabold text-slate-900">Portal Input &amp; Admin</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Masuk sebagai Admin, Guru, Guru Mapel, atau Perwakilan Murid untuk mengisi presensi kelas, jurnal KBM, dan mengelola database.
+            </p>
+          </div>
+          <a href="login.html" class="flat-btn flat-btn-primary text-xs w-full">Login ke Sistem &rarr;</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="pub-footer"></div>
+
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Publik">
+    <a href="index.html" class="mobile-nav-item active">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <span>Beranda</span>
+    </a>
+    <a href="rekap-absen.html" class="mobile-nav-item">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+      <span>Rekap Absen</span>
+    </a>
+    <a href="hasil-jurnal.html" class="mobile-nav-item">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <span>Jurnal</span>
+    </a>
+    <a href="login.html" class="mobile-nav-item">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></span>
+      <span>Login</span>
+    </a>
+  </nav>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script>
+    (async function () {
+      var user = AppCore.getAuthUser();
+      var token = AppCore.getAuthToken();
+      if (token && user) {
+        var dest = user.role === 'Murid' ? 'form-absen.html' : 'dashboard.html';
+        var btnTop = document.getElementById('btn-auth-action');
+        var btnHero = document.getElementById('hero-primary-cta');
+        if (btnTop) { btnTop.href = dest; btnTop.textContent = user.role === 'Murid' ? 'Buka Absen Kelas' : 'Buka Dashboard'; }
+        if (btnHero) { btnHero.href = dest; btnHero.textContent = 'Lanjut sebagai ' + (user.namaGuru || user.username); }
+      }
+
+      var footerEl = document.getElementById('pub-footer');
+      if (footerEl) {
+        footerEl.innerHTML = '<footer class="border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 text-center">&copy; ' + new Date().getFullYear() + ' SIGURU &middot; Dual-Host Apps Script &amp; Spreadsheet</footer>';
+      }
+
+      var cfg = window.APP_CONFIG || {};
+      var logoEl = document.getElementById('pub-logo');
+      if (cfg.DEFAULT_LOGO_ID && logoEl) {
+        logoEl.src = AppCore.getDriveThumbUrl(cfg.DEFAULT_LOGO_ID);
+        logoEl.classList.remove('hidden');
+      }
+
+      function renderPublicData(res) {
+        if (!res || !res.ok) return;
+        var p = res.pengaturan || {};
+        var st = res.stats || {};
+        if (p.namaSekolah) {
+          document.getElementById('pub-school-name').textContent = p.namaSekolah;
+          document.getElementById('pub-hero-school').textContent = p.namaSekolah;
+        }
+        if (p.logoUrl || p.logoFileId) {
+          logoEl.src = AppCore.getDriveThumbUrl(p.logoUrl || p.logoFileId);
+          logoEl.classList.remove('hidden');
+        }
+        var sem = p.semesterAktif || AppCore.getAutoSemester();
+        var ta = p.tahunAjaranAktif || '-';
+        document.getElementById('pub-academic-badge').textContent = 'Semester ' + sem + ' · TA ' + ta;
+        document.getElementById('stat-murid').textContent = st.totalMurid || 0;
+        document.getElementById('stat-guru').textContent = st.totalGuru || 0;
+        document.getElementById('stat-kelas').textContent = st.totalKelas || 0;
+        document.getElementById('stat-mapel').textContent = st.totalMapel || 0;
+        document.getElementById('pub-server-status').textContent = 'Terhubung · Sinkron Real-Time';
+        var tc = st.todayCounts || {};
+        document.getElementById('pub-today-summary').textContent =
+          'Hari ini: ' + (st.todayAbsenKelas || 0) + ' kelas terabsen (H:' + (tc.Hadir || 0) + ', S:' + (tc.Sakit || 0) + ', I:' + (tc.Izin || 0) + ', A:' + (tc.Alpa || 0) + ') · ' + (st.todayJurnalCount || 0) + ' jurnal KBM.';
+      }
+
+      try {
+        await AppCore.swrFetch('pub_bootstrap', function () {
+          return AppCore.apiCall('getPublicBootstrap', {}, { method: 'GET' });
+        }, renderPublicData);
+      } catch (err) {
+        document.getElementById('pub-server-status').textContent = 'Belum terkonfigurasi: ' + err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

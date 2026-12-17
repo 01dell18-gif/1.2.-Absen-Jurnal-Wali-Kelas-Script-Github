@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Masuk — SIGURU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body class="min-h-[100dvh] flex flex-col bg-[#F6F8FA] pb-20 lg:pb-0">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a id="login-brand-link" href="index.html" class="flex items-center gap-2.5 font-extrabold text-slate-900 no-underline text-sm sm:text-base min-w-0 truncate">
+        <img id="header-logo" src="" alt="Logo" class="w-8 h-8 rounded-lg object-contain bg-slate-50 border border-slate-200 p-0.5 hidden">
+        <span id="login-school-name" class="truncate">SIGURU — Portal Sekolah</span>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="index.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Beranda</a>
+        <a href="rekap-absen.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Mode Publik</a>
+        <a href="login.html" class="flat-btn flat-btn-soft text-xs py-2 px-3">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-4 edu-hero-surface">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center morph-panel">
+
+      <!-- Info Role Kiri -->
+      <div class="lg:col-span-6 space-y-4 p-2 hidden lg:block">
+        <span class="flat-badge badge-info">Sistem Informasi Guru Terpadu</span>
+        <h2 class="text-3xl font-extrabold text-slate-900 leading-tight">
+          Kelola Presensi Kelas &amp; Jurnal KBM Guru dalam Satu Platform.
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Hak akses otomatis menyesuaikan peran akun Anda di sekolah dengan enkripsi sesi server yang aman.
+        </p>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+            <div class="text-xs font-bold text-rose-700">Administrator</div>
+            <div class="text-xs text-slate-600 mt-0.5">Kelola Master Data, Pengguna, Pengaturan &amp; Semua Laporan</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+            <div class="text-xs font-bold text-teal-700">Guru / Pengajar</div>
+            <div class="text-xs text-slate-600 mt-0.5">Absensi kelas, Jurnal KBM, TTD &amp; Rekap pribadi</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+            <div class="text-xs font-bold text-sky-700">Guru Mapel</div>
+            <div class="text-xs text-slate-600 mt-0.5">Fleksibel memilih guru pengampu pada Absen &amp; Jurnal</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+            <div class="text-xs font-bold text-amber-700">Perwakilan Murid</div>
+            <div class="text-xs text-slate-600 mt-0.5">Presensi harian khusus kelas binaan (pedoman guru)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Login Kanan -->
+      <div class="lg:col-span-6 w-full max-w-md mx-auto space-y-3">
+        <div class="flat-card p-6 sm:p-7 space-y-5 bg-white">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="login-logo" src="" alt="Logo" class="w-12 h-12 rounded-xl object-contain bg-slate-50 border border-slate-200 p-1 hidden shrink-0">
+              <div>
+                <h1 class="text-xl font-extrabold text-slate-900">Portal Masuk SIGURU</h1>
+                <p class="text-xs text-slate-500">Masukkan kredensial akun Anda</p>
+              </div>
+            </div>
+            <button type="button" id="btn-toggle-api-box" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:text-teal-700 hover:bg-slate-50" title="Pengaturan URL /exec Backend">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+
+          <div id="api-config-box" class="hidden p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+            <label class="flat-label text-sky-950 mb-0" for="inp-exec-url">URL Web App Apps Script (/exec)</label>
+            <input id="inp-exec-url" type="url" class="flat-input text-xs bg-white font-mono-code" placeholder="https://script.google.com/macros/s/.../exec">
+            <div class="flex gap-2 justify-end">
+              <button type="button" id="btn-test-exec" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Uji Koneksi</button>
+              <button type="button" id="btn-save-exec" class="flat-btn flat-btn-info text-xs py-1.5 px-3">Simpan Endpoint</button>
+            </div>
+          </div>
+
+          <div id="login-alert" class="hidden p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium"></div>
+
+          <form id="login-form" class="space-y-4">
+            <div>
+              <label class="flat-label" for="inp-user">Username</label>
+              <input id="inp-user" type="text" required autocomplete="username" class="flat-input" placeholder="Ketik username Anda...">
+            </div>
+            <div>
+              <label class="flat-label" for="inp-pass">Kata Sandi (Password)</label>
+              <div class="relative">
+                <input id="inp-pass" type="password" required autocomplete="current-password" class="flat-input pr-10" placeholder="••••••••">
+                <button type="button" id="btn-toggle-pass" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-teal-700" title="Lihat / Sembunyikan Password">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" id="btn-login" class="w-full flat-btn flat-btn-primary py-2.5 text-sm">Masuk ke Sistem</button>
+          </form>
+
+          <div class="pt-4 border-t border-slate-100 text-center space-y-2">
+            <p class="text-xs text-slate-500">Ingin melihat laporan publik tanpa login?</p>
+            <a href="rekap-absen.html" class="w-full flat-btn flat-btn-secondary text-xs py-2">Masuk Mode Publik (Lihat Rekap Absen)</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 text-center">
+    &copy; <span id="yr"></span> SIGURU &middot; <span id="ver-lbl"></span>
+  </footer>
+
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile Publik">
+    <a href="index.html" class="mobile-nav-item">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <span>Beranda</span>
+    </a>
+    <a href="rekap-absen.html" class="mobile-nav-item">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+      <span>Rekap</span>
+    </a>
+    <a href="hasil-jurnal.html" class="mobile-nav-item">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <span>Jurnal</span>
+    </a>
+    <a href="login.html" class="mobile-nav-item active">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></span>
+      <span>Login</span>
+    </a>
+  </nav>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script>
+    (function () {
+      document.getElementById('yr').textContent = new Date().getFullYear();
+      document.getElementById('ver-lbl').textContent = (window.APP_CONFIG && window.APP_CONFIG.APP_VERSION) || 'v3.3.0';
+
+      if (AppCore.getAuthToken() && AppCore.getAuthUser()) {
+        var u = AppCore.getAuthUser();
+        window.location.href = (u.role === 'Murid') ? 'form-absen.html' : 'dashboard.html';
+        return;
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var alertEl = document.getElementById('login-alert');
+      if (params.get('expired') === '1') {
+        alertEl.textContent = 'Sesi login Anda telah berakhir. Silakan masuk kembali.';
+        alertEl.classList.remove('hidden');
+      }
+
+      var cfg = window.APP_CONFIG || {};
+      var cachedSet = AppCore.getCachedSettings();
+      var logoSrc = AppCore.getDriveThumbUrl(cachedSet.logoUrl || cachedSet.logoFileId || cfg.DEFAULT_LOGO_ID);
+      if (logoSrc) {
+        ['login-logo', 'header-logo'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) { el.src = logoSrc; el.classList.remove('hidden'); }
+        });
+      }
+      if (cachedSet.namaSekolah || cfg.DEFAULT_NAMA_SEKOLAH) {
+        document.getElementById('login-school-name').textContent = cachedSet.namaSekolah || cfg.DEFAULT_NAMA_SEKOLAH;
+      }
+
+      //Endpoint config toggle
+      var apiBox = document.getElementById('api-config-box');
+      var inpExec = document.getElementById('inp-exec-url');
+      inpExec.value = AppCore.getActiveWebAppUrl();
+      if (!inpExec.value && !AppCore.isRunningInsideGas()) {
+        apiBox.classList.remove('hidden');
+      }
+      document.getElementById('btn-toggle-api-box').addEventListener('click', function () {
+        apiBox.classList.toggle('hidden');
+      });
+      document.getElementById('btn-save-exec').addEventListener('click', function () {
+        var val = inpExec.value.trim();
+        if (!val) {
+          AppCore.setWebAppUrlOverride('');
+          AppCore.showToast('Override URL dikosongkan (mengikuti config.js).', 'info');
+          return;
+        }
+        if (!AppCore.setWebAppUrlOverride(val)) {
+          AppCore.showToast('Format URL /exec Apps Script tidak valid.', 'error');
+          return;
+        }
+        AppCore.showToast('URL Web App /exec berhasil disimpan di browser ini.', 'success');
+        apiBox.classList.add('hidden');
+      });
+      document.getElementById('btn-test-exec').addEventListener('click', async function () {
+        var val = inpExec.value.trim();
+        if (val && !AppCore.setWebAppUrlOverride(val)) {
+          AppCore.showToast('Format URL /exec tidak valid.', 'error');
+          return;
+        }
+        AppCore.showLoading('Menguji koneksi ke Apps Script...');
+        try {
+          var t0 = Date.now();
+          var h = await AppCore.apiCall('health', {}, { method: 'GET' });
+          AppCore.hideLoading();
+          if (h && h.ok) {
+            AppCore.showToast('Terhubung! Schema v' + h.schemaVersion + ' (' + (Date.now() - t0) + ' ms).', 'success');
+          } else {
+            throw new Error((h && h.error) || 'Respon tidak valid.');
+          }
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('btn-toggle-pass').addEventListener('click', function () {
+        var inp = document.getElementById('inp-pass');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      // Muat branding publik secara silent jika endpoint sudah siap
+      if (AppCore.getActiveWebAppUrl() || AppCore.isRunningInsideGas()) {
+        AppCore.apiCall('getPublicBootstrap', {}, { method: 'GET' }).then(function (res) {
+          if (res && res.ok && res.pengaturan) {
+            AppCore.setCachedSettings(res.pengaturan);
+            if (res.pengaturan.namaSekolah) document.getElementById('login-school-name').textContent = res.pengaturan.namaSekolah;
+            var lg = AppCore.getDriveThumbUrl(res.pengaturan.logoUrl || res.pengaturan.logoFileId);
+            if (lg) {
+              ['login-logo', 'header-logo'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) { el.src = lg; el.classList.remove('hidden'); }
+              });
+            }
+          }
+        }).catch(function () {});
+      }
+
+      document.getElementById('login-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        alertEl.classList.add('hidden');
+        var btn = document.getElementById('btn-login');
+        btn.disabled = true;
+        btn.textContent = 'Memverifikasi...';
+        try {
+          var res = await AppCore.apiCall('login', {
+            username: document.getElementById('inp-user').value.trim(),
+            password: document.getElementById('inp-pass').value
+          });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Username atau password salah!');
+          AppCore.setAuthSession(res.token, res.user, res.pengaturan);
+          if (res.user.role === 'Murid') {
+            window.location.href = 'form-absen.html';
+          } else {
+            var next = params.get('next');
+            window.location.href = (next && /^[a-z0-9-]+\.html$/i.test(next) && next !== 'login.html') ? next : 'dashboard.html';
+          }
+        } catch (err) {
+          alertEl.textContent = err.message;
+          alertEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Sistem';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

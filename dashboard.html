@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Utama — SIGURU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body>
+  <div id="app-shell-root"></div>
+
+  <div id="page-content" class="hidden space-y-5 morph-panel">
+
+    <!-- HERO WELCOME BANNER -->
+    <section class="rounded-2xl bg-[#0F766E] text-white p-5 sm:p-7 border border-[#115E59] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span id="banner-role-text">Portal Operasional Sekolah</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-semibold">
+            <span id="dashboard-device-clock">Memuat tanggal &amp; waktu...</span>
+          </span>
+        </div>
+        <h2 id="dashboard-welcome-name" class="text-xl sm:text-2xl font-extrabold tracking-tight">Selamat Datang di SIGURU</h2>
+        <p class="text-xs sm:text-sm text-teal-100 leading-relaxed">
+          Sistem Informasi Guru Terpadu untuk pencatatan presensi murid secara real-time, jurnal mengajar KBM harian, dan ekspor laporan PDF resmi.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 shrink-0">
+        <a href="form-absen.html" class="flat-btn bg-white text-teal-900 hover:bg-teal-50 text-xs font-bold">+ Mulai Absen Murid</a>
+        <a href="form-jurnal.html" class="flat-btn bg-emerald-300 text-slate-900 hover:bg-emerald-200 text-xs font-bold">+ Input Jurnal KBM</a>
+        <a href="rekap-absen.html" class="flat-btn bg-teal-900/60 text-white border border-white/25 hover:bg-teal-900 text-xs">Rekap Absen</a>
+        <a href="hasil-jurnal.html" class="flat-btn bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-bold">Hasil Jurnal</a>
+      </div>
+    </section>
+
+    <!-- STATISTIK KARTU UTAMA -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 morph-stagger">
+      <div class="flat-card morph-tile p-4 border-l-4 border-l-[#0369A1]">
+        <div class="text-xs font-bold text-slate-500">Total Murid</div>
+        <div id="dash-total-murid" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">-</div>
+        <div class="text-[11px] text-sky-700 font-semibold mt-1">Siswa terdaftar aktif</div>
+      </div>
+      <div class="flat-card morph-tile p-4 border-l-4 border-l-[#0F766E]">
+        <div class="text-xs font-bold text-slate-500">Total Guru &amp; Staf</div>
+        <div id="dash-total-guru" class="text-2xl sm:text-3xl font-extrabold text-teal-800 mt-1">-</div>
+        <div class="text-[11px] text-teal-700 font-semibold mt-1">Tenaga pendidik</div>
+      </div>
+      <div class="flat-card morph-tile p-4 border-l-4 border-l-[#6366F1]">
+        <div class="text-xs font-bold text-slate-500">Rombel / Kelas</div>
+        <div id="dash-total-kelas" class="text-2xl sm:text-3xl font-extrabold text-indigo-800 mt-1">-</div>
+        <div class="text-[11px] text-indigo-700 font-semibold mt-1">Rombongan belajar</div>
+      </div>
+      <div class="flat-card morph-tile p-4 border-l-4 border-l-[#D97706]">
+        <div class="text-xs font-bold text-slate-500">Mata Pelajaran</div>
+        <div id="dash-total-mapel" class="text-2xl sm:text-3xl font-extrabold text-amber-800 mt-1">-</div>
+        <div class="text-[11px] text-amber-700 font-semibold mt-1">Kurikulum aktif</div>
+      </div>
+    </section>
+
+    <!-- RINGKASAN HARIAN -->
+    <section class="flat-card p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900">Aktivitas Presensi &amp; Jurnal Hari Ini</h3>
+        <span id="dash-ta-sem" class="flat-badge badge-info">-</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-center">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold text-slate-600">Kelas Terabsen</div>
+          <div id="today-kelas" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+          <div class="text-[11px] font-bold text-teal-800">Hadir</div>
+          <div id="today-h" class="text-xl font-extrabold text-teal-900 mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div class="text-[11px] font-bold text-amber-800">Sakit</div>
+          <div id="today-s" class="text-xl font-extrabold text-amber-900 mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+          <div class="text-[11px] font-bold text-sky-800">Izin</div>
+          <div id="today-i" class="text-xl font-extrabold text-sky-900 mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+          <div class="text-[11px] font-bold text-rose-800">Alpa</div>
+          <div id="today-a" class="text-xl font-extrabold text-rose-900 mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+          <div class="text-[11px] font-bold text-indigo-800">Jurnal Hari Ini</div>
+          <div id="today-jurnal" class="text-xl font-extrabold text-indigo-900 mt-0.5">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRES PRESENSI HARI INI & PERHATIAN KHUSUS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="flat-card p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">Progres Presensi Kelas Hari Ini</h3>
+          <a href="form-absen.html" class="text-xs font-bold text-teal-700 no-underline hover:underline">Input Absen &rarr;</a>
+        </div>
+        <div id="dash-class-progress" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div class="skeleton h-10 w-full"></div>
+          <div class="skeleton h-10 w-full"></div>
+        </div>
+      </div>
+
+      <div class="flat-card p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">Perhatian Khusus (Akumulasi Alpa &ge; 2)</h3>
+          <a href="rekap-absen.html" class="text-xs font-bold text-teal-700 no-underline hover:underline">Lihat Rekap &rarr;</a>
+        </div>
+        <div id="dash-high-alpa" class="space-y-2 text-xs">
+          <div class="skeleton h-10 w-full"></div>
+          <div class="skeleton h-10 w-full"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL PINTASAN CEPAT -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="flat-card p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <span class="flat-badge badge-ok">Langkah 1</span>
+          <h4 class="font-extrabold text-sm text-slate-900">Absensi Murid Per Kelas</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Catat kehadiran siswa (Hadir, Sakit, Izin, Alpa, Dispen) dengan dukungan sinkronisasi pedoman presensi dari perwakilan murid atau guru sebelumnya.
+          </p>
+        </div>
+        <a href="form-absen.html" class="flat-btn flat-btn-soft text-xs w-full">Buka Form Absen &rarr;</a>
+      </div>
+
+      <div class="flat-card p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <span class="flat-badge badge-info">Langkah 2</span>
+          <h4 class="font-extrabold text-sm text-slate-900">Jurnal Mengajar Guru (KBM)</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Dokumentasikan materi ajar, pertemuan otomatis, checklist siswa tidak hadir, TTD digital, dan unggah foto bukti kegiatan ke Google Drive.
+          </p>
+        </div>
+        <a href="form-jurnal.html" class="flat-btn flat-btn-info text-xs w-full">Buka Form Jurnal &rarr;</a>
+      </div>
+
+      <div class="flat-card p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <span class="flat-badge badge-indigo">Laporan PDF</span>
+          <h4 class="font-extrabold text-sm text-slate-900">Rekapitulasi &amp; Cetak Resmi</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Saring rekap absen dan jurnal per semester/TA/kelas/mapel dan ekspor ke PDF vektor ber-Kop Surat resmi lengkap dengan TTD Kepala Sekolah &amp; NIP.
+          </p>
+        </div>
+        <a href="rekap-absen.html" class="flat-btn flat-btn-primary text-xs w-full">Lihat Rekap Absen &rarr;</a>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script>
+    (async function () {
+      var user = await AppCore.requireAuthPage(['Admin', 'Guru', 'Guru Mapel']);
+      if (!user) return;
+
+      function getGreeting() {
+        var h = new Date().getHours();
+        if (h >= 4 && h < 11) return 'Selamat Pagi';
+        if (h >= 11 && h < 15) return 'Selamat Siang';
+        if (h >= 15 && h < 18) return 'Selamat Sore';
+        return 'Selamat Malam';
+      }
+
+      function tickClock() {
+        var el = document.getElementById('dashboard-device-clock');
+        if (!el) return;
+        var now = new Date();
+        var days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        var months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        el.textContent = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' • ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+      }
+
+      async function loadData(forceBypass) {
+        await AppCore.swrFetch('auth_bootstrap', function () {
+          return AppCore.apiCall('getBootstrap', {}, { bypassCache: !!forceBypass });
+        }, function (res) {
+          if (!res || !res.ok) return;
+          AppCore.updateShellBranding(res.pengaturan);
+          var st = res.stats || {};
+          var tc = st.todayCounts || {};
+          var p = res.pengaturan || {};
+          document.getElementById('dash-total-murid').textContent = st.totalMurid || 0;
+          document.getElementById('dash-total-guru').textContent = st.totalGuru || 0;
+          document.getElementById('dash-total-kelas').textContent = st.totalKelas || 0;
+          document.getElementById('dash-total-mapel').textContent = st.totalMapel || 0;
+          document.getElementById('today-kelas').textContent = st.todayAbsenKelas || 0;
+          document.getElementById('today-h').textContent = tc.Hadir || 0;
+          document.getElementById('today-s').textContent = tc.Sakit || 0;
+          document.getElementById('today-i').textContent = tc.Izin || 0;
+          document.getElementById('today-a').textContent = tc.Alpa || 0;
+          document.getElementById('today-jurnal').textContent = st.todayJurnalCount || 0;
+          document.getElementById('dash-ta-sem').textContent = 'Semester ' + (p.semesterAktif || AppCore.getAutoSemester()) + ' · TA ' + (p.tahunAjaranAktif || '-');
+
+          var progBox = document.getElementById('dash-class-progress');
+          var clsArr = res.todayClassStatus || [];
+          if (!clsArr.length) {
+            progBox.innerHTML = '<div class="col-span-2 text-slate-400 py-3 text-center">Belum ada daftar kelas di Pengaturan.</div>';
+          } else {
+            progBox.innerHTML = clsArr.map(function (c) {
+              return '<div class="p-2.5 rounded-xl border flex items-center justify-between ' + (c.sudahAbsen ? 'bg-teal-50/70 border-teal-200' : 'bg-slate-50 border-slate-200') + '">' +
+                '<span class="font-bold text-slate-800">' + AppCore.escapeHtml(c.kelas) + '</span>' +
+                (c.sudahAbsen
+                  ? '<span class="flat-badge badge-ok text-[10px]">H:' + c.hadir + (c.tidakHadir ? ' · TH:' + c.tidakHadir : '') + '</span>'
+                  : '<span class="flat-badge badge-neutral text-[10px]">Belum Absen</span>') +
+              '</div>';
+            }).join('');
+          }
+
+          var alpaBox = document.getElementById('dash-high-alpa');
+          var alpaArr = res.highAlpa || [];
+          if (!alpaArr.length) {
+            alpaBox.innerHTML = '<div class="p-3 rounded-xl bg-teal-50 text-teal-800 font-semibold">Tidak ada siswa dengan akumulasi Alpa tinggi (&ge; 2).</div>';
+          } else {
+            alpaBox.innerHTML = alpaArr.map(function (x) {
+              return '<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">' +
+                '<div><div class="font-bold text-slate-900">' + AppCore.escapeHtml(x.nama) + '</div>' +
+                '<div class="text-[11px] text-slate-600">' + AppCore.escapeHtml(x.kelas) + '</div></div>' +
+                '<span class="flat-badge badge-danger">' + x.alpa + 'x Alpa</span>' +
+              '</div>';
+            }).join('');
+          }
+        }, { bypassCache: !!forceBypass });
+      }
+
+      AppCore.renderAppShell({
+        user: user,
+        title: 'Dashboard Utama',
+        subtitle: 'Ringkasan data sekolah, presensi hari ini & pintasan KBM',
+        onRefresh: async function () {
+          AppCore.showLoading('Menyinkronkan data...');
+          try { await loadData(true); AppCore.showToast('Data berhasil disinkronkan.', 'success'); }
+          catch (e) { AppCore.showToast(e.message, 'error'); }
+          finally { AppCore.hideLoading(); }
+        }
+      });
+
+      document.getElementById('dashboard-welcome-name').textContent = getGreeting() + ', ' + (user.namaGuru || user.username) + '!';
+      document.getElementById('banner-role-text').textContent = 'Masuk Sebagai: ' + user.role;
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      try { await loadData(false); }
+      catch (err) { AppCore.showToast(err.message, 'error'); }
+    })();
+  </script>
+</body>
+</html>

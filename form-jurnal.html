@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input Jurnal Mengajar Guru — SIGURU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body>
+  <div id="app-shell-root"></div>
+
+  <div id="page-content" class="hidden max-w-4xl mx-auto space-y-5 morph-panel">
+
+    <section class="flat-card p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Formulir Log Kegiatan Mengajar (KBM)</h2>
+          <p class="text-xs text-slate-500">Catat materi ajar, cek otomatis siswa tidak hadir, TTD, dan unggah bukti kegiatan ke Google Drive</p>
+        </div>
+        <span class="flat-badge badge-info">KBM Harian</span>
+      </div>
+
+      <form id="form-jurnal" class="space-y-5">
+        <!-- Baris 1 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label class="flat-label" for="jurnal-tanggal">Tanggal Mengajar</label>
+            <input id="jurnal-tanggal" type="date" required class="flat-input">
+          </div>
+          <div>
+            <label class="flat-label" for="jurnal-guru">Nama Guru</label>
+            <select id="jurnal-guru" required class="flat-select"></select>
+          </div>
+          <div>
+            <label class="flat-label" for="jurnal-semester">Semester</label>
+            <select id="jurnal-semester" required class="flat-select">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div>
+            <label class="flat-label" for="jurnal-ta">Tahun Ajaran</label>
+            <select id="jurnal-ta" required class="flat-select"></select>
+          </div>
+        </div>
+
+        <!-- Baris 2 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div class="lg:col-span-2">
+            <label class="flat-label" for="jurnal-mapel">Mata Pelajaran</label>
+            <input id="jurnal-mapel" type="text" required class="flat-input" placeholder="-- Pilih / Ketik Mapel --">
+          </div>
+          <div>
+            <label class="flat-label" for="jurnal-kelas">Rombel / Kelas</label>
+            <input id="jurnal-kelas" type="text" required class="flat-input" placeholder="-- Pilih / Ketik Kelas --">
+          </div>
+          <div>
+            <label class="flat-label" for="jurnal-jam">Jam Ke</label>
+            <input id="jurnal-jam" type="text" required class="flat-input" placeholder="Cth: 1-3">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="flat-label mb-0" for="jurnal-pertemuan">Pertemuan Ke</label>
+              <span class="text-[10px] font-bold text-teal-700">Auto</span>
+            </div>
+            <input id="jurnal-pertemuan" type="number" min="1" required value="1" class="flat-input text-center font-extrabold text-teal-800">
+          </div>
+        </div>
+
+        <!-- Baris 3 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="flat-label" for="jurnal-model">Model / Metode Pembelajaran</label>
+            <input id="jurnal-model" type="text" class="flat-input" placeholder="Cth: PBL, Diskusi, Praktik">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="flat-label mb-0" for="jurnal-tidak-hadir">Siswa Tidak Hadir</label>
+              <button type="button" id="btn-cek-absen" class="text-[11px] font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-lg">
+                Cek Data Absen
+              </button>
+            </div>
+            <input id="jurnal-tidak-hadir" type="text" class="flat-input" placeholder="Cth: Budi (S) atau Nihil">
+          </div>
+          <div>
+            <label class="flat-label" for="jurnal-ketuntasan">Ketuntasan Materi</label>
+            <input id="jurnal-ketuntasan" type="text" class="flat-input" placeholder="Tuntas / Berlanjut">
+          </div>
+        </div>
+
+        <!-- Panel Checklist Presensi Otomatis -->
+        <div id="container-absen-checker" class="hidden"></div>
+
+        <!-- Baris 4: Materi -->
+        <div>
+          <label class="flat-label" for="jurnal-materi">Rincian Materi Pembelajaran</label>
+          <textarea id="jurnal-materi" rows="3" required class="flat-textarea" placeholder="Tuliskan tujuan pembelajaran, topik bahasan, atau materi yang diajarkan secara rinci..."></textarea>
+        </div>
+
+        <!-- Baris 5: Multi-Evidence Manager -->
+        <div id="jurnal-evidence-box"></div>
+
+        <!-- Baris 6: TTD Digital -->
+        <div class="ttd-card space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-indigo-950">Tanda Tangan Digital Guru</h3>
+              <p class="text-[11px] text-indigo-800">Otomatis memakai TTD dari Profil Anda, atau tanda tangani langsung di sini.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btn-load-profile-ttd" class="flat-btn flat-btn-info text-xs py-1 px-2.5">Pakai TTD Profil</button>
+              <button type="button" id="btn-clear-jurnal-ttd" class="flat-btn flat-btn-danger text-xs py-1 px-2.5">Bersihkan</button>
+            </div>
+          </div>
+          <div class="ttd-canvas-box p-2 flex justify-center sm:justify-start">
+            <canvas id="canvas-ttd-jurnal" width="360" height="130" class="w-full max-w-[360px] h-[130px] touch-none cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button type="submit" class="flat-btn flat-btn-primary w-full sm:w-auto px-8 py-2.5 text-sm">
+            Simpan &amp; Laporkan Jurnal KBM
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script>
+    (async function () {
+      var user = await AppCore.requireAuthPage(['Admin', 'Guru', 'Guru Mapel']);
+      if (!user) return;
+
+      var appData = { pengaturan: {}, guruList: [] };
+      var currentAbsenStudents = [];
+      var autoTimer = null;
+      var manualTidakHadirEdited = false;
+
+      document.getElementById('jurnal-tidak-hadir').addEventListener('input', function () {
+        manualTidakHadirEdited = true;
+      });
+
+      AppCore.renderAppShell({
+        user: user,
+        title: 'Input Jurnal Mengajar (KBM)',
+        subtitle: 'Dokumentasikan kegiatan pembelajaran harian & lampiran bukti',
+        onRefresh: async function () {
+          AppCore.showLoading('Menyinkronkan data...');
+          try { await fetchInitData(true); AppCore.showToast('Data diperbarui.', 'success'); }
+          catch (e) { AppCore.showToast(e.message, 'error'); }
+          finally { AppCore.hideLoading(); }
+        }
+      });
+
+      var params = new URLSearchParams(window.location.search);
+      var tglEl = document.getElementById('jurnal-tanggal');
+      tglEl.value = params.get('tanggal') || AppCore.todayYmd();
+      document.getElementById('jurnal-semester').value = AppCore.getAutoSemester(tglEl.value);
+
+      var mapelCombo = AppCore.createComboBox(document.getElementById('jurnal-mapel'), { items: [] });
+      var kelasCombo = AppCore.createComboBox(document.getElementById('jurnal-kelas'), { items: [] });
+      var ketuntasanCombo = AppCore.createComboBox(document.getElementById('jurnal-ketuntasan'), {
+        items: ['Tuntas', 'Berlanjut', 'Belum Tuntas', '-']
+      });
+      var evidenceMgr = AppCore.createEvidenceManager('jurnal-evidence-box', 'BuktiJurnal');
+      var ttdPad = AppCore.createSignaturePad('canvas-ttd-jurnal');
+      if (user.ttdDataUrl) ttdPad.loadDataUrl(user.ttdDataUrl);
+
+      document.getElementById('btn-load-profile-ttd').addEventListener('click', function () {
+        if (user.ttdDataUrl) ttdPad.loadDataUrl(user.ttdDataUrl);
+        else AppCore.showToast('Anda belum menyimpan TTD di halaman Profil Saya.', 'info');
+      });
+      document.getElementById('btn-clear-jurnal-ttd').addEventListener('click', function () { ttdPad.clear(); });
+
+      function setupGuruField() {
+        var selGuru = document.getElementById('jurnal-guru');
+        var guruNames = (appData.guruList || []).map(function (g) { return g.nama; });
+        if (user.role === 'Guru') {
+          var myName = user.namaGuru || user.username;
+          AppCore.populateSelectEl(selGuru, [myName], null, myName);
+          selGuru.disabled = true;
+        } else {
+          selGuru.disabled = false;
+          AppCore.populateSelectEl(selGuru, guruNames, '-- Pilih Nama Guru --', user.namaGuru || '');
+        }
+      }
+
+      async function fetchInitData(forceBypass) {
+        await AppCore.swrFetch('auth_bootstrap', function () {
+          return AppCore.apiCall('getBootstrap', {}, { bypassCache: !!forceBypass });
+        }, function (res) {
+          if (!res || !res.ok) return;
+          appData = res;
+          AppCore.updateShellBranding(res.pengaturan);
+          var p = res.pengaturan || {};
+          mapelCombo.setItems(p.mapelList || []);
+          kelasCombo.setItems(p.kelasList || []);
+          AppCore.populateSelectEl('jurnal-ta', p.taList || [], '-- Pilih TA --', p.tahunAjaranAktif || '');
+          setupGuruField();
+          var pk = params.get('kelas');
+          if (pk) {
+            document.getElementById('jurnal-kelas').value = pk;
+          }
+          scheduleAutoPertemuan();
+        }, { bypassCache: !!forceBypass });
+      }
+
+      function scheduleAutoPertemuan() {
+        if (autoTimer) clearTimeout(autoTimer);
+        autoTimer = setTimeout(runAutoPertemuanAndCheck, 350);
+      }
+
+      async function runAutoPertemuanAndCheck() {
+        document.getElementById('jurnal-semester').value = AppCore.getAutoSemester(tglEl.value);
+        var g = document.getElementById('jurnal-guru').value;
+        var sem = document.getElementById('jurnal-semester').value;
+        var ta = document.getElementById('jurnal-ta').value;
+        var m = document.getElementById('jurnal-mapel').value.trim();
+        var k = document.getElementById('jurnal-kelas').value.trim();
+        if (!g || !sem || !ta || !m || !k) return;
+
+        try {
+          var resP = await AppCore.apiCall('getAutoPertemuan', { namaGuru: g, semester: sem, tahunAjaran: ta, mapel: m, kelas: k });
+          if (resP && resP.ok) {
+            document.getElementById('jurnal-pertemuan').value = resP.pertemuanKe || 1;
+          }
+        } catch (e) {}
+
+        if (tglEl.value) checkAbsensiForJurnal(false);
+      }
+
+      async function checkAbsensiForJurnal(isManual) {
+        var tgl = tglEl.value;
+        var g = document.getElementById('jurnal-guru').value;
+        var sem = document.getElementById('jurnal-semester').value;
+        var ta = document.getElementById('jurnal-ta').value;
+        var m = document.getElementById('jurnal-mapel').value.trim();
+        var k = document.getElementById('jurnal-kelas').value.trim();
+        if (!tgl || !g || !sem || !ta || !m || !k) {
+          if (isManual) AppCore.showToast('Lengkapi Tanggal, Guru, Semester, TA, Mapel & Kelas terlebih dahulu.', 'warn');
+          return;
+        }
+        var cont = document.getElementById('container-absen-checker');
+        if (isManual) {
+          cont.classList.remove('hidden');
+          cont.innerHTML = '<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">Memeriksa data presensi siswa...</div>';
+        }
+        try {
+          var res = await AppCore.apiCall('getAbsensiForJurnal', { tanggal: tgl, namaGuru: g, mapel: m, kelas: k });
+          if (!res || !res.found || !res.students || !res.students.length) {
+            currentAbsenStudents = [];
+            cont.classList.remove('hidden');
+            cont.innerHTML =
+              '<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">' +
+                '<div><strong>Data Presensi Belum Tercatat!</strong><div class="text-amber-800 mt-0.5">Belum ditemukan presensi kelas ' + AppCore.escapeHtml(k) + ' tanggal ' + AppCore.escapeHtml(tgl) + '.</div></div>' +
+                '<a href="form-absen.html" class="flat-btn flat-btn-warn text-xs py-1.5 px-3">Isi Absen Murid</a>' +
+              '</div>';
+            return;
+          }
+          currentAbsenStudents = res.students;
+          renderChecklist(res, k, tgl, isManual);
+          if (isManual) AppCore.showToast('Presensi ditemukan (' + res.source + ').', 'success');
+        } catch (err) {
+          if (isManual) AppCore.showToast(err.message, 'error');
+        }
+      }
+
+      function syncTidakHadirInput() {
+        var cbs = document.querySelectorAll('input[name="absen-siswa-cb"]:checked');
+        var list = [];
+        cbs.forEach(function (cb) {
+          var s = currentAbsenStudents[parseInt(cb.value, 10)];
+          if (!s) return;
+          var k = s.keterangan;
+          var code = k === 'Sakit' ? 'S' : (k === 'Izin' ? 'I' : (k === 'Alpa' ? 'A' : (k === 'Dispen' ? 'Dispen' : 'H')));
+          list.push(s.nama + ' (' + code + ')');
+        });
+        document.getElementById('jurnal-tidak-hadir').value = list.length ? list.join(', ') : 'Nihil';
+      }
+
+      function renderChecklist(res, kelas, tanggal, forceSyncText) {
+        var cont = document.getElementById('container-absen-checker');
+        cont.classList.remove('hidden');
+        var nonHadirCount = 0;
+        var rowsHtml = currentAbsenStudents.map(function (s, idx) {
+          var isNonHadir = s.keterangan !== 'Hadir';
+          if (isNonHadir) nonHadirCount++;
+          var badgeCls = s.keterangan === 'Sakit' ? 'badge-sakit' : (s.keterangan === 'Izin' ? 'badge-izin' : (s.keterangan === 'Alpa' ? 'badge-alpa' : (s.keterangan === 'Dispen' ? 'badge-dispen' : 'badge-hadir')));
+          return '<label class="flex items-center justify-between p-2 rounded-lg border bg-white border-slate-200 cursor-pointer hover:bg-slate-50">' +
+            '<span class="flex items-center gap-2 text-xs font-semibold text-slate-800">' +
+              '<input type="checkbox" name="absen-siswa-cb" value="' + idx + '" ' + (isNonHadir ? 'checked' : '') + ' class="w-4 h-4 accent-teal-700">' +
+              '<span>' + AppCore.escapeHtml(s.nama) + '</span>' +
+            '</span>' +
+            '<span class="flat-badge ' + badgeCls + '">' + AppCore.escapeHtml(s.keterangan) + '</span>' +
+          '</label>';
+        }).join('');
+
+        cont.innerHTML =
+          '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">' +
+              '<div class="flex flex-wrap items-center gap-2 text-xs">' +
+                '<strong class="text-slate-900">Presensi ' + AppCore.escapeHtml(kelas) + ' (' + currentAbsenStudents.length + ' Siswa, ' + nonHadirCount + ' Tdk Hadir)</strong>' +
+                '<span class="flat-badge ' + (res.isFallbackHarian ? 'badge-warn' : 'badge-ok') + '">' + AppCore.escapeHtml(res.source) + '</span>' +
+              '</div>' +
+              '<div class="flex gap-1.5">' +
+                '<button type="button" id="btn-sel-abs" class="flat-btn flat-btn-info text-[11px] py-1 px-2.5">Pilih Yg Tdk Hadir</button>' +
+                '<button type="button" id="btn-sel-nihil" class="flat-btn flat-btn-secondary text-[11px] py-1 px-2.5">Semua Hadir (Nihil)</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="max-h-44 overflow-y-auto space-y-1.5">' + rowsHtml + '</div>' +
+          '</div>';
+
+        cont.querySelectorAll('input[name="absen-siswa-cb"]').forEach(function (cb) {
+          cb.addEventListener('change', syncTidakHadirInput);
+        });
+        document.getElementById('btn-sel-abs').addEventListener('click', function () {
+          cont.querySelectorAll('input[name="absen-siswa-cb"]').forEach(function (cb) {
+            var s = currentAbsenStudents[parseInt(cb.value, 10)];
+            cb.checked = s && s.keterangan !== 'Hadir';
+          });
+          manualTidakHadirEdited = false;
+          syncTidakHadirInput();
+        });
+        document.getElementById('btn-sel-nihil').addEventListener('click', function () {
+          cont.querySelectorAll('input[name="absen-siswa-cb"]').forEach(function (cb) { cb.checked = false; });
+          manualTidakHadirEdited = false;
+          syncTidakHadirInput();
+        });
+        if (forceSyncText || !manualTidakHadirEdited || !document.getElementById('jurnal-tidak-hadir').value.trim()) {
+          syncTidakHadirInput();
+        }
+      }
+
+      ['jurnal-tanggal', 'jurnal-guru', 'jurnal-semester', 'jurnal-ta', 'jurnal-mapel', 'jurnal-kelas'].forEach(function (id) {
+        var el = document.getElementById(id);
+        el.addEventListener('change', scheduleAutoPertemuan);
+        if (el.tagName === 'INPUT' && el.type === 'text') el.addEventListener('input', scheduleAutoPertemuan);
+      });
+      document.getElementById('btn-cek-absen').addEventListener('click', function () { checkAbsensiForJurnal(true); });
+
+      document.getElementById('form-jurnal').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var ev = evidenceMgr.getValue();
+        var ttdUrl = ttdPad.isEmpty() ? (user.ttdDataUrl || '') : ttdPad.toDataUrl();
+
+        var payload = {
+          tanggal: document.getElementById('jurnal-tanggal').value,
+          namaGuru: user.role === 'Guru' ? (user.namaGuru || user.username) : document.getElementById('jurnal-guru').value,
+          semester: document.getElementById('jurnal-semester').value,
+          tahunAjaran: document.getElementById('jurnal-ta').value,
+          mapel: document.getElementById('jurnal-mapel').value.trim(),
+          jamKe: document.getElementById('jurnal-jam').value.trim(),
+          kelas: document.getElementById('jurnal-kelas').value.trim(),
+          pertemuanKe: document.getElementById('jurnal-pertemuan').value,
+          modelPembelajaran: document.getElementById('jurnal-model').value.trim(),
+          materiPembelajaran: document.getElementById('jurnal-materi').value.trim(),
+          muridTidakHadir: document.getElementById('jurnal-tidak-hadir').value.trim() || 'Nihil',
+          ketuntasanMateri: document.getElementById('jurnal-ketuntasan').value.trim() || 'Tuntas',
+          buktiMode: ev.mode,
+          buktiList: ev.list,
+          ttdDataUrl: ttdUrl
+        };
+
+        AppCore.showLoading('Menyimpan Jurnal KBM...');
+        try {
+          var res = await AppCore.apiCall('submitJurnal', { data: payload });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan jurnal.');
+          AppCore.hideLoading();
+          var goHasil = await AppCore.confirmPopup('Data jurnal KBM Anda berhasil disimpan ke database.', {
+            title: 'Jurnal Tersimpan!',
+            confirmText: 'Lihat Hasil Jurnal',
+            cancelText: 'Input Jurnal Lagi'
+          });
+          if (goHasil === true) {
+            window.location.href = 'hasil-jurnal.html';
+          } else {
+            document.getElementById('form-jurnal').reset();
+            manualTidakHadirEdited = false;
+            tglEl.value = AppCore.todayYmd();
+            document.getElementById('jurnal-semester').value = AppCore.getAutoSemester(tglEl.value);
+            AppCore.populateSelectEl('jurnal-ta', (appData.pengaturan && appData.pengaturan.taList) || [], '-- Pilih TA --', (appData.pengaturan && appData.pengaturan.tahunAjaranAktif) || '');
+            setupGuruField();
+            evidenceMgr.reset();
+            if (user.ttdDataUrl) ttdPad.loadDataUrl(user.ttdDataUrl);
+            document.getElementById('container-absen-checker').classList.add('hidden');
+            scheduleAutoPertemuan();
+          }
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      try { await fetchInitData(false); }
+      catch (err) { AppCore.showToast(err.message, 'error'); }
+    })();
+  </script>
+</body>
+</html>

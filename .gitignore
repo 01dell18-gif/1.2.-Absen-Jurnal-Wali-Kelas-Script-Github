@@ -1,0 +1,11 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+
+# Dependencies & Credentials
+node_modules/
+.clasprc.json
+cloned_origin/
