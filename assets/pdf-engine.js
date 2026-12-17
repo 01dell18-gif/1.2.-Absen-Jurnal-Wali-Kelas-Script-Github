@@ -320,14 +320,12 @@
     var pageW = doc.internal.pageSize.getWidth();
     var pageH = doc.internal.pageSize.getHeight();
     var margin = 14;
-    var gap = 6;
+    var gap = 5;
     var cols = pageW > 240 ? 4 : 3;
     var cardW = Math.floor((pageW - margin * 2 - gap * (cols - 1)) / cols);
-    var imgH = 32;
-    var cardH = imgH + 10;
 
     var y = startY + 8;
-    if (y > pageH - 45) { doc.addPage(); y = 18; }
+    if (y > pageH - 42) { doc.addPage(); y = 18; }
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
@@ -337,57 +335,78 @@
     doc.setDrawColor(15, 118, 110);
     doc.setLineWidth(0.4);
     doc.line(margin, y, pageW - margin, y);
-    y += 5;
+    y += 4.5;
 
-    // Preload semua gambar bukti secara paralel
+    // Kumpulkan & preload seluruh item bukti secara berkesinambungan agar tidak menyisakan ruang kosong
+    var flatItems = [];
     var refs = [];
     validGroups.forEach(function (g) {
-      g.bukti.forEach(function (b) {
+      g.bukti.forEach(function (b, bi) {
         var ref = b.fileId || b.url || b.thumbnailUrl;
         if (ref && refs.indexOf(ref) === -1) refs.push(ref);
+        flatItems.push({
+          heading: g.heading || '',
+          b: b,
+          idxInGroup: bi + 1,
+          ref: ref,
+          linkUrl: resolveBuktiUrl(b)
+        });
       });
     });
+
     await Promise.all(refs.map(function (r) { return fetchAssetBase64(r); }));
+    for (var fi = 0; fi < flatItems.length; fi++) {
+      var img = await fetchAssetBase64(flatItems[fi].ref);
+      flatItems[fi].imgData = (img && String(img).indexOf('data:image/') === 0) ? img : null;
+    }
 
-    for (var gi = 0; gi < validGroups.length; gi++) {
-      var g = validGroups[gi];
-      if (y > pageH - cardH - 16) { doc.addPage(); y = 18; }
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.2);
-      doc.setTextColor(15, 23, 42);
-      doc.text(toPdfSafeText(g.heading), margin, y);
-      y += 3.5;
+    // Gambar kartu per baris (cols kartu per baris) dengan tinggi adaptif
+    for (var rStart = 0; rStart < flatItems.length; rStart += cols) {
+      var rowSlice = flatItems.slice(rStart, rStart + cols);
+      var rowHasImg = rowSlice.some(function (it) { return !!it.imgData; });
+      var headerH = 5.5;
+      var bodyH = rowHasImg ? 29 : 12.5;
+      var footerH = 5.5;
+      var cardH = headerH + bodyH + footerH;
 
-      var colIdx = 0;
-      for (var bi = 0; bi < g.bukti.length; bi++) {
-        var b = g.bukti[bi];
-        if (colIdx >= cols) {
-          colIdx = 0;
-          y += cardH + 4;
-          if (y > pageH - cardH - 14) { doc.addPage(); y = 18; }
-        }
-        var x = margin + colIdx * (cardW + gap);
-        var linkUrl = resolveBuktiUrl(b);
+      if (y + cardH > pageH - 14) {
+        doc.addPage();
+        y = 18;
+      }
+
+      for (var ci = 0; ci < rowSlice.length; ci++) {
+        var it = rowSlice[ci];
+        var x = margin + ci * (cardW + gap);
+        var linkUrl = it.linkUrl;
+
         doc.setDrawColor(linkUrl ? 3 : 203, linkUrl ? 105 : 213, linkUrl ? 161 : 225);
         doc.setFillColor(248, 250, 252);
         doc.rect(x, y, cardW, cardH, 'FD');
 
-        var imgData = await fetchAssetBase64(b.fileId || b.url || b.thumbnailUrl);
-        if (imgData && String(imgData).indexOf('data:image/') === 0) {
-          drawProportionalImage(doc, imgData, x + 1.5, y + 1.5, cardW - 3, imgH - 2, true);
+        // Header strip identitas jurnal di dalam kartu
+        doc.setFillColor(226, 232, 240);
+        doc.rect(x, y, cardW, headerH, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.2);
+        doc.setTextColor(15, 23, 42);
+        var headMeta = toPdfSafeText(it.heading).slice(0, 42);
+        doc.text(headMeta, x + 2, y + 3.8);
+
+        if (it.imgData) {
+          drawProportionalImage(doc, it.imgData, x + 1.5, y + headerH + 1, cardW - 3, bodyH - 2, true);
         } else if (linkUrl) {
           doc.setFillColor(239, 246, 255);
-          doc.rect(x + 2, y + 2, cardW - 4, imgH - 3, 'F');
+          doc.rect(x + 1.5, y + headerH + 1, cardW - 3, bodyH - 1.5, 'F');
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(7.6);
+          doc.setFontSize(7.2);
           doc.setTextColor(3, 105, 161);
-          doc.text('Buka Tautan Bukti', x + cardW / 2, y + 10, { align: 'center' });
+          doc.text('Buka Tautan Bukti', x + cardW / 2, y + headerH + 4.8, { align: 'center' });
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(6.2);
+          doc.setFontSize(5.8);
           doc.setTextColor(71, 85, 105);
           var disp = linkUrl.replace(/^https?:\/\//i, '');
-          var wrapped = doc.splitTextToSize(toPdfSafeText(disp), cardW - 6);
-          doc.text(wrapped.slice(0, 3), x + 3, y + 16);
+          var wrapped = doc.splitTextToSize(toPdfSafeText(disp), cardW - 5);
+          doc.text(wrapped.slice(0, 2), x + 2.5, y + headerH + 8.5);
         }
 
         if (linkUrl && typeof doc.link === 'function') {
@@ -395,13 +414,12 @@
         }
 
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7);
+        doc.setFontSize(6.6);
         doc.setTextColor(15, 23, 42);
-        var cap = toPdfSafeText(b.label || b.fileName || ('Lampiran ' + (bi + 1))).slice(0, 30);
-        doc.text(cap, x + cardW / 2, y + imgH + 5.5, { align: 'center' });
-        colIdx++;
+        var cap = toPdfSafeText(it.b.label || it.b.fileName || ('Lampiran ' + it.idxInGroup)).slice(0, 32);
+        doc.text(cap, x + cardW / 2, y + headerH + bodyH + 3.8, { align: 'center' });
       }
-      y += cardH + 6;
+      y += cardH + 4;
     }
     return y;
   }
