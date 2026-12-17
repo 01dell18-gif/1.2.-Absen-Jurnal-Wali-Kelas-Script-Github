@@ -102,12 +102,12 @@
 
         <div id="cont-u-kelas" class="hidden">
           <label id="lbl-u-kelas" class="flat-label text-amber-900" for="u-kelas">Kelas Khusus (Opsional)</label>
-          <select id="u-kelas" class="flat-select"></select>
+          <input id="u-kelas" type="text" class="flat-input" placeholder="-- Semua Kelas (Ketik / Pilih) --">
         </div>
 
         <div id="cont-u-master">
           <label class="flat-label" for="u-select-guru">Ambil dari Master Guru (Opsional)</label>
-          <select id="u-select-guru" class="flat-select"></select>
+          <input id="u-select-guru" type="text" class="flat-input" placeholder="-- Ketik Nama / NIP Guru dari Master Data --">
         </div>
 
         <div>
@@ -119,9 +119,9 @@
           <input id="u-nip" type="text" class="flat-input font-mono-code" placeholder="Kosongkan jika belum ada">
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancel-modal-user" class="flat-btn flat-btn-secondary text-xs">Batal</button>
-          <button type="submit" class="flat-btn flat-btn-primary text-xs">Simpan Akun Pengguna</button>
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+          <button type="button" id="cancel-modal-user" class="flat-btn flat-btn-secondary w-full sm:w-auto text-xs">Batal</button>
+          <button type="submit" class="flat-btn flat-btn-primary w-full sm:w-auto text-xs">Simpan Akun Pengguna</button>
         </div>
       </form>
     </div>
@@ -150,6 +150,16 @@
         }
       });
 
+      var uKelasCombo = AppCore.createComboBox(document.getElementById('u-kelas'), { items: [] });
+      var uSelectGuruCombo = AppCore.createComboBox(document.getElementById('u-select-guru'), {
+        items: [],
+        onSelect: function (g) {
+          if (!g) return;
+          document.getElementById('u-nama').value = g.nama || '';
+          document.getElementById('u-nip').value = g.nip || '';
+        }
+      });
+
       function toggleRoleFields() {
         var r = document.getElementById('u-role').value;
         var showKelas = (r === 'Murid' || r === 'Guru' || r === 'Guru Mapel');
@@ -160,18 +170,15 @@
             ? 'Kelas Khusus (Wajib untuk Murid)'
             : 'Kelas Khusus (Opsional — Kosongkan jika bebas pilih semua kelas)';
         }
+        var uKelasEl = document.getElementById('u-kelas');
+        if (uKelasEl) {
+          uKelasEl.placeholder = r === 'Murid'
+            ? '-- Ketik / Pilih Kelas Khusus (Wajib) --'
+            : '-- Semua Kelas (Ketik / Pilih untuk Mengunci) --';
+        }
         document.getElementById('cont-u-master').classList.toggle('hidden', r === 'Murid');
       }
       document.getElementById('u-role').addEventListener('change', toggleRoleFields);
-
-      document.getElementById('u-select-guru').addEventListener('change', function () {
-        var sel = this;
-        var opt = sel.options[sel.selectedIndex];
-        if (sel.value) {
-          document.getElementById('u-nama').value = sel.value;
-          document.getElementById('u-nip').value = opt.getAttribute('data-nip') || '';
-        }
-      });
 
       document.getElementById('btn-toggle-modal-pw').addEventListener('click', function () {
         var inp = document.getElementById('u-password');
@@ -194,12 +201,10 @@
             guruList = boot.guruList || [];
             kelasList = (boot.pengaturan && boot.pengaturan.kelasList) || [];
 
-            var selG = document.getElementById('u-select-guru');
-            selG.innerHTML = '<option value="">-- Pilih Guru Dari Master Data --</option>' +
-              guruList.map(function (g) {
-                return '<option value="' + AppCore.escapeHtml(g.nama) + '" data-nip="' + AppCore.escapeHtml(g.nip || '') + '">' + AppCore.escapeHtml(g.nama) + ' (' + AppCore.escapeHtml(g.nip || '-') + ')</option>';
-              }).join('');
-            AppCore.populateSelectEl('u-kelas', kelasList, '-- Semua Kelas (Bebas Pilih) --', '');
+            uSelectGuruCombo.setItems(guruList.map(function (g) {
+              return { value: g.nama, label: g.nama, sub: g.nip || '-', raw: g };
+            }));
+            uKelasCombo.setItems([{ value: '', label: '-- Semua Kelas (Bebas Pilih) --', sub: 'Kosongkan' }].concat(kelasList));
           }
           if (res && res.ok) {
             usersList = res.rows || [];
@@ -276,6 +281,7 @@
         document.getElementById('u-role').value = u ? (u.role || 'Guru') : 'Guru';
         document.getElementById('u-status').value = u ? (u.status || 'AKTIF') : 'AKTIF';
         document.getElementById('u-kelas').value = u ? (u.kelas || '') : '';
+        document.getElementById('u-select-guru').value = '';
         document.getElementById('u-nama').value = u ? (u.namaGuru || '') : '';
         document.getElementById('u-nip').value = u ? (u.nip || '') : '';
         toggleRoleFields();
@@ -299,7 +305,7 @@
               password: document.getElementById('u-password').value,
               role: document.getElementById('u-role').value,
               status: document.getElementById('u-status').value,
-              kelas: document.getElementById('u-kelas').value,
+              kelas: document.getElementById('u-kelas').value.trim(),
               namaGuru: document.getElementById('u-nama').value.trim(),
               nip: document.getElementById('u-nip').value.trim()
             }
@@ -313,7 +319,7 @@
             hasPassword: true,
             role: document.getElementById('u-role').value,
             status: document.getElementById('u-status').value,
-            kelas: document.getElementById('u-kelas').value,
+            kelas: document.getElementById('u-kelas').value.trim(),
             namaGuru: document.getElementById('u-nama').value.trim(),
             nip: document.getElementById('u-nip').value.trim()
           };
