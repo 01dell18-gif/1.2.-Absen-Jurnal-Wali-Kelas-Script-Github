@@ -9,7 +9,7 @@
 
 var CONFIG = {
   APP_NAME: 'SIGURU',
-  SCHEMA_VERSION: '3.4.0',
+  SCHEMA_VERSION: '3.5.0',
   SPREADSHEET_ID: '1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE',
   UPLOAD_FOLDER_ID: '1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae',
   DEFAULT_LOGO_ID: '1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI',
@@ -631,6 +631,18 @@ function autoSyncSchemaAndHeal_(forceRun) {
     });
 
     seedPengaturanDefaultsIfEmpty_();
+    // Sinkronisasi awal Semester Aktif ke Otomatis bila sebelumnya statis tidak sesuai bulan berjalan
+    var pSh = ensureSheet_(ss, SHEETS.PENGATURAN);
+    var pRows = readSheetRows_(SHEETS.PENGATURAN);
+    if (pRows.length) {
+      var curSemRaw = String(pRows[0]['Semester Aktif'] || '').trim();
+      var autoSemNow = getAutoSemester_();
+      if (!curSemRaw || (curSemRaw !== 'Otomatis' && curSemRaw !== autoSemNow)) {
+        var pHdr = getSheetActualHeaders_(SHEETS.PENGATURAN);
+        var semColIdx = pHdr.indexOf('Semester Aktif') + 1;
+        if (semColIdx > 0) pSh.getRange(2, semColIdx).setValue('Otomatis');
+      }
+    }
     healDataUserRows_();
     healDataMuridGuruRows_();
     healHasilAbsenRows_();
@@ -654,7 +666,7 @@ function seedPengaturanDefaultsIfEmpty_() {
       'Tahun Ajaran': '2026/2027',
       'Kop Surat': CONFIG.DEFAULT_KOP_ID ? ('https://drive.google.com/thumbnail?id=' + CONFIG.DEFAULT_KOP_ID) : '',
       'Tahun Ajaran Aktif': '2026/2027',
-      'Semester Aktif': getAutoSemester_(),
+      'Semester Aktif': 'Otomatis',
       'Link Hasil Absen': '',
       'Link Hasil Jurnal': '',
       'Folder ID Drive': CONFIG.UPLOAD_FOLDER_ID,
@@ -1264,7 +1276,11 @@ function getPengaturanDataInternal_(forceFresh) {
 
   var uniqueTa = uniqueList(taList);
   if (!tahunAjaranAktif && uniqueTa.length) tahunAjaranAktif = uniqueTa[0];
-  if (!semesterAktif) semesterAktif = getAutoSemester_();
+  var semModeRaw = String(semesterAktif || '').trim();
+  var semesterMode = (!semModeRaw || semModeRaw.toLowerCase() === 'otomatis' || semModeRaw.toLowerCase() === 'auto')
+    ? 'Otomatis'
+    : (semModeRaw === 'Genap' ? 'Genap' : 'Ganjil');
+  var effectiveSemester = (semesterMode === 'Otomatis') ? getAutoSemester_() : semesterMode;
   if (!folderIdDrive) folderIdDrive = CONFIG.UPLOAD_FOLDER_ID;
   if (!logoUrl && CONFIG.DEFAULT_LOGO_ID) logoUrl = 'https://drive.google.com/thumbnail?id=' + CONFIG.DEFAULT_LOGO_ID;
   if (!kopSurat && CONFIG.DEFAULT_KOP_ID) kopSurat = 'https://drive.google.com/thumbnail?id=' + CONFIG.DEFAULT_KOP_ID;
@@ -1291,7 +1307,8 @@ function getPengaturanDataInternal_(forceFresh) {
     linkHasilJurnal: linkHasilJurnal,
     folderIdDrive: folderIdDrive,
     tahunAjaranAktif: tahunAjaranAktif,
-    semesterAktif: semesterAktif,
+    semesterMode: semesterMode,
+    semesterAktif: effectiveSemester,
     kepalaSekolah: kepalaSekolah || 'Kepala Sekolah',
     nipKepalaSekolah: nipKepalaSekolah || '-',
     ttdKepalaSekolah: ttdKepalaSekolah,
@@ -1569,7 +1586,8 @@ function savePengaturanEndpoint(token, payload) {
     var maxRows = Math.max(1, mapels.length, kelass.length, tas.length);
 
     var taAktif = String(p.tahunAjaranAktif || (tas[0] || '')).trim();
-    var semAktif = String(p.semesterAktif || getAutoSemester_()).trim();
+    var semModeInp = String(p.semesterMode || p.semesterAktif || 'Otomatis').trim();
+    var semAktif = (semModeInp.toLowerCase() === 'otomatis' || semModeInp.toLowerCase() === 'auto') ? 'Otomatis' : semModeInp;
 
     var lr = sh.getLastRow();
     var lc = Math.max(sh.getLastColumn(), HEADERS.Pengaturan.length);

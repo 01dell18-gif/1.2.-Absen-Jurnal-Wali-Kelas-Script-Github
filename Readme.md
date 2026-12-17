@@ -1,6 +1,6 @@
 # SIGURU — Sistem Informasi Guru Terpadu (Absensi Murid & Jurnal KBM)
 
-**SIGURU (`v3.4.0`)** adalah aplikasi web **Dual-Host** untuk pencatatan **Presensi Kehadiran Siswa** dan **Jurnal Kegiatan Belajar Mengajar (KBM)** yang memisahkan:
+**SIGURU (`v3.5.0`)** adalah aplikasi web **Dual-Host** untuk pencatatan **Presensi Kehadiran Siswa** dan **Jurnal Kegiatan Belajar Mengajar (KBM)** yang memisahkan:
 - **Frontend Statis Modular** (HTML + Tailwind CSS + Vanilla JS di folder root & `assets/`) → dapat di-host di **GitHub Pages**, **Google Sites**, Vercel, Netlify, atau hosting statis apa pun.
 - **Backend API & Database** (`backend/Code.gs` di **Google Apps Script** + **Google Spreadsheet** + **Google Drive**) → mengontrol database, autentikasi sesi server, enkripsi password, cache cepat, upload bukti, dan proxy aset PDF.
 

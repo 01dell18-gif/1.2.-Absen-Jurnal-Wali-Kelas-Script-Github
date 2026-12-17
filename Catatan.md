@@ -10,8 +10,8 @@
 | Komponen | Nilai / Konfigurasi Aktif |
 | :--- | :--- |
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
-| **Versi Frontend (`assets/config.js`)** | `v3.4.0` (`APP_VERSION`) |
-| **Versi Skema Backend (`backend/Code.gs`)** | `3.4.0` (`CONFIG.SCHEMA_VERSION`) |
+| **Versi Frontend (`assets/config.js`)** | `v3.5.0` (`APP_VERSION`) |
+| **Versi Skema Backend (`backend/Code.gs`)** | `3.5.0` (`CONFIG.SCHEMA_VERSION`) |
 | **Spreadsheet Database ID** | `1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE` |
 | **Folder Upload Google Drive ID** | `1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae` |
 | **Default Logo Sekolah ID** | `1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI` |
@@ -133,3 +133,6 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
   - Konfigurasi default `/exec` URL di `assets/config.js`, penghapusan `cloned_origin/`, pembuatan `.gitignore`, penulisan `Catatan.md`, dan `Readme.md` (panduan ganti database & push ke GitHub Pages).
   - Penambahan tombol mata di seluruh input password (`login.html`, `user-management.html`, `profil.html`), perbaikan dropdown filter tidak terpotong (`.morph-collapse.open > div { overflow: visible }`), fitur **Kelas Khusus** opsional & auto-lock untuk role `Guru` dan `Guru Mapel`, serta tata letak grid lampiran PDF yang padat (`drawEvidenceImagesGrid` berkesinambungan tanpa ruang kosong berlebih).
   - Pembaruan UI optimistik & invalidasi cache tertarget untuk mempercepat Simpan/Edit/Hapus, pemisahan penuh `DataUser` agar tidak masuk ke Master Murid & Guru, penambahan menu **5. Pengaturan Mode Publik** di `pengaturan-sistem.html`, serta tombol & popup **Input Absen** (`rekap-absen.html`) dan **Input Jurnal KBM** (`hasil-jurnal.html`) pada Mode Publik.
+- **`v3.5.0`** *(Rilis Saat Ini)*:
+  - Sinkronisasi penuh `Semester Aktif` mode **`Otomatis`** (Juli–Desember = `Ganjil`, Januari–Juni = `Genap`) atau manual di Pengaturan Sistem, serta penyelarasan seluruh badge header, form, dan filter agar seragam mengikuti Pengaturan Sistem (`semesterAktif` & `tahunAjaranAktif`).
+  - Penyempurnaan tampilan popup **Input Absen** & **Input Jurnal KBM** Mode Publik (grid 2–3 kolom lega, auto-pertemuan, bottom-sheet modal & tombol sentuh penuh untuk mode mobile).

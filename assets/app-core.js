@@ -852,7 +852,8 @@
     }
     sidebarHtml += '</div></aside>';
 
-    var taLabel = settings.tahunAjaranAktif ? (getAutoSemester() + ' &middot; ' + settings.tahunAjaranAktif) : getAutoSemester();
+    var effSem = settings.semesterAktif || getAutoSemester();
+    var taLabel = settings.tahunAjaranAktif ? (effSem + ' &middot; ' + settings.tahunAjaranAktif) : effSem;
     var topbarHtml =
       '<header class="app-topbar">' +
         '<div class="flex items-center gap-2.5 min-w-0 flex-1">' +

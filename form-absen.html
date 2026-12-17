@@ -206,6 +206,10 @@
           if (mapelCombo) mapelCombo.setItems(p.mapelList || []);
           if (kelasCombo) kelasCombo.setItems((user.kelas && (user.role === 'Murid' || user.role === 'Guru' || user.role === 'Guru Mapel')) ? [user.kelas] : (p.kelasList || []));
           AppCore.populateSelectEl('form-absen-ta', p.taList || [], '-- Pilih TA --', p.tahunAjaranAktif || '');
+          var defSem = (p.semesterMode && p.semesterMode !== 'Otomatis' && p.semesterAktif)
+            ? p.semesterAktif
+            : AppCore.getAutoSemester(tglEl.value);
+          document.getElementById('form-absen-semester').value = defSem;
           adjustRoleUI();
         }, { bypassCache: !!forceBypass });
       }

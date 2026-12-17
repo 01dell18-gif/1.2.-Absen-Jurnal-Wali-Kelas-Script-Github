@@ -478,6 +478,11 @@ table thead th {
   transform: translateY(16px) scale(0.96);
   transition: transform 0.32s var(--morph-spring);
 }
+.morph-modal .combo-dropdown { max-height: 185px; }
+@media (max-width: 639px) {
+  .morph-backdrop { padding: 0.5rem; align-items: flex-end; }
+  .morph-modal { max-height: 88dvh; border-radius: 16px 16px 12px 12px; }
+}
 .morph-backdrop.open .morph-modal { transform: translateY(0) scale(1); }
 
 /* Skeleton Loader */

@@ -194,10 +194,14 @@
               <select id="p-ta-aktif" class="flat-select font-bold"></select>
             </div>
             <div>
-              <label class="flat-label" for="p-sem-aktif">Semester Aktif</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="flat-label mb-0" for="p-sem-aktif">Semester Aktif</label>
+                <span id="badge-sem-efektif" class="flat-badge badge-ok text-[10px]">-</span>
+              </div>
               <select id="p-sem-aktif" class="flat-select font-bold">
-                <option value="Ganjil">Ganjil</option>
-                <option value="Genap">Genap</option>
+                <option value="Otomatis">Otomatis (Jul–Des: Ganjil · Jan–Jun: Genap)</option>
+                <option value="Ganjil">Ganjil (Manual)</option>
+                <option value="Genap">Genap (Manual)</option>
               </select>
             </div>
           </div>
@@ -328,6 +332,15 @@
       bindImagePicker('f-kop', 'kopFile', 'p-kop', 'preview-kop');
       bindImagePicker('f-ttd-kepsek', 'ttdKepsekFile', 'p-ttd-kepsek', 'preview-ttd-kepsek');
 
+      function updateSemEfektifBadge() {
+        var mode = document.getElementById('p-sem-aktif').value;
+        var autoSem = AppCore.getAutoSemester();
+        var eff = (mode === 'Otomatis') ? autoSem : mode;
+        var lbl = document.getElementById('badge-sem-efektif');
+        if (lbl) lbl.textContent = (mode === 'Otomatis') ? ('Aktif: ' + eff + ' (Auto)') : ('Aktif: ' + eff + ' (Manual)');
+      }
+      document.getElementById('p-sem-aktif').addEventListener('change', updateSemEfektifBadge);
+
       ['p-mapel', 'p-kelas', 'p-ta'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', updateCounts);
       });
@@ -383,7 +396,8 @@
           document.getElementById('p-ta').value = (p.taList || []).join('\n');
           updateCounts();
           if (p.tahunAjaranAktif) document.getElementById('p-ta-aktif').value = p.tahunAjaranAktif;
-          if (p.semesterAktif) document.getElementById('p-sem-aktif').value = p.semesterAktif;
+          document.getElementById('p-sem-aktif').value = p.semesterMode || 'Otomatis';
+          updateSemEfektifBadge();
           document.getElementById('p-kelas-publik').value = p.kelasModePublik || '';
           renderPreview('preview-logo', p.logoUrl || '', null);
           renderPreview('preview-kop', p.kopSurat || '', null);

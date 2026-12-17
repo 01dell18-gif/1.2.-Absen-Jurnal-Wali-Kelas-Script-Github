@@ -220,6 +220,10 @@
           var isLocked = (user.role === 'Guru' || user.role === 'Guru Mapel') && !!user.kelas;
           kelasCombo.setItems(isLocked ? [user.kelas] : (p.kelasList || []));
           AppCore.populateSelectEl('jurnal-ta', p.taList || [], '-- Pilih TA --', p.tahunAjaranAktif || '');
+          var defSem = (p.semesterMode && p.semesterMode !== 'Otomatis' && p.semesterAktif)
+            ? p.semesterAktif
+            : AppCore.getAutoSemester(tglEl.value);
+          document.getElementById('jurnal-semester').value = defSem;
           setupGuruField();
           var pk = params.get('kelas');
           if (pk && !isLocked) {
@@ -235,8 +239,11 @@
         autoTimer = setTimeout(runAutoPertemuanAndCheck, 350);
       }
 
-      async function runAutoPertemuanAndCheck() {
+      tglEl.addEventListener('change', function () {
         document.getElementById('jurnal-semester').value = AppCore.getAutoSemester(tglEl.value);
+      });
+
+      async function runAutoPertemuanAndCheck() {
         var g = document.getElementById('jurnal-guru').value;
         var sem = document.getElementById('jurnal-semester').value;
         var ta = document.getElementById('jurnal-ta').value;

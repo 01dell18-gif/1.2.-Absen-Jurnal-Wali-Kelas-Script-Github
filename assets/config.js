@@ -4,7 +4,7 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.4.0',
+  APP_VERSION: 'v3.5.0',
   VERSION_DATE: '17 Des 2026',
   VERSION_NOTES: [
     'Optimasi Kecepatan Database: Chunked Server Cache >95KB, Filter Server Fleksibel (Semester/TA/Kelas/Tanggal/Limit), Deduplikasi Payload TTD, Request In-Flight Deduplication & Paralel SWR.',

@@ -167,48 +167,52 @@
 
   <!-- MODAL INPUT ABSEN MODE PUBLIK -->
   <div id="modal-public-absen" class="morph-backdrop">
-    <div class="morph-modal max-w-4xl p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div class="morph-modal max-w-4xl min-h-[380px] p-4 sm:p-6 space-y-4">
+      <div class="flex items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Input Absensi Murid (Mode Publik)</h3>
-          <p class="text-xs text-slate-500">Pilih parameter kelas &amp; pelajaran lalu tandai kehadiran siswa.</p>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Presensi Kehadiran Siswa</h3>
+            <span class="flat-badge badge-info text-[10px]">Mode Publik</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Tentukan parameter kelas &amp; mata pelajaran sebelum memuat daftar siswa.</p>
         </div>
-        <button type="button" id="btn-close-pub-absen" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+        <button type="button" id="btn-close-pub-absen" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1">&times;</button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <div>
-          <label class="flat-label" for="pub-abs-guru">Nama Guru</label>
-          <input id="pub-abs-guru" type="text" class="flat-input" placeholder="Opsional / Nama Guru">
+      <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+          <div>
+            <label class="flat-label" for="pub-abs-guru">Nama Guru (Opsional)</label>
+            <input id="pub-abs-guru" type="text" class="flat-input" placeholder="-- Pilih / Ketik Guru --">
+          </div>
+          <div>
+            <label class="flat-label" for="pub-abs-mapel">Mata Pelajaran</label>
+            <input id="pub-abs-mapel" type="text" class="flat-input" placeholder="-- Pilih / Ketik Mapel --">
+          </div>
+          <div>
+            <label class="flat-label" for="pub-abs-kelas">Rombel / Kelas</label>
+            <input id="pub-abs-kelas" type="text" class="flat-input" placeholder="-- Pilih / Ketik Kelas --">
+            <div id="pub-abs-kelas-lock" class="hidden mt-1 text-[11px] font-bold text-amber-800"></div>
+          </div>
+          <div>
+            <label class="flat-label" for="pub-abs-sem">Semester</label>
+            <select id="pub-abs-sem" class="flat-select">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div>
+            <label class="flat-label" for="pub-abs-tgl">Tanggal</label>
+            <input id="pub-abs-tgl" type="date" class="flat-input">
+          </div>
+          <div>
+            <label class="flat-label" for="pub-abs-ta">Tahun Ajaran</label>
+            <select id="pub-abs-ta" class="flat-select"></select>
+          </div>
         </div>
-        <div>
-          <label class="flat-label" for="pub-abs-mapel">Mata Pelajaran</label>
-          <input id="pub-abs-mapel" type="text" class="flat-input" placeholder="-- Pilih / Ketik Mapel --">
+        <div class="flex justify-end pt-1">
+          <button type="button" id="btn-pub-load-murid" class="flat-btn flat-btn-primary w-full sm:w-auto px-6 text-xs">Tampilkan Daftar Siswa</button>
         </div>
-        <div>
-          <label class="flat-label" for="pub-abs-kelas">Rombel / Kelas</label>
-          <input id="pub-abs-kelas" type="text" class="flat-input" placeholder="-- Pilih / Ketik Kelas --">
-          <div id="pub-abs-kelas-lock" class="hidden mt-1 text-[11px] font-bold text-amber-800"></div>
-        </div>
-        <div>
-          <label class="flat-label" for="pub-abs-sem">Semester</label>
-          <select id="pub-abs-sem" class="flat-select">
-            <option value="Ganjil">Ganjil</option>
-            <option value="Genap">Genap</option>
-          </select>
-        </div>
-        <div>
-          <label class="flat-label" for="pub-abs-tgl">Tanggal</label>
-          <input id="pub-abs-tgl" type="date" class="flat-input">
-        </div>
-        <div>
-          <label class="flat-label" for="pub-abs-ta">Tahun Ajaran</label>
-          <select id="pub-abs-ta" class="flat-select"></select>
-        </div>
-      </div>
-
-      <div class="flex justify-end">
-        <button type="button" id="btn-pub-load-murid" class="flat-btn flat-btn-primary text-xs px-5">Tampilkan Daftar Siswa</button>
       </div>
 
       <div id="pub-abs-list-wrap" class="hidden space-y-3 border-t border-slate-100 pt-3">
@@ -220,9 +224,9 @@
             <span class="flat-badge badge-alpa">A: <span id="pub-cnt-a">0</span></span>
             <span class="flat-badge badge-dispen">D: <span id="pub-cnt-d">0</span></span>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="btn-pub-all-h" class="flat-btn flat-btn-soft text-xs py-1 px-2.5">Semua Hadir</button>
-            <button type="button" id="btn-pub-all-a" class="flat-btn flat-btn-secondary text-xs py-1 px-2.5">Reset Alpa</button>
+          <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <button type="button" id="btn-pub-all-h" class="flat-btn flat-btn-soft flex-1 sm:flex-initial text-xs py-1.5 px-3">Semua Hadir</button>
+            <button type="button" id="btn-pub-all-a" class="flat-btn flat-btn-secondary flex-1 sm:flex-initial text-xs py-1.5 px-3">Reset Alpa</button>
           </div>
         </div>
         <input id="pub-abs-search" type="text" class="flat-input text-xs" placeholder="Cari nama atau NISN siswa...">
@@ -239,9 +243,9 @@
             <tbody id="tbody-pub-absen" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" id="btn-cancel-pub-absen" class="flat-btn flat-btn-secondary text-xs">Tutup</button>
-          <button type="button" id="btn-submit-pub-absen" class="flat-btn flat-btn-primary text-xs px-5">Simpan &amp; Kirim Rekap Absen</button>
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">
+          <button type="button" id="btn-cancel-pub-absen" class="flat-btn flat-btn-secondary w-full sm:w-auto text-xs">Tutup</button>
+          <button type="button" id="btn-submit-pub-absen" class="flat-btn flat-btn-primary w-full sm:w-auto text-xs px-6">Simpan &amp; Kirim Rekap Absen</button>
         </div>
       </div>
     </div>
@@ -462,6 +466,9 @@
             editMapelCombo.setItems(settings.mapelList || []);
             AppCore.populateSelectEl('flt-ta', settings.taList || [], '-- Semua TA --', (forceBypass || loadOpts.preserveFilters) ? prevTa : (settings.tahunAjaranAktif || ''));
             AppCore.populateSelectEl('edit-ta', settings.taList || [], '-- Pilih TA --', settings.tahunAjaranAktif || '');
+            if (!forceBypass && !loadOpts.preserveFilters) {
+              document.getElementById('flt-semester').value = settings.semesterAktif || AppCore.getAutoSemester();
+            }
             syncPublicAbsenModalOptions();
 
             var guruNames = guruList.map(function (g) { return g.nama; });
@@ -858,7 +865,10 @@
       if (btnPubAbsen) {
         btnPubAbsen.addEventListener('click', function () {
           document.getElementById('pub-abs-tgl').value = AppCore.todayYmd();
-          document.getElementById('pub-abs-sem').value = AppCore.getAutoSemester(AppCore.todayYmd());
+          var defPubSem = (settings && settings.semesterMode && settings.semesterMode !== 'Otomatis' && settings.semesterAktif)
+            ? settings.semesterAktif
+            : AppCore.getAutoSemester(AppCore.todayYmd());
+          document.getElementById('pub-abs-sem').value = defPubSem;
           document.getElementById('pub-abs-list-wrap').classList.add('hidden');
           syncPublicAbsenModalOptions();
           document.getElementById('modal-public-absen').classList.add('open');
