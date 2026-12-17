@@ -19,10 +19,10 @@
 3. **UI/UX Minimalist Flat Design + Animasi Morph & Mode Mobile**:
    - Tampilan datar bersih tanpa bayangan berat dengan animasi morph pada kartu, switch, akordeon, dan **Menu Filter Dropdown** yang ringkas (klik tombol *Menu Filter* untuk membuka/menutup opsi filter).
    - Responsif penuh di layar HP/tablet dengan **Bottom Navigation Bar** sesuai masing-masing peran akses.
-4. **Laporan PDF Vektor & Excel**:
-   - Ekspor Excel (`.xlsx`) dan PDF resmi (`jsPDF` + `autoTable`) lengkap dengan **Kop Surat proporsional**, **TTD Kepala Sekolah** (kiri), **TTD Guru** (kanan), **NIP**, serta **lampiran bukti foto & tautan Drive klik-aktif** (`doc.link`).
-5. **Menu TTD Kepala Sekolah di Pengaturan**:
-   - Mendukung input via **URL/ID Google Drive** (default: `https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI`), **Upload Gambar ke Drive**, atau **Kanvas Tanda Tangan Langsung**.
+4. **Laporan PDF Vektor, TTD Guru & Excel**:
+   - Ekspor Excel (`.xlsx`) dan PDF resmi (`jsPDF` + `autoTable`) lengkap dengan **Kop Surat proporsional**, **TTD Kepala Sekolah** (kiri), **TTD Guru** di dalam tabel Jurnal maupun blok tanda tangan bawah (termasuk pada Mode Publik), **NIP**, serta **lampiran bukti foto & tautan Drive klik-aktif** (`doc.link`).
+5. **Menu TTD Kepsek, Mode Publik & Reset Data Terpilih**:
+   - Pengaturan **TTD Kepala Sekolah** via URL/Upload/Kanvas langsung, **Pengaturan Mode Publik** (pembatasan kelas publik & popup input cepat), serta menu **Reset & Hapus Data Database / Google Drive** ber-ceklis dengan konfirmasi `HAPUS` untuk Admin.
 
 ---
 

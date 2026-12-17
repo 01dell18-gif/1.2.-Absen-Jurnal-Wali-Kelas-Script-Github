@@ -604,7 +604,7 @@
       margin: { left: 14, right: 14 },
       theme: 'grid',
       headStyles: { fillColor: [15, 118, 110], textColor: 255, fontSize: 7.4 },
-      styles: { fontSize: 7.2, cellPadding: 1.5, minCellHeight: 10, valign: 'middle' },
+      styles: { fontSize: 7.2, cellPadding: 1.5, minCellHeight: 12, valign: 'middle' },
       columnStyles: {
         0: { cellWidth: 8, halign: 'center' },
         1: { cellWidth: 19 },

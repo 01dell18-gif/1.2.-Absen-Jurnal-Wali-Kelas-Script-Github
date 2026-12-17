@@ -218,6 +218,8 @@ function handleApiRaw_(action, payload) {
         return getPengaturanEndpoint(payload.token, payload);
       case 'savePengaturan':
         return savePengaturanEndpoint(payload.token, payload);
+      case 'resetSystemData':
+        return resetSystemDataEndpoint(payload.token, payload);
 
       default:
         return { ok: false, error: 'Action tidak dikenali: ' + action };
@@ -1628,6 +1630,125 @@ function savePengaturanEndpoint(token, payload) {
   });
 }
 
+function trashDriveFolderContents_(folder, protectedIds) {
+  var stats = { files: 0, folders: 0, keptProtected: false };
+  if (!folder) return stats;
+  try {
+    var files = folder.getFiles();
+    while (files.hasNext()) {
+      var f = files.next();
+      if (protectedIds && protectedIds[f.getId()]) {
+        stats.keptProtected = true;
+        continue;
+      }
+      f.setTrashed(true);
+      stats.files++;
+    }
+    var subFolders = folder.getFolders();
+    while (subFolders.hasNext()) {
+      var sf = subFolders.next();
+      var subRes = trashDriveFolderContents_(sf, protectedIds);
+      stats.files += subRes.files;
+      stats.folders += subRes.folders;
+      if (subRes.keptProtected) {
+        stats.keptProtected = true;
+        continue;
+      }
+      sf.setTrashed(true);
+      stats.folders++;
+    }
+  } catch (e) {}
+  return stats;
+}
+
+function resetSystemDataEndpoint(token, payload) {
+  var actor = requireRole_(token, ['Admin']);
+  payload = payload || {};
+  if (String(payload.confirmCode || '').trim().toUpperCase() !== 'HAPUS') {
+    return { ok: false, error: 'Ketik kata konfirmasi "HAPUS" dengan benar.' };
+  }
+  var targets = payload.targets || {};
+  var anyTarget = Object.keys(targets).some(function (k) { return !!targets[k]; });
+  if (!anyTarget) {
+    return { ok: false, error: 'Pilih minimal satu jenis data yang ingin dihapus.' };
+  }
+
+  return withScriptLock_(function () {
+    var ss = getSpreadsheet_();
+    var settings = getPengaturanDataInternal_(true);
+    var summary = [];
+
+    function clearSheetBody_(sheetName) {
+      var sh = ensureSheet_(ss, sheetName);
+      var lr = sh.getLastRow();
+      var lc = Math.max(sh.getLastColumn(), (HEADERS[sheetName] || []).length || 1);
+      if (lr > 1) {
+        sh.getRange(2, 1, lr - 1, lc).clearContent();
+        return lr - 1;
+      }
+      return 0;
+    }
+
+    if (targets.absensi) {
+      summary.push('Presensi (' + clearSheetBody_(SHEETS.ABSENSI) + ' baris)');
+    }
+    if (targets.jurnal) {
+      summary.push('Jurnal KBM (' + clearSheetBody_(SHEETS.JURNAL) + ' baris)');
+    }
+    if (targets.masterData) {
+      summary.push('Master Murid & Guru (' + clearSheetBody_(SHEETS.MURID_GURU) + ' baris)');
+    }
+    if (targets.driveFiles) {
+      var rootId = String(settings.folderIdDrive || CONFIG.UPLOAD_FOLDER_ID || '').trim();
+      if (rootId) {
+        try {
+          var rootFolder = DriveApp.getFolderById(rootId);
+          var protectedIds = {};
+          [CONFIG.DEFAULT_LOGO_ID, CONFIG.DEFAULT_KOP_ID, CONFIG.DEFAULT_TTD_KEPSEK_ID, settings.logoFileId, settings.kopFileId, settings.ttdKepsekFileId].forEach(function (id) {
+            if (id && !targets.pengaturan) protectedIds[id] = true;
+          });
+          var dStat = trashDriveFolderContents_(rootFolder, protectedIds);
+          summary.push('File Drive (' + dStat.files + ' file, ' + dStat.folders + ' folder)');
+        } catch (err) {
+          summary.push('File Drive gagal: ' + err.message);
+        }
+      }
+    }
+    if (targets.pengaturan) {
+      clearSheetBody_(SHEETS.PENGATURAN);
+      seedPengaturanDefaultsIfEmpty_();
+      summary.push('Pengaturan direset ke default');
+    }
+    if (targets.usersNonAdmin) {
+      var uSh = ensureSheet_(ss, SHEETS.USERS);
+      var removedU = deleteRowsBatch_(uSh, function (r) {
+        return normalizeRole_(r.Roll) !== 'Admin' && r.UserID !== actor.userId;
+      });
+      var rem = readSheetRows_(SHEETS.USERS);
+      rem.forEach(function (r, idx) {
+        r.No = idx + 1;
+        updateSheetRow_(SHEETS.USERS, r._rowIndex, r);
+      });
+      summary.push('User Non-Admin (' + removedU + ' akun)');
+    }
+    if (targets.sessions) {
+      var sSh = ensureSheet_(ss, SHEETS.SESSIONS);
+      var removedS = deleteRowsBatch_(sSh, function (s) {
+        return s.Token !== String(token || '').trim();
+      });
+      summary.push('Sesi lain (' + removedS + ' sesi)');
+    }
+
+    bumpDataVersion_();
+    return {
+      ok: true,
+      summary: summary,
+      pengaturan: getPengaturanDataInternal_(true),
+      message: 'Reset selesai: ' + summary.join(', ') + '.'
+    };
+  });
+}
+
 /* ==================== GOOGLE DRIVE: UPLOAD, RECURSIVE TRASH & CORS PROXY ==================== */
 
 function saveBase64FileToDrive_(base64Str, fileName, mimeType, subFolderName, rootFolderId) {
@@ -2413,8 +2534,8 @@ function getHasilJurnalEndpoint(token, params) {
   var isGuest = !user;
   var pubKelas = isGuest ? String(getPengaturanDataInternal_().kelasModePublik || '').trim().toLowerCase() : '';
   var rows = readSheetCached_(SHEETS.JURNAL, bypass);
-  var sigMap = isGuest ? {} : getTeacherSignaturesMap_();
-  var nipMap = isGuest ? {} : getTeacherNipsMap_();
+  var sigMap = getTeacherSignaturesMap_();
+  var nipMap = getTeacherNipsMap_();
 
   var fKelas = pubKelas || ((user && (user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
     ? String(user.kelas).trim().toLowerCase()
@@ -2466,7 +2587,7 @@ function getHasilJurnalEndpoint(token, params) {
 
     // Hemat bandwidth: jika TTD sama dengan profil guru di teacherSignatures, kirim penanda '@profile'
     var ttdVal = '';
-    if (!isGuest && r.TtdDataUrl) {
+    if (r.TtdDataUrl) {
       var profSig = sigMap[namaGuru.toLowerCase()] || '';
       ttdVal = (profSig && r.TtdDataUrl === profSig) ? '@profile' : r.TtdDataUrl;
     }

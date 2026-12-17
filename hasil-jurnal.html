@@ -130,11 +130,12 @@
               <th class="p-3 w-20">Jam Ke</th>
               <th class="p-3">Materi Pembelajaran</th>
               <th class="p-3 w-36">Bukti Kegiatan</th>
+              <th class="p-3 w-24 text-center">TTD</th>
               <th id="th-aksi-jurnal" class="p-3 text-center w-32">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbody-rekap-jurnal" class="divide-y divide-slate-100">
-            <tr><td colspan="7" class="p-8 text-center text-slate-400">Memuat riwayat jurnal...</td></tr>
+            <tr><td colspan="8" class="p-8 text-center text-slate-400">Memuat riwayat jurnal...</td></tr>
           </tbody>
         </table>
       </div>
@@ -536,7 +537,7 @@
         var thAksi = document.getElementById('th-aksi-jurnal');
         if (isGuest) thAksi.classList.add('hidden'); else thAksi.classList.remove('hidden');
 
-        var colSpan = isGuest ? 6 : 7;
+        var colSpan = isGuest ? 7 : 8;
         var slice = filteredRows.slice((page - 1) * size, page * size);
         if (!slice.length) {
           tb.innerHTML = '<tr><td colspan="' + colSpan + '" class="p-8 text-center text-slate-400">Belum ada catatan jurnal sesuai filter.</td></tr>';
@@ -553,6 +554,14 @@
               if (!u) return '';
               return '<a href="' + AppCore.escapeHtml(u) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-[11px] m-0.5 no-underline">File ' + (bi + 1) + '</a>';
             }).join('');
+          }
+
+          var rawTtd = (j.ttdDataUrl === '@profile') ? '' : (j.ttdDataUrl || '');
+          var ttdSource = rawTtd || teacherSignatures[String(j.namaGuru || '').trim().toLowerCase()] || '';
+          var ttdCellHtml = '<span class="text-slate-400">-</span>';
+          if (ttdSource) {
+            var ttdImgSrc = ttdSource.indexOf('data:image/') === 0 ? ttdSource : AppCore.getDriveThumbUrl(ttdSource);
+            ttdCellHtml = '<img src="' + AppCore.escapeHtml(ttdImgSrc) + '" alt="TTD ' + AppCore.escapeHtml(j.namaGuru || 'Guru') + '" class="h-9 max-w-[76px] mx-auto object-contain bg-white border border-slate-200 rounded p-0.5">';
           }
 
           var aksiHtml = '';
@@ -577,6 +586,7 @@
               '<div class="text-[11px] text-slate-500 mt-1">Guru: <strong>' + AppCore.escapeHtml(j.namaGuru || '-') + '</strong> &middot; Pert-' + AppCore.escapeHtml(j.pertemuanKe || '-') + ' &middot; Model: ' + AppCore.escapeHtml(j.modelPembelajaran || '-') + ' &middot; Tdk Hadir: ' + AppCore.escapeHtml(j.muridTidakHadir || 'Nihil') + '</div>' +
             '</td>' +
             '<td class="p-3 whitespace-normal">' + bHtml + '</td>' +
+            '<td class="p-3 text-center">' + ttdCellHtml + '</td>' +
             aksiHtml +
           '</tr>';
         }).join('');

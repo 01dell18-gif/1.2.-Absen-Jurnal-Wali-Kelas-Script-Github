@@ -29,6 +29,7 @@
         <a href="#sec-drive-api" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">3. Drive &amp; API</a>
         <a href="#sec-kurikulum" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">4. Kurikulum &amp; TA</a>
         <a href="#sec-mode-publik" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">5. Mode Publik</a>
+        <a href="#sec-reset-data" class="flat-btn flat-btn-danger py-1.5 px-3 text-xs">6. Reset Data</a>
       </div>
     </section>
 
@@ -229,6 +230,82 @@
         <button type="submit" class="flat-btn flat-btn-primary px-7">Simpan Semua Pengaturan</button>
       </div>
     </form>
+
+    <!-- 6. MENU RESET & HAPUS DATA DATABASE / DRIVE -->
+    <section id="sec-reset-data" class="flat-card p-5 space-y-4 border-l-4 border-l-[#B91C1C]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rose-100 pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-rose-900">6. Reset &amp; Hapus Data Database / Google Drive</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Centang data yang ingin dikosongkan/dihapus. Tindakan ini bersifat permanen (berkas Drive dipindah ke Trash).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-reset-select-all" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Pilih Semua</button>
+          <button type="button" id="btn-reset-clear-all" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Kosongkan Pilihan</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <label class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="reset-target-cb w-4 h-4 mt-0.5 accent-rose-700" data-target="absensi">
+          <div>
+            <div class="font-bold text-slate-900">Data Presensi Siswa</div>
+            <div class="text-[11px] text-slate-500">Kosongkan seluruh riwayat sheet <code>HasilAbsen</code></div>
+          </div>
+        </label>
+        <label class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="reset-target-cb w-4 h-4 mt-0.5 accent-rose-700" data-target="jurnal">
+          <div>
+            <div class="font-bold text-slate-900">Data Jurnal Mengajar Guru</div>
+            <div class="text-[11px] text-slate-500">Kosongkan seluruh catatan sheet <code>DataJurnalGlobal</code></div>
+          </div>
+        </label>
+        <label class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="reset-target-cb w-4 h-4 mt-0.5 accent-rose-700" data-target="driveFiles">
+          <div>
+            <div class="font-bold text-slate-900">File &amp; Subfolder Google Drive</div>
+            <div class="text-[11px] text-slate-500">Buang ke Trash semua file bukti di Folder Upload Drive</div>
+          </div>
+        </label>
+        <label class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="reset-target-cb w-4 h-4 mt-0.5 accent-rose-700" data-target="masterData">
+          <div>
+            <div class="font-bold text-slate-900">Master Murid &amp; Dewan Guru</div>
+            <div class="text-[11px] text-slate-500">Kosongkan seluruh baris sheet <code>DataMuridGuru</code></div>
+          </div>
+        </label>
+        <label class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="reset-target-cb w-4 h-4 mt-0.5 accent-rose-700" data-target="usersNonAdmin">
+          <div>
+            <div class="font-bold text-slate-900">Akun Pengguna Non-Admin</div>
+            <div class="text-[11px] text-slate-500">Hapus akun Guru, Guru Mapel &amp; Murid (Admin aman)</div>
+          </div>
+        </label>
+        <label class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="reset-target-cb w-4 h-4 mt-0.5 accent-rose-700" data-target="pengaturan">
+          <div>
+            <div class="font-bold text-slate-900">Reset Pengaturan Sekolah</div>
+            <div class="text-[11px] text-slate-500">Kembalikan sheet <code>Pengaturan</code> ke nilai default awal</div>
+          </div>
+        </label>
+        <label class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 flex items-start gap-2.5 cursor-pointer sm:col-span-2 lg:col-span-3">
+          <input type="checkbox" class="reset-target-cb w-4 h-4 mt-0.5 accent-rose-700" data-target="sessions">
+          <div>
+            <div class="font-bold text-slate-900">Log Sesi Login Pengguna Lain</div>
+            <div class="text-[11px] text-slate-500">Bersihkan sheet <code>Sessions</code> untuk memaksa login ulang perangkat lain (sesi Anda tetap aktif)</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="w-full sm:max-w-xs">
+          <label class="flat-label text-rose-950" for="reset-confirm-input">Ketik <code>HAPUS</code> untuk mengaktifkan tombol reset</label>
+          <input id="reset-confirm-input" type="text" class="flat-input bg-white font-mono-code text-xs uppercase" placeholder="Ketik: HAPUS">
+        </div>
+        <button type="button" id="btn-execute-reset" class="flat-btn flat-btn-danger w-full sm:w-auto px-5 py-2.5 text-xs">
+          Hapus Data Terpilih Sekarang
+        </button>
+      </div>
+    </section>
 
   </div>
 
@@ -480,6 +557,57 @@
           AppCore.showToast(res.message + (res.createdSheets && res.createdSheets.length ? (' Sheet baru: ' + res.createdSheets.join(', ')) : ''), 'success');
         } catch (err) { AppCore.showToast(err.message, 'error'); }
         finally { AppCore.hideLoading(); }
+      });
+
+      // Reset / Hapus Data Database & Drive
+      document.getElementById('btn-reset-select-all').addEventListener('click', function () {
+        document.querySelectorAll('.reset-target-cb').forEach(function (cb) { cb.checked = true; });
+      });
+      document.getElementById('btn-reset-clear-all').addEventListener('click', function () {
+        document.querySelectorAll('.reset-target-cb').forEach(function (cb) { cb.checked = false; });
+      });
+      document.getElementById('btn-execute-reset').addEventListener('click', async function () {
+        var targets = {};
+        var selectedLabels = [];
+        document.querySelectorAll('.reset-target-cb:checked').forEach(function (cb) {
+          var key = cb.getAttribute('data-target');
+          targets[key] = true;
+          var lbl = cb.closest('label').querySelector('.font-bold');
+          if (lbl) selectedLabels.push(lbl.textContent.trim());
+        });
+        if (!selectedLabels.length) {
+          AppCore.showToast('Centang minimal satu jenis data yang akan dihapus.', 'warn');
+          return;
+        }
+        var kw = document.getElementById('reset-confirm-input').value.trim().toUpperCase();
+        if (kw !== 'HAPUS') {
+          AppCore.showToast('Ketik kata konfirmasi "HAPUS" pada kotak konfirmasi terlebih dahulu.', 'warn');
+          document.getElementById('reset-confirm-input').focus();
+          return;
+        }
+        var ok = await AppCore.confirmPopup('', {
+          title: 'Konfirmasi Penghapusan Data',
+          html: 'Anda akan menghapus / mereset data berikut:<br><br><strong>&bull; ' + AppCore.escapeHtml(selectedLabels.join('<br>&bull; ').replace(/<br>/g, '\n')).replace(/\n/g, '<br>') + '</strong><br><br>Tindakan ini tidak dapat dibatalkan.',
+          confirmText: 'Ya, Hapus Sekarang',
+          danger: true
+        });
+        if (!ok) return;
+
+        AppCore.showLoading('Menghapus & mereset data terpilih...');
+        try {
+          var res = await AppCore.apiCall('resetSystemData', { targets: targets, confirmCode: kw });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal mereset data.');
+          document.getElementById('reset-confirm-input').value = '';
+          document.querySelectorAll('.reset-target-cb').forEach(function (cb) { cb.checked = false; });
+          AppCore.clearLocalDataCachesOnly();
+          if (res.pengaturan) AppCore.updateShellBranding(res.pengaturan);
+          AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          if (targets.pengaturan) await loadSettings();
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
       });
 
       window.addEventListener('hashchange', function () {
