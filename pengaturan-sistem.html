@@ -28,6 +28,7 @@
         <a href="#sec-ttd-kepsek" class="flat-btn flat-btn-soft py-1.5 px-3 text-xs">2. TTD Kepala Sekolah</a>
         <a href="#sec-drive-api" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">3. Drive &amp; API</a>
         <a href="#sec-kurikulum" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">4. Kurikulum &amp; TA</a>
+        <a href="#sec-mode-publik" class="flat-btn flat-btn-secondary py-1.5 px-3 text-xs">5. Mode Publik</a>
       </div>
     </section>
 
@@ -203,6 +204,22 @@
         </div>
       </section>
 
+      <!-- 5. PENGATURAN MODE PUBLIK -->
+      <section id="sec-mode-publik" class="flat-card p-5 space-y-4 border-l-4 border-l-[#0369A1]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">5. Pengaturan Mode Publik (Read-Only &amp; Input Popup)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Tentukan kelas khusus yang ditampilkan dan dikunci pada Mode Publik (Rekap Absen &amp; Hasil Jurnal beserta popup inputnya). Kosongkan agar Mode Publik bebas memilih semua kelas.</p>
+          </div>
+          <span class="flat-badge badge-info">Akses Tamu / Publik</span>
+        </div>
+        <div class="max-w-md space-y-1.5">
+          <label class="flat-label" for="p-kelas-publik">Kelas Tampil di Mode Publik</label>
+          <select id="p-kelas-publik" class="flat-select font-bold"></select>
+          <p class="text-[11px] text-slate-500">Pilih <strong>-- Semua Kelas (Bebas Pilih) --</strong> jika pengunjung publik boleh memilih kelas mana saja.</p>
+        </div>
+      </section>
+
       <div class="flex justify-end gap-3">
         <button type="button" id="btn-reload" class="flat-btn flat-btn-secondary">Muat Ulang</button>
         <button type="submit" class="flat-btn flat-btn-primary px-7">Simpan Semua Pengaturan</button>
@@ -274,6 +291,8 @@
         document.getElementById('cnt-ta').textContent = ta.length + ' TA';
         var curTa = document.getElementById('p-ta-aktif').value;
         AppCore.populateSelectEl('p-ta-aktif', ta, '-- Pilih TA Aktif --', curTa || ta[0] || '');
+        var curPubKls = document.getElementById('p-kelas-publik').value;
+        AppCore.populateSelectEl('p-kelas-publik', kl, '-- Semua Kelas (Bebas Pilih) --', curPubKls || '');
       }
 
       function renderPreview(containerId, val, pendingDataUrl) {
@@ -365,6 +384,7 @@
           updateCounts();
           if (p.tahunAjaranAktif) document.getElementById('p-ta-aktif').value = p.tahunAjaranAktif;
           if (p.semesterAktif) document.getElementById('p-sem-aktif').value = p.semesterAktif;
+          document.getElementById('p-kelas-publik').value = p.kelasModePublik || '';
           renderPreview('preview-logo', p.logoUrl || '', null);
           renderPreview('preview-kop', p.kopSurat || '', null);
           renderPreview('preview-ttd-kepsek', p.ttdKepsekDisabled ? '' : ttdVal, null);
@@ -411,6 +431,7 @@
           taList: document.getElementById('p-ta').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
           tahunAjaranAktif: document.getElementById('p-ta-aktif').value,
           semesterAktif: document.getElementById('p-sem-aktif').value,
+          kelasModePublik: document.getElementById('p-kelas-publik').value,
           logoFile: pendingFiles.logoFile,
           kopFile: pendingFiles.kopFile,
           ttdKepsekFile: ttdUpload

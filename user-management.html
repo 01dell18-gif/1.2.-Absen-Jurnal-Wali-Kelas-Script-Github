@@ -306,10 +306,25 @@
           });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan user.');
           closeUserModal();
+          var uPay = {
+            userId: document.getElementById('u-id').value,
+            username: document.getElementById('u-username').value.trim(),
+            passwordPlain: document.getElementById('u-password').value || '',
+            hasPassword: true,
+            role: document.getElementById('u-role').value,
+            status: document.getElementById('u-status').value,
+            kelas: document.getElementById('u-kelas').value,
+            namaGuru: document.getElementById('u-nama').value.trim(),
+            nip: document.getElementById('u-nip').value.trim()
+          };
+          var idxU = usersList.findIndex(function (x) { return (uPay.userId && x.userId === uPay.userId) || x.username === document.getElementById('u-old-uname').value; });
+          if (idxU !== -1) usersList[idxU] = Object.assign({}, usersList[idxU], uPay);
+          else usersList.push(Object.assign({ no: usersList.length + 1 }, uPay));
+          renderTable();
+          AppCore.hideLoading();
           AppCore.showToast(res.message, 'success');
-          await loadAll(true);
-        } catch (err) { AppCore.showToast(err.message, 'error'); }
-        finally { AppCore.hideLoading(); }
+          loadAll(true).catch(function () {});
+        } catch (err) { AppCore.hideLoading(); AppCore.showToast(err.message, 'error'); }
       });
 
       async function deleteUserItem(u) {
@@ -319,10 +334,12 @@
         try {
           var res = await AppCore.apiCall('deleteUser', { userId: u.userId, username: u.username });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus akun.');
+          usersList = usersList.filter(function (x) { return x.userId !== u.userId && x.username !== u.username; });
+          renderTable();
+          AppCore.hideLoading();
           AppCore.showToast(res.message, 'success');
-          await loadAll(true);
-        } catch (err) { AppCore.showToast(err.message, 'error'); }
-        finally { AppCore.hideLoading(); }
+          loadAll(true).catch(function () {});
+        } catch (err) { AppCore.hideLoading(); AppCore.showToast(err.message, 'error'); }
       }
 
       document.getElementById('btn-template-user').addEventListener('click', function () {

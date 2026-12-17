@@ -39,7 +39,7 @@ var HEADERS = {
     'Nama Sekolah', 'URL Logo Sekolah', 'Mata Pelajaran', 'Kelas', 'Tahun Ajaran',
     'Kop Surat', 'Tahun Ajaran Aktif', 'Semester Aktif', 'Link Hasil Absen',
     'Link Hasil Jurnal', 'Folder ID Drive', 'Kepala Sekolah', 'NIP Kepala Sekolah',
-    'TTD Kepala Sekolah', 'Alamat Sekolah', 'Kontak Sekolah'
+    'TTD Kepala Sekolah', 'Alamat Sekolah', 'Kontak Sekolah', 'Kelas Mode Publik'
   ],
   DataMuridGuru: [
     'NISN', 'Nama Murid', 'Jenis Kelamin', 'Kelas', '', 'Nama Guru', 'NIP', 'MuridID', 'GuruID'
@@ -290,16 +290,20 @@ function expandChunkKeys_(baseKeys) {
   return all;
 }
 
-function bumpDataVersion_(extraKeys) {
+function bumpDataVersion_(extraKeys, targetSheets) {
   _REQ_MEMO = {};
   var v = String(Date.now());
   PropertiesService.getScriptProperties().setProperty('DATA_VERSION', v);
   try {
     var cache = CacheService.getScriptCache();
     var baseKeys = ['PUB_BOOT', 'PENGATURAN_MAP', 'MASTER_DATA'];
-    Object.keys(SHEETS).forEach(function (k) {
-      baseKeys.push('ROWCACHE_' + SHEETS[k]);
-    });
+    if (Array.isArray(targetSheets) && targetSheets.length) {
+      targetSheets.forEach(function (sn) { baseKeys.push('ROWCACHE_' + sn); });
+    } else {
+      Object.keys(SHEETS).forEach(function (k) {
+        baseKeys.push('ROWCACHE_' + SHEETS[k]);
+      });
+    }
     if (extraKeys && extraKeys.length) {
       baseKeys = baseKeys.concat(extraKeys);
     }
@@ -1227,6 +1231,7 @@ function getPengaturanDataInternal_(forceFresh) {
   var ttdKepalaSekolah = '';
   var alamatSekolah = '';
   var kontakSekolah = '';
+  var kelasModePublik = '';
 
   rows.forEach(function (r) {
     if (r['Nama Sekolah'] && !namaSekolah) namaSekolah = String(r['Nama Sekolah']).trim();
@@ -1245,6 +1250,7 @@ function getPengaturanDataInternal_(forceFresh) {
     if (r['TTD Kepala Sekolah'] && !ttdKepalaSekolah) ttdKepalaSekolah = String(r['TTD Kepala Sekolah']).trim();
     if (r['Alamat Sekolah'] && !alamatSekolah) alamatSekolah = String(r['Alamat Sekolah']).trim();
     if (r['Kontak Sekolah'] && !kontakSekolah) kontakSekolah = String(r['Kontak Sekolah']).trim();
+    if (r['Kelas Mode Publik'] && !kelasModePublik) kelasModePublik = String(r['Kelas Mode Publik']).trim();
   });
 
   function uniqueList(arr) {
@@ -1293,6 +1299,7 @@ function getPengaturanDataInternal_(forceFresh) {
     ttdKepsekFileId: ttdDisabled ? '' : (extractDriveId_(ttdKepalaSekolah) || CONFIG.DEFAULT_TTD_KEPSEK_ID),
     alamatSekolah: alamatSekolah,
     kontakSekolah: kontakSekolah,
+    kelasModePublik: kelasModePublik,
     mapelList: uniqueList(mapelList),
     kelasList: uniqueList(kelasList),
     taList: uniqueTa
@@ -1338,22 +1345,6 @@ function getMasterMuridGuruInternal_(forceFresh) {
           nip: gNip
         });
       }
-    }
-  });
-
-  // Gabungkan guru dari DataUser (kecuali role Murid & Admin)
-  var userRows = readSheetCached_(SHEETS.USERS, !!forceFresh);
-  userRows.forEach(function (u) {
-    var role = normalizeRole_(u.Roll);
-    var gNama = String(u['Nama Guru'] || '').trim();
-    var gNip = String(u.NIP || '').trim();
-    if (role !== 'Murid' && role !== 'Admin' && gNama && !seenGuru[gNama.toLowerCase()]) {
-      seenGuru[gNama.toLowerCase()] = true;
-      guruList.push({
-        guruId: u.UserID || '',
-        nama: gNama,
-        nip: gNip
-      });
     }
   });
 
@@ -1413,11 +1404,17 @@ function getPublicBootstrap(params) {
     return String(j.Tanggal || '').slice(0, 10) === today;
   }).length;
 
+  var pubKelas = String(pengaturan.kelasModePublik || '').trim();
+  var pubMuridList = pubKelas
+    ? mg.muridList.filter(function (m) { return String(m.kelas || '').trim().toLowerCase() === pubKelas.toLowerCase(); })
+    : mg.muridList;
+
   var res = {
     ok: true,
     version: getDataVersion_(),
     pengaturan: pengaturan,
     guruList: mg.guruList.map(function (g) { return { nama: g.nama }; }),
+    muridList: pubMuridList.map(function (m) { return { nisn: m.nisn, nama: m.nama, jk: m.jk, kelas: m.kelas }; }),
     stats: {
       totalMurid: mg.muridList.length,
       totalGuru: mg.guruList.length,
@@ -1598,7 +1595,8 @@ function savePengaturanEndpoint(token, payload) {
         'NIP Kepala Sekolah': i === 0 ? String(p.nipKepalaSekolah || '').trim() : '',
         'TTD Kepala Sekolah': i === 0 ? ttdKepsek : '',
         'Alamat Sekolah': i === 0 ? String(p.alamatSekolah || '').trim() : '',
-        'Kontak Sekolah': i === 0 ? String(p.kontakSekolah || '').trim() : ''
+        'Kontak Sekolah': i === 0 ? String(p.kontakSekolah || '').trim() : '',
+        'Kelas Mode Publik': i === 0 ? String(p.kelasModePublik || '').trim() : ''
       }));
     }
 
@@ -1666,7 +1664,13 @@ function saveBase64FileToDrive_(base64Str, fileName, mimeType, subFolderName, ro
 }
 
 function uploadFileToDriveEndpoint(token, payload) {
-  requireRole_(token, ['Admin', 'Guru', 'Guru Mapel']);
+  if (token) {
+    requireRole_(token, ['Admin', 'Guru', 'Guru Mapel']);
+  } else {
+    if (String(payload.subFolder || 'BuktiJurnal') !== 'BuktiJurnal') {
+      throw new Error('AUTH_REQUIRED: Folder unggahan tidak diizinkan untuk mode publik.');
+    }
+  }
   var res = saveBase64FileToDrive_(
     payload.base64,
     payload.fileName || payload.name,
@@ -1876,9 +1880,9 @@ function makeAbsenSesiKey_(tanggal, kelas, mapel, guru, semester, ta) {
 }
 
 function getExistingPresensiForClassEndpoint(token, params) {
-  var user = requireRole_(token, ['Admin', 'Guru', 'Guru Mapel', 'Murid']);
+  var user = token ? requireRole_(token, ['Admin', 'Guru', 'Guru Mapel', 'Murid']) : { role: 'Guest', kelas: getPengaturanDataInternal_().kelasModePublik || '' };
   var tanggal = String(params.tanggal || todayYmd_()).trim().slice(0, 10);
-  var kelas = (user.role === 'Murid' && user.kelas) ? user.kelas : String(params.kelas || '').trim();
+  var kelas = ((user.role === 'Murid' || user.role === 'Guest') && user.kelas) ? user.kelas : String(params.kelas || '').trim();
   if (!kelas) return { ok: true, found: false };
 
   var data = readSheetCached_(SHEETS.ABSENSI);
@@ -1948,12 +1952,14 @@ function getExistingPresensiForClassEndpoint(token, params) {
 }
 
 function submitAbsensiEndpoint(token, payload) {
-  var user = requireRole_(token, ['Admin', 'Guru', 'Guru Mapel', 'Murid']);
+  var user = token
+    ? requireRole_(token, ['Admin', 'Guru', 'Guru Mapel', 'Murid'])
+    : { role: 'Guest', username: 'publik', namaGuru: '', kelas: getPengaturanDataInternal_().kelasModePublik || '' };
   var formHeader = payload.formHeader || {};
   var attendanceList = payload.attendanceList || [];
   var replaceSameSession = payload.replaceSameSession !== false; // default true: cegah duplikasi baris
 
-  var isLockedKelas = (user.role === 'Murid' || user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas;
+  var isLockedKelas = (user.role === 'Murid' || user.role === 'Guru' || user.role === 'Guru Mapel' || user.role === 'Guest') && user.kelas;
   var kelas = isLockedKelas
     ? String(user.kelas).trim()
     : String(formHeader.kelas || '').trim();
@@ -1968,6 +1974,9 @@ function submitAbsensiEndpoint(token, payload) {
   } else if (user.role === 'Guru') {
     namaGuru = user.namaGuru || user.username;
     mapel = String(formHeader.mapel || '').trim();
+  } else if (user.role === 'Guest') {
+    namaGuru = String(formHeader.namaGuru || 'Mode Publik').trim() || 'Mode Publik';
+    mapel = String(formHeader.mapel || 'Presensi Harian').trim() || 'Presensi Harian';
   } else {
     namaGuru = String(formHeader.namaGuru || user.namaGuru || user.username).trim();
     mapel = String(formHeader.mapel || '').trim();
@@ -2038,10 +2047,11 @@ function getRekapAbsenEndpoint(token, params) {
     throw new Error('FORBIDDEN: Akun Murid hanya memiliki akses ke Form Absen Siswa.');
   }
   var isGuest = !user;
+  var pubKelas = isGuest ? String(getPengaturanDataInternal_().kelasModePublik || '').trim().toLowerCase() : '';
   var rows = readSheetCached_(SHEETS.ABSENSI, bypass);
-  var fKelas = (user && (user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
+  var fKelas = pubKelas || ((user && (user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
     ? String(user.kelas).trim().toLowerCase()
-    : String(params.kelas || '').trim().toLowerCase();
+    : String(params.kelas || '').trim().toLowerCase());
   var fSem = String(params.semester || '').trim().toLowerCase();
   var fTa = String(params.tahunAjaran || '').trim().toLowerCase();
   var fMapel = String(params.mapel || '').trim().toLowerCase();
@@ -2226,12 +2236,12 @@ function parseBuktiFromLegacyText_(rawText) {
 }
 
 function getAutoPertemuanEndpoint(token, params) {
-  var user = requireRole_(token, ['Admin', 'Guru', 'Guru Mapel']);
+  var user = token ? requireRole_(token, ['Admin', 'Guru', 'Guru Mapel']) : { role: 'Guest', kelas: getPengaturanDataInternal_().kelasModePublik || '' };
   var namaGuru = user.role === 'Guru' ? (user.namaGuru || '') : String(params.namaGuru || '').trim();
   var semester = String(params.semester || '').trim();
   var ta = String(params.tahunAjaran || '').trim();
   var mapel = String(params.mapel || '').trim();
-  var kelas = String(params.kelas || '').trim();
+  var kelas = (user.role === 'Guest' && user.kelas) ? user.kelas : String(params.kelas || '').trim();
 
   var rows = readSheetCached_(SHEETS.JURNAL);
   var count = 0;
@@ -2250,11 +2260,11 @@ function getAutoPertemuanEndpoint(token, params) {
 }
 
 function getAbsensiForJurnalEndpoint(token, params) {
-  var user = requireRole_(token, ['Admin', 'Guru', 'Guru Mapel']);
+  var user = token ? requireRole_(token, ['Admin', 'Guru', 'Guru Mapel']) : { role: 'Guest', kelas: getPengaturanDataInternal_().kelasModePublik || '' };
   var tanggal = String(params.tanggal || '').trim().slice(0, 10);
   var namaGuru = (user.role === 'Guru' ? user.namaGuru : String(params.namaGuru || '')).trim().toLowerCase();
   var mapel = String(params.mapel || '').trim().toLowerCase();
-  var kelas = String(params.kelas || '').trim().toLowerCase();
+  var kelas = ((user.role === 'Guest' && user.kelas) ? user.kelas : String(params.kelas || '')).trim().toLowerCase();
 
   var rows = readSheetCached_(SHEETS.ABSENSI);
   var exactStudents = [];
@@ -2317,12 +2327,14 @@ function getAbsensiForJurnalEndpoint(token, params) {
 }
 
 function submitJurnalEndpoint(token, payload) {
-  var user = requireRole_(token, ['Admin', 'Guru', 'Guru Mapel']);
+  var user = token
+    ? requireRole_(token, ['Admin', 'Guru', 'Guru Mapel'])
+    : { role: 'Guest', username: 'publik', namaGuru: '', kelas: getPengaturanDataInternal_().kelasModePublik || '', ttdDataUrl: '' };
   var d = payload.data || payload;
   var namaGuru = user.role === 'Guru' ? (user.namaGuru || user.username) : String(d.namaGuru || '').trim();
   var tanggal = String(d.tanggal || '').trim().slice(0, 10);
   var mapel = String(d.mapel || '').trim();
-  var kelas = ((user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
+  var kelas = ((user.role === 'Guru' || user.role === 'Guru Mapel' || user.role === 'Guest') && user.kelas)
     ? String(user.kelas).trim()
     : String(d.kelas || '').trim();
   var materi = String(d.materiPembelajaran || d.materi || '').trim();
@@ -2381,13 +2393,14 @@ function getHasilJurnalEndpoint(token, params) {
     throw new Error('FORBIDDEN: Akun Murid hanya memiliki akses ke Form Absen Siswa.');
   }
   var isGuest = !user;
+  var pubKelas = isGuest ? String(getPengaturanDataInternal_().kelasModePublik || '').trim().toLowerCase() : '';
   var rows = readSheetCached_(SHEETS.JURNAL, bypass);
   var sigMap = isGuest ? {} : getTeacherSignaturesMap_();
   var nipMap = isGuest ? {} : getTeacherNipsMap_();
 
-  var fKelas = (user && (user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
+  var fKelas = pubKelas || ((user && (user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
     ? String(user.kelas).trim().toLowerCase()
-    : String(params.kelas || '').trim().toLowerCase();
+    : String(params.kelas || '').trim().toLowerCase());
   var fSem = String(params.semester || '').trim().toLowerCase();
   var fTa = String(params.tahunAjaran || '').trim().toLowerCase();
   var fMapel = String(params.mapel || '').trim().toLowerCase();
@@ -2683,19 +2696,23 @@ function upsertStudentEndpoint(token, payload) {
       }
     });
 
-    if (!found) {
-      murids.push({
+    var savedStudent = null;
+    if (found) {
+      savedStudent = murids.filter(function (x) { return x.muridId === targetId; })[0] || null;
+    } else {
+      savedStudent = {
         muridId: 'MRD-' + generateRandomCode_(6),
         nisn: padNisn10_(d.nisn),
         nama: nama,
         jk: normalizeGenderShort_(d.jk || 'L'),
         kelas: kelas
-      });
+      };
+      murids.push(savedStudent);
     }
 
     rewriteMuridGuruColumns_(murids, gurus);
-    bumpDataVersion_();
-    return { ok: true, message: found ? 'Data murid berhasil diperbarui.' : 'Murid baru berhasil ditambahkan.' };
+    bumpDataVersion_(null, [SHEETS.MURID_GURU]);
+    return { ok: true, student: savedStudent, message: found ? 'Data murid berhasil diperbarui.' : 'Murid baru berhasil ditambahkan.' };
   });
 }
 
@@ -2733,7 +2750,7 @@ function deleteStudentEndpoint(token, payload) {
     });
     if (!removed) return { ok: false, error: 'Data murid tidak ditemukan.' };
     rewriteMuridGuruColumns_(murids, gurus);
-    bumpDataVersion_();
+    bumpDataVersion_(null, [SHEETS.MURID_GURU]);
     return { ok: true, message: 'Data murid berhasil dihapus.' };
   });
 }
@@ -2779,17 +2796,21 @@ function upsertTeacherEndpoint(token, payload) {
       }
     });
 
-    if (!found) {
-      gurus.push({
+    var savedTeacher = null;
+    if (found) {
+      savedTeacher = gurus.filter(function (x) { return x.guruId === targetId; })[0] || null;
+    } else {
+      savedTeacher = {
         guruId: 'GRU-' + generateRandomCode_(6),
         nama: nama,
         nip: String(d.nip || '').trim()
-      });
+      };
+      gurus.push(savedTeacher);
     }
 
     rewriteMuridGuruColumns_(murids, gurus);
-    bumpDataVersion_();
-    return { ok: true, message: found ? 'Data guru berhasil diperbarui.' : 'Data guru baru berhasil ditambahkan.' };
+    bumpDataVersion_(null, [SHEETS.MURID_GURU]);
+    return { ok: true, teacher: savedTeacher, message: found ? 'Data guru berhasil diperbarui.' : 'Data guru baru berhasil ditambahkan.' };
   });
 }
 

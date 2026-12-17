@@ -291,11 +291,17 @@
             }
           });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan murid.');
+          if (res.student) {
+            var idxM = muridList.findIndex(function (x) { return x.muridId === res.student.muridId; });
+            if (idxM !== -1) muridList[idxM] = res.student;
+            else muridList.push(res.student);
+            renderMurid();
+          }
           closeMuridModal();
+          AppCore.hideLoading();
           AppCore.showToast(res.message, 'success');
-          await loadData(true);
-        } catch (err) { AppCore.showToast(err.message, 'error'); }
-        finally { AppCore.hideLoading(); }
+          loadData(true).catch(function () {});
+        } catch (err) { AppCore.hideLoading(); AppCore.showToast(err.message, 'error'); }
       });
 
       document.getElementById('form-guru').addEventListener('submit', async function (e) {
@@ -310,11 +316,17 @@
             }
           });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan guru.');
+          if (res.teacher) {
+            var idxG = guruList.findIndex(function (x) { return x.guruId === res.teacher.guruId; });
+            if (idxG !== -1) guruList[idxG] = res.teacher;
+            else guruList.push(res.teacher);
+            renderGuru();
+          }
           closeGuruModal();
+          AppCore.hideLoading();
           AppCore.showToast(res.message, 'success');
-          await loadData(true);
-        } catch (err) { AppCore.showToast(err.message, 'error'); }
-        finally { AppCore.hideLoading(); }
+          loadData(true).catch(function () {});
+        } catch (err) { AppCore.hideLoading(); AppCore.showToast(err.message, 'error'); }
       });
 
       async function deleteMurid(m) {
@@ -324,10 +336,12 @@
         try {
           var res = await AppCore.apiCall('deleteStudent', { muridId: m.muridId });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus murid.');
+          muridList = muridList.filter(function (x) { return x.muridId !== m.muridId; });
+          renderMurid();
+          AppCore.hideLoading();
           AppCore.showToast(res.message, 'success');
-          await loadData(true);
-        } catch (err) { AppCore.showToast(err.message, 'error'); }
-        finally { AppCore.hideLoading(); }
+          loadData(true).catch(function () {});
+        } catch (err) { AppCore.hideLoading(); AppCore.showToast(err.message, 'error'); }
       }
 
       async function deleteGuru(g) {
@@ -337,10 +351,12 @@
         try {
           var res = await AppCore.apiCall('deleteTeacher', { guruId: g.guruId });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus guru.');
+          guruList = guruList.filter(function (x) { return x.guruId !== g.guruId; });
+          renderGuru();
+          AppCore.hideLoading();
           AppCore.showToast(res.message, 'success');
-          await loadData(true);
-        } catch (err) { AppCore.showToast(err.message, 'error'); }
-        finally { AppCore.hideLoading(); }
+          loadData(true).catch(function () {});
+        } catch (err) { AppCore.hideLoading(); AppCore.showToast(err.message, 'error'); }
       }
 
       document.getElementById('search-murid').addEventListener('input', renderMurid);

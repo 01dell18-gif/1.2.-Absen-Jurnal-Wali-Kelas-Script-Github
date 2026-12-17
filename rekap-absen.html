@@ -127,6 +127,7 @@
           </select>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-public-input-absen" class="hidden flat-btn flat-btn-primary text-xs py-1.5 px-3.5">+ Input Absen</button>
           <button type="button" id="btn-export-excel" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Ekspor Excel</button>
           <button type="button" id="btn-export-pdf" class="flat-btn flat-btn-danger text-xs py-1.5 px-3.5">Cetak / Ekspor PDF</button>
         </div>
@@ -162,6 +163,88 @@
       </div>
     </section>
 
+  </div>
+
+  <!-- MODAL INPUT ABSEN MODE PUBLIK -->
+  <div id="modal-public-absen" class="morph-backdrop">
+    <div class="morph-modal max-w-4xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Input Absensi Murid (Mode Publik)</h3>
+          <p class="text-xs text-slate-500">Pilih parameter kelas &amp; pelajaran lalu tandai kehadiran siswa.</p>
+        </div>
+        <button type="button" id="btn-close-pub-absen" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="flat-label" for="pub-abs-guru">Nama Guru</label>
+          <input id="pub-abs-guru" type="text" class="flat-input" placeholder="Opsional / Nama Guru">
+        </div>
+        <div>
+          <label class="flat-label" for="pub-abs-mapel">Mata Pelajaran</label>
+          <input id="pub-abs-mapel" type="text" class="flat-input" placeholder="-- Pilih / Ketik Mapel --">
+        </div>
+        <div>
+          <label class="flat-label" for="pub-abs-kelas">Rombel / Kelas</label>
+          <input id="pub-abs-kelas" type="text" class="flat-input" placeholder="-- Pilih / Ketik Kelas --">
+          <div id="pub-abs-kelas-lock" class="hidden mt-1 text-[11px] font-bold text-amber-800"></div>
+        </div>
+        <div>
+          <label class="flat-label" for="pub-abs-sem">Semester</label>
+          <select id="pub-abs-sem" class="flat-select">
+            <option value="Ganjil">Ganjil</option>
+            <option value="Genap">Genap</option>
+          </select>
+        </div>
+        <div>
+          <label class="flat-label" for="pub-abs-tgl">Tanggal</label>
+          <input id="pub-abs-tgl" type="date" class="flat-input">
+        </div>
+        <div>
+          <label class="flat-label" for="pub-abs-ta">Tahun Ajaran</label>
+          <select id="pub-abs-ta" class="flat-select"></select>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" id="btn-pub-load-murid" class="flat-btn flat-btn-primary text-xs px-5">Tampilkan Daftar Siswa</button>
+      </div>
+
+      <div id="pub-abs-list-wrap" class="hidden space-y-3 border-t border-slate-100 pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+            <span class="flat-badge badge-hadir">H: <span id="pub-cnt-h">0</span></span>
+            <span class="flat-badge badge-sakit">S: <span id="pub-cnt-s">0</span></span>
+            <span class="flat-badge badge-izin">I: <span id="pub-cnt-i">0</span></span>
+            <span class="flat-badge badge-alpa">A: <span id="pub-cnt-a">0</span></span>
+            <span class="flat-badge badge-dispen">D: <span id="pub-cnt-d">0</span></span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-pub-all-h" class="flat-btn flat-btn-soft text-xs py-1 px-2.5">Semua Hadir</button>
+            <button type="button" id="btn-pub-all-a" class="flat-btn flat-btn-secondary text-xs py-1 px-2.5">Reset Alpa</button>
+          </div>
+        </div>
+        <input id="pub-abs-search" type="text" class="flat-input text-xs" placeholder="Cari nama atau NISN siswa...">
+        <div class="overflow-x-auto max-h-64 border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="sticky top-0">
+              <tr>
+                <th class="p-2.5 text-center w-10">No</th>
+                <th class="p-2.5">Nama Siswa</th>
+                <th class="p-2.5 w-12 text-center">L/P</th>
+                <th class="p-2.5 text-center">Status Kehadiran</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pub-absen" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btn-cancel-pub-absen" class="flat-btn flat-btn-secondary text-xs">Tutup</button>
+          <button type="button" id="btn-submit-pub-absen" class="flat-btn flat-btn-primary text-xs px-5">Simpan &amp; Kirim Rekap Absen</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL EDIT PRESENSI -->
@@ -367,12 +450,19 @@
             guruList = bootRes.guruList || [];
             muridList = bootRes.muridList || [];
             AppCore.updateShellBranding(settings);
+            if (isGuest && settings.kelasModePublik) {
+              lockedKelas = settings.kelasModePublik;
+              var fkEl2 = document.getElementById('flt-kelas');
+              fkEl2.value = lockedKelas;
+              fkEl2.readOnly = true;
+            }
             fltKelasCombo.setItems(lockedKelas ? [lockedKelas] : (settings.kelasList || []));
             fltMapelCombo.setItems(settings.mapelList || []);
             editKelasCombo.setItems(settings.kelasList || []);
             editMapelCombo.setItems(settings.mapelList || []);
             AppCore.populateSelectEl('flt-ta', settings.taList || [], '-- Semua TA --', (forceBypass || loadOpts.preserveFilters) ? prevTa : (settings.tahunAjaranAktif || ''));
             AppCore.populateSelectEl('edit-ta', settings.taList || [], '-- Pilih TA --', settings.tahunAjaranAktif || '');
+            syncPublicAbsenModalOptions();
 
             var guruNames = guruList.map(function (g) { return g.nama; });
             AppCore.populateSelectEl('edit-guru', guruNames, '-- Pilih Guru --', '');
@@ -601,13 +691,29 @@
             }
           });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal memperbarui presensi.');
+          var uId = document.getElementById('edit-abs-id').value;
+          var uRow = parseInt(document.getElementById('edit-row-idx').value, 10);
+          var targetRec = rawRows.find(function (x) { return (uId && x.absensiId === uId) || (uRow && x.rowIndex === uRow); });
+          if (targetRec) {
+            targetRec.nama = document.getElementById('edit-nama').value.trim();
+            targetRec.nisn = document.getElementById('edit-nisn').value.trim();
+            targetRec.jk = document.getElementById('edit-jk').value;
+            targetRec.kelas = document.getElementById('edit-kelas').value.trim();
+            targetRec.tanggal = document.getElementById('edit-tanggal').value;
+            targetRec.keterangan = document.getElementById('edit-ket').value;
+            targetRec.namaGuru = document.getElementById('edit-guru').value;
+            targetRec.mapel = document.getElementById('edit-mapel').value.trim();
+            targetRec.semester = document.getElementById('edit-semester').value;
+            targetRec.tahunAjaran = document.getElementById('edit-ta').value;
+          }
           closeEditModal();
-          AppCore.showToast(res.message, 'success');
-          await loadAll(true);
-        } catch (err) {
-          AppCore.showToast(err.message, 'error');
-        } finally {
+          applyFilter();
           AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
         }
       });
 
@@ -623,12 +729,14 @@
         try {
           var res = await AppCore.apiCall('deleteRekapAbsen', { absensiId: item.absensiId || '', rowIndex: item.rowIndex || '' });
           if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus presensi.');
-          AppCore.showToast(res.message, 'success');
-          await loadAll(true);
-        } catch (err) {
-          AppCore.showToast(err.message, 'error');
-        } finally {
+          rawRows = rawRows.filter(function (x) { return !((item.absensiId && x.absensiId === item.absensiId) || (item.rowIndex && x.rowIndex === item.rowIndex)); });
+          applyFilter();
           AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
         }
       }
 
@@ -713,6 +821,157 @@
             }
           });
         } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      // ==================== POPUP INPUT ABSEN MODE PUBLIK ====================
+      var pubStudents = [];
+      var pubGuruCombo = AppCore.createComboBox(document.getElementById('pub-abs-guru'), { items: [] });
+      var pubMapelCombo = AppCore.createComboBox(document.getElementById('pub-abs-mapel'), { items: [] });
+      var pubKelasCombo = AppCore.createComboBox(document.getElementById('pub-abs-kelas'), { items: [] });
+      var btnPubAbsen = document.getElementById('btn-public-input-absen');
+      if (isGuest && btnPubAbsen) btnPubAbsen.classList.remove('hidden');
+
+      function syncPublicAbsenModalOptions() {
+        if (!isGuest) return;
+        pubGuruCombo.setItems((guruList || []).map(function (g) { return g.nama; }));
+        pubMapelCombo.setItems((settings && settings.mapelList) || []);
+        var pubK = (settings && settings.kelasModePublik) ? String(settings.kelasModePublik).trim() : '';
+        var pkInp = document.getElementById('pub-abs-kelas');
+        var pkLock = document.getElementById('pub-abs-kelas-lock');
+        if (pubK) {
+          pkInp.value = pubK;
+          pkInp.readOnly = true;
+          pubKelasCombo.setItems([pubK]);
+          pkLock.textContent = 'Kelas terkunci Mode Publik: ' + pubK;
+          pkLock.classList.remove('hidden');
+        } else {
+          pkInp.readOnly = false;
+          pubKelasCombo.setItems((settings && settings.kelasList) || []);
+          pkLock.classList.add('hidden');
+        }
+        AppCore.populateSelectEl('pub-abs-ta', (settings && settings.taList) || [], '-- Pilih TA --', (settings && settings.tahunAjaranAktif) || '');
+      }
+
+      function closePubAbsenModal() { document.getElementById('modal-public-absen').classList.remove('open'); }
+      if (btnPubAbsen) {
+        btnPubAbsen.addEventListener('click', function () {
+          document.getElementById('pub-abs-tgl').value = AppCore.todayYmd();
+          document.getElementById('pub-abs-sem').value = AppCore.getAutoSemester(AppCore.todayYmd());
+          document.getElementById('pub-abs-list-wrap').classList.add('hidden');
+          syncPublicAbsenModalOptions();
+          document.getElementById('modal-public-absen').classList.add('open');
+        });
+      }
+      document.getElementById('btn-close-pub-absen').addEventListener('click', closePubAbsenModal);
+      document.getElementById('btn-cancel-pub-absen').addEventListener('click', closePubAbsenModal);
+      document.getElementById('pub-abs-tgl').addEventListener('change', function () {
+        document.getElementById('pub-abs-sem').value = AppCore.getAutoSemester(this.value);
+      });
+
+      function updatePubCounts() {
+        var c = { Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0, Dispen: 0 };
+        pubStudents.forEach(function (s) { if (c[s.keterangan] !== undefined) c[s.keterangan]++; });
+        document.getElementById('pub-cnt-h').textContent = c.Hadir;
+        document.getElementById('pub-cnt-s').textContent = c.Sakit;
+        document.getElementById('pub-cnt-i').textContent = c.Izin;
+        document.getElementById('pub-cnt-a').textContent = c.Alpa;
+        document.getElementById('pub-cnt-d').textContent = c.Dispen;
+      }
+
+      document.getElementById('btn-pub-load-murid').addEventListener('click', async function () {
+        var kls = ((settings && settings.kelasModePublik) || document.getElementById('pub-abs-kelas').value).trim();
+        var tgl = document.getElementById('pub-abs-tgl').value;
+        if (!kls) { AppCore.showToast('Pilih atau ketik kelas terlebih dahulu.', 'warn'); return; }
+        var students = (muridList || []).filter(function (m) { return String(m.kelas || '').trim().toLowerCase() === kls.toLowerCase(); });
+        if (!students.length) { AppCore.showToast('Belum ada data murid di kelas "' + kls + '".', 'info'); return; }
+
+        AppCore.showLoading('Memuat daftar siswa...');
+        var syncRes = { found: false };
+        try { syncRes = await AppCore.apiCall('getExistingPresensiForClass', { tanggal: tgl, kelas: kls }); } catch (e) {}
+        AppCore.hideLoading();
+
+        pubStudents = students.map(function (m) {
+          var ket = 'Hadir';
+          if (syncRes && syncRes.found) {
+            if (syncRes.studentsMap && syncRes.studentsMap[m.nisn]) ket = syncRes.studentsMap[m.nisn];
+            else if (syncRes.studentsByName && syncRes.studentsByName[m.nama.toLowerCase()]) ket = syncRes.studentsByName[m.nama.toLowerCase()];
+          }
+          return { nisn: m.nisn, nama: m.nama, jk: m.jk, keterangan: AppCore.normalizeKetAbsen(ket) };
+        });
+
+        var statuses = [
+          { label: 'Hadir', cls: 'att-pill-H' }, { label: 'Sakit', cls: 'att-pill-S' },
+          { label: 'Izin', cls: 'att-pill-I' }, { label: 'Alpa', cls: 'att-pill-A' }, { label: 'Dispen', cls: 'att-pill-D' }
+        ];
+        var tb = document.getElementById('tbody-pub-absen');
+        tb.innerHTML = pubStudents.map(function (st, idx) {
+          var pills = statuses.map(function (sp) {
+            return '<button type="button" data-pst-idx="' + idx + '" data-pst-val="' + sp.label + '" class="att-pill ' + sp.cls + (st.keterangan === sp.label ? ' active' : '') + '">' + sp.label + '</button>';
+          }).join(' ');
+          return '<tr data-psearch="' + AppCore.escapeHtml((st.nama + ' ' + (st.nisn || '')).toLowerCase()) + '" class="hover:bg-slate-50">' +
+            '<td class="p-2.5 text-center font-mono-code text-slate-500">' + (idx + 1) + '</td>' +
+            '<td class="p-2.5 font-bold text-slate-900">' + AppCore.escapeHtml(st.nama) + '</td>' +
+            '<td class="p-2.5 text-center">' + AppCore.escapeHtml(st.jk || '-') + '</td>' +
+            '<td class="p-2.5 text-center"><div class="inline-flex flex-wrap gap-1 justify-center">' + pills + '</div></td>' +
+          '</tr>';
+        }).join('');
+        tb.querySelectorAll('[data-pst-idx]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var i = parseInt(b.getAttribute('data-pst-idx'), 10);
+            pubStudents[i].keterangan = b.getAttribute('data-pst-val');
+            b.closest('tr').querySelectorAll('.att-pill').forEach(function (p) { p.classList.remove('active'); });
+            b.classList.add('active');
+            updatePubCounts();
+          });
+        });
+        updatePubCounts();
+        document.getElementById('pub-abs-search').value = '';
+        document.getElementById('pub-abs-list-wrap').classList.remove('hidden');
+      });
+
+      document.getElementById('pub-abs-search').addEventListener('input', function () {
+        var q = this.value.trim().toLowerCase();
+        document.querySelectorAll('#tbody-pub-absen tr').forEach(function (tr) {
+          tr.style.display = (!q || (tr.getAttribute('data-psearch') || '').indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+      function setAllPubStatus(val) {
+        pubStudents.forEach(function (s) { s.keterangan = val; });
+        document.querySelectorAll('#tbody-pub-absen .att-pill').forEach(function (p) {
+          p.classList.toggle('active', p.getAttribute('data-pst-val') === val);
+        });
+        updatePubCounts();
+      }
+      document.getElementById('btn-pub-all-h').addEventListener('click', function () { setAllPubStatus('Hadir'); });
+      document.getElementById('btn-pub-all-a').addEventListener('click', function () { setAllPubStatus('Alpa'); });
+
+      document.getElementById('btn-submit-pub-absen').addEventListener('click', async function () {
+        var kls = ((settings && settings.kelasModePublik) || document.getElementById('pub-abs-kelas').value).trim();
+        var sem = document.getElementById('pub-abs-sem').value;
+        var tgl = document.getElementById('pub-abs-tgl').value;
+        var ta = document.getElementById('pub-abs-ta').value;
+        var guru = document.getElementById('pub-abs-guru').value.trim() || 'Mode Publik';
+        var mapel = document.getElementById('pub-abs-mapel').value.trim() || 'Presensi Harian';
+        if (!kls || !sem || !tgl || !ta || !pubStudents.length) {
+          AppCore.showToast('Lengkapi parameter kelas, semester, tanggal & tahun ajaran.', 'warn');
+          return;
+        }
+        AppCore.showLoading('Menyimpan presensi...');
+        try {
+          var res = await AppCore.apiCall('submitAbsensi', {
+            formHeader: { namaGuru: guru, mapel: mapel, kelas: kls, semester: sem, tanggal: tgl, tahunAjaran: ta },
+            attendanceList: pubStudents,
+            replaceSameSession: true
+          });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan presensi.');
+          closePubAbsenModal();
+          AppCore.hideLoading();
+          AppCore.showToast(res.message || 'Presensi tersimpan!', 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
           AppCore.showToast(err.message, 'error');
         }
       });
