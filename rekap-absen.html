@@ -15,12 +15,17 @@
 
   <div id="page-content" class="hidden space-y-5 morph-panel">
 
-    <!-- FILTER -->
-    <section class="flat-card p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">Filter Data Presensi Siswa</h2>
-          <p class="text-xs text-slate-500">Saring riwayat kehadiran berdasarkan kelas, siswa, guru, mapel, semester &amp; tahun ajaran</p>
+    <!-- FILTER DROPDOWN -->
+    <section class="flat-card p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-toggle-filter" class="filter-dd-toggle" aria-expanded="false" aria-controls="panel-filter-rekap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Menu Filter</span>
+            <span id="filter-active-badge" class="flat-badge badge-info text-[10px] py-0.5 px-2">Default</span>
+            <svg class="dd-chevron w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <span id="filter-summary-inline" class="text-xs text-slate-500 hidden sm:inline">Klik Menu Filter untuk menyaring data</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="flt-db-scope" class="flat-select w-auto py-1 text-xs font-bold" title="Mode pengambilan data dari Spreadsheet">
@@ -31,53 +36,57 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <div>
-          <label class="flat-label" for="flt-kelas">Rombel / Kelas</label>
-          <input id="flt-kelas" type="text" class="flat-input" placeholder="-- Semua Kelas --">
-        </div>
-        <div>
-          <label class="flat-label" for="flt-murid">Nama Siswa</label>
-          <select id="flt-murid" class="flat-select"><option value="">-- Semua Siswa --</option></select>
-        </div>
-        <div>
-          <label class="flat-label" for="flt-guru">Nama Guru</label>
-          <select id="flt-guru" class="flat-select"></select>
-        </div>
-        <div>
-          <label class="flat-label" for="flt-mapel">Mata Pelajaran</label>
-          <input id="flt-mapel" type="text" class="flat-input" placeholder="-- Semua Mapel --">
-        </div>
-        <div>
-          <label class="flat-label" for="flt-semester">Semester</label>
-          <select id="flt-semester" class="flat-select">
-            <option value="">-- Semua Semester --</option>
-            <option value="Ganjil">Ganjil</option>
-            <option value="Genap">Genap</option>
-          </select>
-        </div>
-        <div>
-          <label class="flat-label" for="flt-ta">Tahun Ajaran</label>
-          <select id="flt-ta" class="flat-select"></select>
-        </div>
-      </div>
+      <div id="panel-filter-rekap" class="morph-collapse">
+        <div class="space-y-4 pt-4 mt-3 border-t border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label class="flat-label" for="flt-kelas">Rombel / Kelas</label>
+              <input id="flt-kelas" type="text" class="flat-input" placeholder="-- Semua Kelas --">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-murid">Nama Siswa</label>
+              <select id="flt-murid" class="flat-select"><option value="">-- Semua Siswa --</option></select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-guru">Nama Guru</label>
+              <select id="flt-guru" class="flat-select"></select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-mapel">Mata Pelajaran</label>
+              <input id="flt-mapel" type="text" class="flat-input" placeholder="-- Semua Mapel --">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-semester">Semester</label>
+              <select id="flt-semester" class="flat-select">
+                <option value="">-- Semua Semester --</option>
+                <option value="Ganjil">Ganjil</option>
+                <option value="Genap">Genap</option>
+              </select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-ta">Tahun Ajaran</label>
+              <select id="flt-ta" class="flat-select"></select>
+            </div>
+          </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
-        <div>
-          <label class="flat-label" for="flt-start">Dari Tanggal</label>
-          <input id="flt-start" type="date" class="flat-input">
-        </div>
-        <div>
-          <label class="flat-label" for="flt-end">Sampai Tanggal</label>
-          <input id="flt-end" type="date" class="flat-input">
-        </div>
-        <div class="lg:col-span-2">
-          <label class="flat-label" for="flt-search">Cari Cepat (Nama / NISN / Keterangan)</label>
-          <input id="flt-search" type="text" class="flat-input" placeholder="Ketik kata kunci pencarian...">
-        </div>
-        <div class="flex items-end gap-2">
-          <button type="button" id="btn-reset-filter" class="flat-btn flat-btn-secondary w-full">Reset</button>
-          <button type="button" id="btn-apply-filter" class="flat-btn flat-btn-primary w-full">Terapkan</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+            <div>
+              <label class="flat-label" for="flt-start">Dari Tanggal</label>
+              <input id="flt-start" type="date" class="flat-input">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-end">Sampai Tanggal</label>
+              <input id="flt-end" type="date" class="flat-input">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="flat-label" for="flt-search">Cari Cepat (Nama / NISN / Keterangan)</label>
+              <input id="flt-search" type="text" class="flat-input" placeholder="Ketik kata kunci pencarian...">
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button" id="btn-reset-filter" class="flat-btn flat-btn-secondary w-full">Reset</button>
+              <button type="button" id="btn-apply-filter" class="flat-btn flat-btn-primary w-full">Terapkan</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -268,6 +277,33 @@
       var badgeEl = document.getElementById('rekap-mode-badge');
       badgeEl.textContent = isGuest ? 'Mode Publik (Read-Only)' : ('Akses: ' + user.role);
 
+      var btnToggleFilter = document.getElementById('btn-toggle-filter');
+      var panelFilterRekap = document.getElementById('panel-filter-rekap');
+      btnToggleFilter.addEventListener('click', function () {
+        var willOpen = !panelFilterRekap.classList.contains('open');
+        panelFilterRekap.classList.toggle('open', willOpen);
+        btnToggleFilter.classList.toggle('open', willOpen);
+        btnToggleFilter.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      function updateFilterBadge() {
+        var activeCount = 0;
+        ['flt-kelas', 'flt-murid', 'flt-guru', 'flt-mapel', 'flt-semester', 'flt-ta', 'flt-start', 'flt-end', 'flt-search'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.value.trim()) activeCount++;
+        });
+        var b = document.getElementById('filter-active-badge');
+        var sum = document.getElementById('filter-summary-inline');
+        if (b) b.textContent = activeCount ? (activeCount + ' Aktif') : 'Semua';
+        if (sum) {
+          var parts = [];
+          if (document.getElementById('flt-kelas').value.trim()) parts.push('Kelas: ' + document.getElementById('flt-kelas').value.trim());
+          if (document.getElementById('flt-semester').value.trim()) parts.push('Smt: ' + document.getElementById('flt-semester').value.trim());
+          if (document.getElementById('flt-ta').value.trim()) parts.push('TA: ' + document.getElementById('flt-ta').value.trim());
+          sum.textContent = parts.length ? parts.join(' · ') : 'Klik Menu Filter untuk menyaring data';
+        }
+      }
+
       var fltKelasCombo = AppCore.createComboBox(document.getElementById('flt-kelas'), { items: [] });
       var fltMapelCombo = AppCore.createComboBox(document.getElementById('flt-mapel'), { items: [] });
       var editKelasCombo = AppCore.createComboBox(document.getElementById('edit-kelas'), { items: [] });
@@ -430,6 +466,7 @@
 
         // Urutkan terbaru ke terlama
         filteredRows.sort(function (a, b) { return String(b.tanggal || '').localeCompare(String(a.tanggal || '')); });
+        updateFilterBadge();
         calcStats();
         renderTable(1);
       }

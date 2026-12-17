@@ -431,6 +431,25 @@ table thead th {
 .morph-collapse.open { grid-template-rows: 1fr; }
 .morph-collapse > div { overflow: hidden; }
 
+.filter-dd-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: var(--radius-input);
+  border: 1.5px solid #94A3B8;
+  background: #F8FAFC;
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s var(--morph-ease), border-color 0.2s var(--morph-ease), transform 0.18s var(--morph-spring);
+}
+.filter-dd-toggle:hover { background: #E2E8F0; border-color: #475569; }
+.filter-dd-toggle.open { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.filter-dd-toggle .dd-chevron { transition: transform 0.28s var(--morph-ease); }
+.filter-dd-toggle.open .dd-chevron { transform: rotate(180deg); }
+
 .morph-backdrop {
   position: fixed;
   inset: 0;

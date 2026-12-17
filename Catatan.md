@@ -58,8 +58,8 @@ Web ini menerapkan arsitektur **Dual-Host** sesuai pedoman `Teknik Pembuatan.md`
 - [dashboard.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/dashboard.html) — Dashboard ringkasan harian, progres presensi kelas hari ini (`todayClassStatus`), deteksi akumulasi Alpa >= 2 (`highAlpa`), dan pintasan cepat.
 - [form-absen.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/form-absen.html) — Form input presensi kelas dengan sinkronisasi otomatis pedoman presensi harian murid/guru, pencarian siswa instan, pil status ramah buta warna, dan tombol submit sticky di mobile.
 - [form-jurnal.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/form-jurnal.html) — Form input jurnal KBM harian, auto `pertemuanKe`, penarik checklist siswa tidak hadir otomatis, multi-evidence (URL & upload terkompresi ke Drive), dan kanvas TTD digital guru.
-- [rekap-absen.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-absen.html) — Filter rekap presensi fleksibel (Mode Cepat Periode vs Semua Riwayat DB), persentase H/S/I/A/D, edit/hapus sesuai RBAC, ekspor Excel & cetak PDF (pilihan lengkap atau ringkasan saja bila >250 baris).
-- [hasil-jurnal.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal.html) — Filter riwayat jurnal KBM (Mode Cepat Periode vs Semua Riwayat DB), kalkulator persentase ketercapaian pertemuan efektif, pratinjau/edit bukti Drive, hapus rekursif Drive, ekspor Excel & PDF Landscape + lampiran foto.
+- [rekap-absen.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-absen.html) — **Menu Filter Dropdown** collapsible (klik untuk buka/tutup) + mode ambil data fleksibel (Mode Cepat Periode vs Semua Riwayat DB), persentase H/S/I/A/D, edit/hapus sesuai RBAC, ekspor Excel & cetak PDF (pilihan lengkap atau ringkasan saja bila >250 baris).
+- [hasil-jurnal.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal.html) — **Menu Filter Dropdown** collapsible (klik untuk buka/tutup) + mode ambil data fleksibel (Mode Cepat Periode vs Semua Riwayat DB), kalkulator persentase ketercapaian pertemuan efektif, pratinjau/edit bukti Drive, hapus rekursif Drive, ekspor Excel & PDF Landscape + lampiran foto.
 - [master-data.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-data.html) — CRUD Murid & Dewan Guru, download `Template Excel`, ekspor backup Excel, & impor massal Excel (Admin only).
 - [user-management.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/user-management.html) — Manajemen akun pengguna & RBAC, enkripsi SHA-256 + vault preview admin, invalidasi sesi otomatis saat diubah, template & impor/ekspor Excel non-Admin (Admin only).
 - [pengaturan-sistem.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/pengaturan-sistem.html) — Konfigurasi Identitas Sekolah, Logo, Kop Surat, **Menu Khusus TTD Kepala Sekolah (`#sec-ttd-kepsek`: URL / Upload Drive / Kanvas TTD Langsung)**, Drive Folder ID, Tautan Sumber Data, override `/exec` + Uji API, Kurikulum/Mapel/Kelas/TA/Semester Aktif, dan Sinkronkan Sheet DB.
@@ -75,7 +75,7 @@ Web ini menerapkan arsitektur **Dual-Host** sesuai pedoman `Teknik Pembuatan.md`
 - `backend/Code.gs` — Seluruh logika backend Apps Script, routing API, cache chunked, lock concurrency, otentikasi & DB sheet engine.
 - `backend/appsscript.json` — Manifest V8 (`Asia/Makassar`, scope `spreadsheets`, `drive`, `script.external_request`, akses `ANYONE_ANONYMOUS`, eksekusi `USER_DEPLOYING`).
 - `backend/.clasp.json` — Penaut Project Script ID GAS untuk push/deploy CLI.
-- `.nojekyll`, `.gitignore`, `push-otomatis.cmd`, `Teknik Pembuatan.md`, `Catatan.md`.
+- `- `.nojekyll`, `.gitignore`, `push-otomatis.cmd`, `Teknik Pembuatan.md`, `Catatan.md`, `Readme.md`.
 
 ---
 
@@ -129,5 +129,5 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 - **`v3.4.0`** *(Rilis Saat Ini)*:
   - Optimasi DB cepat & fleksibel: `_SS_MEMO`, `_REQ_MEMO`, chunked `CacheService` >95 KB, filter & pagination server pada `getRekapAbsen` & `getHasilJurnal`, deduplikasi payload TTD `@profile`, Request In-Flight Deduplication, dan pemuatan paralel `Promise.all` + SWR + opsi Mode Cepat Periode vs Semua Riwayat DB.
   - Penambahan **Menu TTD Kepala Sekolah** di sidebar & halaman `pengaturan-sistem.html` (`#sec-ttd-kepsek`) dengan mode URL/Upload/Kanvas langsung serta default URL `https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI`.
-  - Penyempurnaan UI Minimalist Flat Design (tanpa shadow berat, animasi morph segmen/pil/stagger) dan tombol bawah mobile untuk seluruh role termasuk `login.html` + sticky submit pada `form-absen.html`.
-  - Konfigurasi default `/exec` URL di `assets/config.js`, penghapusan `cloned_origin/`, pembuatan `.gitignore`, dan penulisan `Catatan.md`.
+  - Penyempurnaan UI Minimalist Flat Design (tanpa shadow berat, animasi morph segmen/pil/stagger), **Menu Filter Dropdown** collapsible di `rekap-absen.html` & `hasil-jurnal.html`, serta tombol bawah mobile untuk seluruh role termasuk `login.html` + sticky submit pada `form-absen.html`.
+  - Konfigurasi default `/exec` URL di `assets/config.js`, penghapusan `cloned_origin/`, pembuatan `.gitignore`, penulisan `Catatan.md`, dan `Readme.md` (panduan ganti database & push ke GitHub Pages).
