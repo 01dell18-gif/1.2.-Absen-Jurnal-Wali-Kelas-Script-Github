@@ -232,9 +232,11 @@ table thead th {
 .combo-dropdown {
   position: absolute;
   left: 0;
-  right: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(360px, 88vw);
   top: calc(100% + 4px);
-  max-height: 220px;
+  max-height: 240px;
   overflow-y: auto;
   background: #FFFFFF;
   border: 2px solid #0369A1;
@@ -430,6 +432,7 @@ table thead th {
 }
 .morph-collapse.open { grid-template-rows: 1fr; }
 .morph-collapse > div { overflow: hidden; }
+.morph-collapse.open > div { overflow: visible; }
 
 .filter-dd-toggle {
   display: inline-flex;

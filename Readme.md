@@ -10,8 +10,8 @@
 
 1. **Multi-Role RBAC (`Admin`, `Guru`, `Guru Mapel`, `Murid`, `Guest`)**:
    - **Admin**: Akses penuh Master Data Murid/Guru, Manajemen Pengguna, Pengaturan Sistem & TTD Kepala Sekolah, serta seluruh Rekap Absen & Jurnal.
-   - **Guru**: Input absensi kelas & jurnal KBM (nama guru terkunci ke akun sendiri), edit/hapus data miliknya, profil & TTD digital.
-   - **Guru Mapel**: Fleksibel memilih guru pengampu saat input/edit Absen & Jurnal.
+   - **Guru**: Input absensi kelas & jurnal KBM (nama guru terkunci ke akun sendiri; jika *Kelas Khusus* diatur di Manajemen Pengguna maka kelas otomatis terisi & terkunci, jika kosong bebas memilih semua kelas), edit/hapus data miliknya, profil & TTD digital.
+   - **Guru Mapel**: Fleksibel memilih guru pengampu saat input/edit Absen & Jurnal (jika *Kelas Khusus* diatur maka kelas otomatis terisi & terkunci; jika kosong bebas memilih semua kelas).
    - **Murid (Perwakilan Kelas)**: Khusus presensi harian di kelas binaannya (`Kelas` terkunci).
    - **Guest (Publik)**: Akses baca-saja ke Beranda (`index.html`), Rekap Absen (`rekap-absen.html`), dan Hasil Jurnal (`hasil-jurnal.html`) dengan NISN disamarkan dan NIP disembunyikan.
 2. **Database Cepat & Fleksibel**:

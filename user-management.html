@@ -101,7 +101,7 @@
         </div>
 
         <div id="cont-u-kelas" class="hidden">
-          <label class="flat-label text-amber-900" for="u-kelas">Kelas Khusus (Wajib untuk Murid)</label>
+          <label id="lbl-u-kelas" class="flat-label text-amber-900" for="u-kelas">Kelas Khusus (Opsional)</label>
           <select id="u-kelas" class="flat-select"></select>
         </div>
 
@@ -152,7 +152,14 @@
 
       function toggleRoleFields() {
         var r = document.getElementById('u-role').value;
-        document.getElementById('cont-u-kelas').classList.toggle('hidden', r !== 'Murid');
+        var showKelas = (r === 'Murid' || r === 'Guru' || r === 'Guru Mapel');
+        document.getElementById('cont-u-kelas').classList.toggle('hidden', !showKelas);
+        var lblK = document.getElementById('lbl-u-kelas');
+        if (lblK) {
+          lblK.textContent = r === 'Murid'
+            ? 'Kelas Khusus (Wajib untuk Murid)'
+            : 'Kelas Khusus (Opsional — Kosongkan jika bebas pilih semua kelas)';
+        }
         document.getElementById('cont-u-master').classList.toggle('hidden', r === 'Murid');
       }
       document.getElementById('u-role').addEventListener('change', toggleRoleFields);
@@ -192,7 +199,7 @@
               guruList.map(function (g) {
                 return '<option value="' + AppCore.escapeHtml(g.nama) + '" data-nip="' + AppCore.escapeHtml(g.nip || '') + '">' + AppCore.escapeHtml(g.nama) + ' (' + AppCore.escapeHtml(g.nip || '-') + ')</option>';
               }).join('');
-            AppCore.populateSelectEl('u-kelas', kelasList, '-- Pilih Kelas Khusus --', '');
+            AppCore.populateSelectEl('u-kelas', kelasList, '-- Semua Kelas (Bebas Pilih) --', '');
           }
           if (res && res.ok) {
             usersList = res.rows || [];
@@ -211,9 +218,9 @@
           var isAdmin = u.role === 'Admin';
           var roleCls = isAdmin ? 'badge-danger' : (u.role === 'Murid' ? 'badge-warn' : (u.role === 'Guru Mapel' ? 'badge-info' : 'badge-ok'));
           var stCls = u.status === 'AKTIF' ? 'badge-ok' : 'badge-neutral';
-          var kelasCell = u.role === 'Murid'
-            ? (u.kelas ? '<span class="flat-badge badge-warn">' + AppCore.escapeHtml(u.kelas) + '</span>' : '<span class="text-rose-600 font-bold">Belum diatur</span>')
-            : '<span class="text-slate-400">Semua</span>';
+          var kelasCell = u.kelas
+            ? '<span class="flat-badge badge-warn">' + AppCore.escapeHtml(u.kelas) + '</span>'
+            : (u.role === 'Murid' ? '<span class="text-rose-600 font-bold">Belum diatur</span>' : '<span class="text-slate-400">Semua</span>');
           return '<tr class="hover:bg-slate-50">' +
             '<td class="p-3 text-center font-mono-code text-slate-500">' + (u.no || idx + 1) + '</td>' +
             '<td class="p-3 font-bold text-slate-900">' + AppCore.escapeHtml(u.username) + '</td>' +

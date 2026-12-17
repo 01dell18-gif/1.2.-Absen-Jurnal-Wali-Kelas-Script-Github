@@ -1953,7 +1953,8 @@ function submitAbsensiEndpoint(token, payload) {
   var attendanceList = payload.attendanceList || [];
   var replaceSameSession = payload.replaceSameSession !== false; // default true: cegah duplikasi baris
 
-  var kelas = (user.role === 'Murid' && user.kelas)
+  var isLockedKelas = (user.role === 'Murid' || user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas;
+  var kelas = isLockedKelas
     ? String(user.kelas).trim()
     : String(formHeader.kelas || '').trim();
   var tanggal = String(formHeader.tanggal || '').trim().slice(0, 10);
@@ -2038,7 +2039,9 @@ function getRekapAbsenEndpoint(token, params) {
   }
   var isGuest = !user;
   var rows = readSheetCached_(SHEETS.ABSENSI, bypass);
-  var fKelas = String(params.kelas || '').trim().toLowerCase();
+  var fKelas = (user && (user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
+    ? String(user.kelas).trim().toLowerCase()
+    : String(params.kelas || '').trim().toLowerCase();
   var fSem = String(params.semester || '').trim().toLowerCase();
   var fTa = String(params.tahunAjaran || '').trim().toLowerCase();
   var fMapel = String(params.mapel || '').trim().toLowerCase();
@@ -2319,7 +2322,9 @@ function submitJurnalEndpoint(token, payload) {
   var namaGuru = user.role === 'Guru' ? (user.namaGuru || user.username) : String(d.namaGuru || '').trim();
   var tanggal = String(d.tanggal || '').trim().slice(0, 10);
   var mapel = String(d.mapel || '').trim();
-  var kelas = String(d.kelas || '').trim();
+  var kelas = ((user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
+    ? String(user.kelas).trim()
+    : String(d.kelas || '').trim();
   var materi = String(d.materiPembelajaran || d.materi || '').trim();
 
   if (!tanggal || !namaGuru || !mapel || !kelas || !materi) {
@@ -2380,7 +2385,9 @@ function getHasilJurnalEndpoint(token, params) {
   var sigMap = isGuest ? {} : getTeacherSignaturesMap_();
   var nipMap = isGuest ? {} : getTeacherNipsMap_();
 
-  var fKelas = String(params.kelas || '').trim().toLowerCase();
+  var fKelas = (user && (user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas)
+    ? String(user.kelas).trim().toLowerCase()
+    : String(params.kelas || '').trim().toLowerCase();
   var fSem = String(params.semester || '').trim().toLowerCase();
   var fTa = String(params.tahunAjaran || '').trim().toLowerCase();
   var fMapel = String(params.mapel || '').trim().toLowerCase();
@@ -2941,6 +2948,7 @@ function saveUserEndpoint(token, payload) {
       pwEnc = encryptVaultText_(password, salt);
     }
 
+    var savedKelas = (role === 'Murid' || role === 'Guru' || role === 'Guru Mapel') ? kelas : '';
     var obj = {
       No: target ? target.No : (rows.length + 1),
       Username: newUsername,
@@ -2950,7 +2958,7 @@ function saveUserEndpoint(token, payload) {
       NIP: nip,
       'Foto Guru': role === 'Murid' ? kelas : (target ? (target['Foto Guru'] || '') : ''),
       UserID: target ? (target.UserID || ('USR-' + generateRandomCode_(6))) : ('USR-' + generateRandomCode_(6)),
-      Kelas: role === 'Murid' ? kelas : '',
+      Kelas: savedKelas,
       PasswordHash: pwHash,
       Salt: salt,
       PasswordEnc: pwEnc,

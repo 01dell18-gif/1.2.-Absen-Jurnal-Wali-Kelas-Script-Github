@@ -308,6 +308,12 @@
       var fltMapelCombo = AppCore.createComboBox(document.getElementById('flt-mapel'), { items: [] });
       var editKelasCombo = AppCore.createComboBox(document.getElementById('edit-kelas'), { items: [] });
       var editMapelCombo = AppCore.createComboBox(document.getElementById('edit-mapel'), { items: [] });
+      var lockedKelas = ((user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas) ? user.kelas : '';
+      if (lockedKelas) {
+        var fkEl = document.getElementById('flt-kelas');
+        fkEl.value = lockedKelas;
+        fkEl.readOnly = true;
+      }
 
       document.getElementById('flt-semester').value = AppCore.getAutoSemester();
 
@@ -332,10 +338,11 @@
 
       function getRekapQueryParams() {
         var scope = document.getElementById('flt-db-scope').value;
-        if (scope === 'all') return {};
+        var p = {};
+        if (lockedKelas) p.kelas = lockedKelas;
+        if (scope === 'all') return p;
         var sem = document.getElementById('flt-semester').value.trim();
         var ta = document.getElementById('flt-ta').value.trim() || (settings && settings.tahunAjaranAktif) || '';
-        var p = {};
         if (sem) p.semester = sem;
         if (ta) p.tahunAjaran = ta;
         return p;
@@ -360,7 +367,7 @@
             guruList = bootRes.guruList || [];
             muridList = bootRes.muridList || [];
             AppCore.updateShellBranding(settings);
-            fltKelasCombo.setItems(settings.kelasList || []);
+            fltKelasCombo.setItems(lockedKelas ? [lockedKelas] : (settings.kelasList || []));
             fltMapelCombo.setItems(settings.mapelList || []);
             editKelasCombo.setItems(settings.kelasList || []);
             editMapelCombo.setItems(settings.mapelList || []);
@@ -641,7 +648,7 @@
       document.getElementById('btn-apply-filter').addEventListener('click', ensureScopeLoadedAndApply);
       document.getElementById('flt-search').addEventListener('input', applyFilter);
       document.getElementById('btn-reset-filter').addEventListener('click', function () {
-        document.getElementById('flt-kelas').value = '';
+        document.getElementById('flt-kelas').value = lockedKelas || '';
         populateMuridFilter('');
         document.getElementById('flt-murid').value = '';
         document.getElementById('flt-guru').value = '';

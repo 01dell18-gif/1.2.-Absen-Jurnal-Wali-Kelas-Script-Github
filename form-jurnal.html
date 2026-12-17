@@ -54,6 +54,7 @@
           <div>
             <label class="flat-label" for="jurnal-kelas">Rombel / Kelas</label>
             <input id="jurnal-kelas" type="text" required class="flat-input" placeholder="-- Pilih / Ketik Kelas --">
+            <div id="badge-jurnal-kelas-locked" class="hidden mt-1 text-[11px] font-bold text-amber-800"></div>
           </div>
           <div>
             <label class="flat-label" for="jurnal-jam">Jam Ke</label>
@@ -189,6 +190,24 @@
         }
       }
 
+      function applyLockedKelas() {
+        var isLocked = (user.role === 'Guru' || user.role === 'Guru Mapel') && !!user.kelas;
+        var inpK = document.getElementById('jurnal-kelas');
+        var bdgK = document.getElementById('badge-jurnal-kelas-locked');
+        if (isLocked) {
+          inpK.value = user.kelas;
+          inpK.readOnly = true;
+          if (bdgK) {
+            bdgK.textContent = 'Terkunci ke kelas: ' + user.kelas;
+            bdgK.classList.remove('hidden');
+          }
+          if (kelasCombo) kelasCombo.setItems([user.kelas]);
+        } else {
+          inpK.readOnly = false;
+          if (bdgK) bdgK.classList.add('hidden');
+        }
+      }
+
       async function fetchInitData(forceBypass) {
         await AppCore.swrFetch('auth_bootstrap', function () {
           return AppCore.apiCall('getBootstrap', {}, { bypassCache: !!forceBypass });
@@ -198,13 +217,15 @@
           AppCore.updateShellBranding(res.pengaturan);
           var p = res.pengaturan || {};
           mapelCombo.setItems(p.mapelList || []);
-          kelasCombo.setItems(p.kelasList || []);
+          var isLocked = (user.role === 'Guru' || user.role === 'Guru Mapel') && !!user.kelas;
+          kelasCombo.setItems(isLocked ? [user.kelas] : (p.kelasList || []));
           AppCore.populateSelectEl('jurnal-ta', p.taList || [], '-- Pilih TA --', p.tahunAjaranAktif || '');
           setupGuruField();
           var pk = params.get('kelas');
-          if (pk) {
+          if (pk && !isLocked) {
             document.getElementById('jurnal-kelas').value = pk;
           }
+          applyLockedKelas();
           scheduleAutoPertemuan();
         }, { bypassCache: !!forceBypass });
       }
@@ -384,6 +405,7 @@
             document.getElementById('jurnal-semester').value = AppCore.getAutoSemester(tglEl.value);
             AppCore.populateSelectEl('jurnal-ta', (appData.pengaturan && appData.pengaturan.taList) || [], '-- Pilih TA --', (appData.pengaturan && appData.pengaturan.tahunAjaranAktif) || '');
             setupGuruField();
+            applyLockedKelas();
             evidenceMgr.reset();
             if (user.ttdDataUrl) ttdPad.loadDataUrl(user.ttdDataUrl);
             document.getElementById('container-absen-checker').classList.add('hidden');

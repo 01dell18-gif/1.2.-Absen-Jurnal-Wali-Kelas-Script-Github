@@ -148,6 +148,7 @@
 
       function adjustRoleUI() {
         var isMurid = user.role === 'Murid';
+        var isLockedGuruKelas = (user.role === 'Guru' || user.role === 'Guru Mapel') && !!user.kelas;
         var contGuru = document.getElementById('container-field-guru');
         var contMapel = document.getElementById('container-field-mapel');
         var grid = document.getElementById('form-absen-grid');
@@ -163,16 +164,18 @@
           var bdg = document.getElementById('badge-form-status');
           bdg.className = 'flat-badge badge-warn';
           bdg.textContent = 'Presensi Murid';
-          if (user.kelas) {
-            inpKelas.value = user.kelas;
-            inpKelas.readOnly = true;
-            lockBadge.textContent = 'Terkunci ke kelas: ' + user.kelas;
-            lockBadge.classList.remove('hidden');
-          }
         } else {
           contGuru.classList.remove('hidden');
           contMapel.classList.remove('hidden');
           grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5';
+        }
+
+        if ((isMurid || isLockedGuruKelas) && user.kelas) {
+          inpKelas.value = user.kelas;
+          inpKelas.readOnly = true;
+          lockBadge.textContent = 'Terkunci ke kelas: ' + user.kelas;
+          lockBadge.classList.remove('hidden');
+        } else {
           inpKelas.readOnly = false;
           lockBadge.classList.add('hidden');
         }
@@ -201,7 +204,7 @@
           AppCore.updateShellBranding(res.pengaturan);
           var p = res.pengaturan || {};
           if (mapelCombo) mapelCombo.setItems(p.mapelList || []);
-          if (kelasCombo) kelasCombo.setItems(user.role === 'Murid' && user.kelas ? [user.kelas] : (p.kelasList || []));
+          if (kelasCombo) kelasCombo.setItems((user.kelas && (user.role === 'Murid' || user.role === 'Guru' || user.role === 'Guru Mapel')) ? [user.kelas] : (p.kelasList || []));
           AppCore.populateSelectEl('form-absen-ta', p.taList || [], '-- Pilih TA --', p.tahunAjaranAktif || '');
           adjustRoleUI();
         }, { bypassCache: !!forceBypass });

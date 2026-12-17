@@ -291,13 +291,20 @@
       var editKelasCombo = AppCore.createComboBox(document.getElementById('edit-kelas'), { items: [] });
       var editMapelCombo = AppCore.createComboBox(document.getElementById('edit-mapel'), { items: [] });
       var editEvidenceMgr = AppCore.createEvidenceManager('edit-jurnal-evidence', 'BuktiJurnal');
+      var lockedKelas = ((user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas) ? user.kelas : '';
+      if (lockedKelas) {
+        var fkEl = document.getElementById('flt-kelas');
+        fkEl.value = lockedKelas;
+        fkEl.readOnly = true;
+      }
 
       function getJurnalQueryParams() {
         var scope = document.getElementById('flt-db-scope').value;
-        if (scope === 'all') return {};
+        var p = {};
+        if (lockedKelas) p.kelas = lockedKelas;
+        if (scope === 'all') return p;
         var sem = document.getElementById('flt-semester').value.trim();
         var ta = document.getElementById('flt-ta').value.trim() || (settings && settings.tahunAjaranAktif) || '';
-        var p = {};
         if (sem) p.semester = sem;
         if (ta) p.tahunAjaran = ta;
         return p;
@@ -320,7 +327,7 @@
             settings = bootRes.pengaturan || {};
             guruList = bootRes.guruList || [];
             AppCore.updateShellBranding(settings);
-            fltKelasCombo.setItems(settings.kelasList || []);
+            fltKelasCombo.setItems(lockedKelas ? [lockedKelas] : (settings.kelasList || []));
             fltMapelCombo.setItems(settings.mapelList || []);
             editKelasCombo.setItems(settings.kelasList || []);
             editMapelCombo.setItems(settings.mapelList || []);
@@ -571,7 +578,7 @@
       document.getElementById('btn-reset-filter').addEventListener('click', function () {
         document.getElementById('flt-semester').value = '';
         document.getElementById('flt-ta').value = '';
-        document.getElementById('flt-kelas').value = '';
+        document.getElementById('flt-kelas').value = lockedKelas || '';
         if (user.role !== 'Guru') document.getElementById('flt-guru').value = '';
         document.getElementById('flt-mapel').value = '';
         document.getElementById('flt-start').value = '';

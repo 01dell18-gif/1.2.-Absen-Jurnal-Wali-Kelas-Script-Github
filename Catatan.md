@@ -97,8 +97,8 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 | Role | Akses Halaman & Operasi | Tombol Bawah Mobile (`MOBILE_NAV_BY_ROLE`) |
 | :--- | :--- | :--- |
 | **`Admin`** | Penuh semua halaman, Master Data, Manajemen User, Pengaturan & TTD Kepsek, Edit/Hapus seluruh Absen & Jurnal. | `Dashboard`, `Absen`, `Jurnal`, `Rekap`, `Menu` |
-| **`Guru`** | Dashboard, Absen & Jurnal *(nama guru terkunci ke profil sendiri)*, Edit/Hapus rekap miliknya sendiri, Profil/TTD. | `Dashboard`, `Absen`, `Jurnal`, `Rekap`, `Menu` |
-| **`Guru Mapel`** | Sama seperti Guru namun bebas memilih `Nama Guru` saat input/edit Absen & Jurnal. | `Dashboard`, `Absen`, `Jurnal`, `Hasil`, `Menu` |
+| **`Guru`** | Dashboard, Absen & Jurnal *(nama guru terkunci ke profil sendiri; jika `Kelas Khusus` diisi maka kelas otomatis terkunci)*, Edit/Hapus rekap miliknya sendiri, Profil/TTD. | `Dashboard`, `Absen`, `Jurnal`, `Rekap`, `Menu` |
+| **`Guru Mapel`** | Sama seperti Guru namun bebas memilih `Nama Guru` saat input/edit Absen & Jurnal *(jika `Kelas Khusus` diisi maka kelas otomatis terkunci; kosong = bebas pilih kelas)*. | `Dashboard`, `Absen`, `Jurnal`, `Hasil`, `Menu` |
 | **`Murid`** | Terbatas ke `form-absen.html` *(terkunci ke `Kelas` binaannya untuk presensi harian)* & `profil.html`. Diblokir dari Rekap/Jurnal. | `Absen Kelas`, `Profil`, `Menu` |
 | **`Guest` (Publik)** | `index.html`, `login.html`, `rekap-absen.html`, `hasil-jurnal.html` *(baca-saja, NISN disamarkan 6 digit awal, NIP disembunyikan)*. | `Beranda`, `Rekap Absen`, `Hasil Jurnal`, `Login` |
 
@@ -131,3 +131,4 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
   - Penambahan **Menu TTD Kepala Sekolah** di sidebar & halaman `pengaturan-sistem.html` (`#sec-ttd-kepsek`) dengan mode URL/Upload/Kanvas langsung serta default URL `https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI`.
   - Penyempurnaan UI Minimalist Flat Design (tanpa shadow berat, animasi morph segmen/pil/stagger), **Menu Filter Dropdown** collapsible di `rekap-absen.html` & `hasil-jurnal.html`, serta tombol bawah mobile untuk seluruh role termasuk `login.html` + sticky submit pada `form-absen.html`.
   - Konfigurasi default `/exec` URL di `assets/config.js`, penghapusan `cloned_origin/`, pembuatan `.gitignore`, penulisan `Catatan.md`, dan `Readme.md` (panduan ganti database & push ke GitHub Pages).
+  - Penambahan tombol mata di seluruh input password (`login.html`, `user-management.html`, `profil.html`), perbaikan dropdown filter tidak terpotong (`.morph-collapse.open > div { overflow: visible }`), serta fitur **Kelas Khusus** opsional & auto-lock untuk role `Guru` dan `Guru Mapel`.

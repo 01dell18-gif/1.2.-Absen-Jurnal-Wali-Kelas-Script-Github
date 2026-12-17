@@ -1375,7 +1375,7 @@
       menu.innerHTML = matched.slice(0, 80).map(function (it, idx) {
         var subHtml = it.sub ? '<span class="combo-option-sub">' + escapeHtml(it.sub) + '</span>' : '';
         return '<button type="button" data-combo-idx="' + idx + '" class="combo-option">' +
-          '<span class="truncate font-medium">' + escapeHtml(it.label) + '</span>' + subHtml + '</button>';
+          '<span class="font-medium whitespace-normal leading-snug">' + escapeHtml(it.label) + '</span>' + subHtml + '</button>';
       }).join('');
 
       menu.querySelectorAll('[data-combo-idx]').forEach(function (btn) {
