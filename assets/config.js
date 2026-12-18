@@ -14,9 +14,9 @@ window.APP_CONFIG = {
     'Endpoint Web App Default terhubung ke deployment Apps Script terbaru & pedoman update di Catatan.md.'
   ],
 
-  DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycby0s3FZpqj4KAcm6FT-mUygo4ykbb4pgO_A3YnFAOCGKziKJC-a7lDQg7_co3U4xQZT/exec',
-  SPREADSHEET_ID: '1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE',
-  UPLOAD_FOLDER_ID: '1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae',
+  DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzsVSMcbHgDi8Oar4sRuZePqhsLSTROR_N0ej4h9nbJSnWXStnYot0vRU1U1SWtL5Y1/exec',
+  SPREADSHEET_ID: '1pSL4ujUsXoD5x0tMw2slyftgCGxMnbOXVFo-VYWhNUQ',
+  UPLOAD_FOLDER_ID: '1hTK1TcaEH0Etrc8SQgIdSHp-Z8u-9xuq',
   DEFAULT_NAMA_SEKOLAH: 'SMK Negeri FYJ Channel',
   DEFAULT_LOGO_ID: '1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI',
   DEFAULT_KOP_ID: '1Z80pVGJv9v-GFwjE1_kBi_G9uRlR2gN7',
