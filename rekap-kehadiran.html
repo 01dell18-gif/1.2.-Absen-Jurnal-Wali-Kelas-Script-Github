@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rekap Kehadiran — SIGURU</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@9.18.0/dist/index.iife.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link rel="stylesheet" href="assets/app-theme.css">
@@ -155,7 +155,7 @@
               <option value="500">500 Baris</option>
             </select>
             <div class="flex flex-wrap gap-2">
-              <button type="button" id="btn-export-excel" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Ekspor Excel</button>
+              <button type="button" id="btn-export-docx" class="flat-btn flat-btn-info text-xs py-1.5 px-3.5">Ekspor DOCX</button>
               <button type="button" id="btn-export-pdf" class="flat-btn flat-btn-danger text-xs py-1.5 px-3.5">Cetak / Ekspor PDF</button>
             </div>
           </div>
@@ -230,6 +230,7 @@
   <script src="assets/config.js"></script>
   <script src="assets/app-core.js"></script>
   <script src="assets/pdf-engine.js"></script>
+  <script src="assets/docx-engine.js"></script>
   <script>
     (async function () {
       var user = AppCore.getOptionalSessionUser();
@@ -702,15 +703,7 @@
         if (curPage < totPg) renderTable(curPage + 1);
       });
 
-      document.getElementById('btn-export-excel').addEventListener('click', function () {
-        var aoa = [['No', 'NISN', 'Nama Siswa', 'Kelas', 'Jenis Kelamin', 'Jumlah Alpa', 'Jumlah Sakit', 'Jumlah Izin', 'Jumlah Dispen']];
-        rankedStudents.forEach(function (st, idx) {
-          aoa.push([idx + 1, st.nisn ? ("'" + st.nisn) : '-', st.nama, st.kelas || '-', formatGenderLabel(st.jk), st.alpa, st.sakit, st.izin, st.dispen]);
-        });
-        AppCore.exportToExcel('Rekap_Kehadiran_Murid_SIGURU_' + AppCore.todayYmd() + '.xlsx', 'RekapKehadiran', aoa, true);
-      });
-
-      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+      function buildRekapKehadiranExportOpts() {
         var fltG = document.getElementById('flt-guru').value.trim();
         var ttdNama = fltG || (user.role === 'Guru' ? (user.namaGuru || user.username) : '-');
         var guruObj = guruList.find(function (x) { return x.nama === ttdNama; });
@@ -719,20 +712,35 @@
           ' | Mapel: ' + (document.getElementById('flt-mapel').value || 'Semua') +
           ' | Smt: ' + (document.getElementById('flt-semester').value || 'Semua') +
           ' | TA: ' + (document.getElementById('flt-ta').value || 'Semua');
+        return {
+          rows: rankedStudents,
+          settings: settings,
+          categoryLabel: getCategoryLabel(activeCategory),
+          filterSummary: filterSummary,
+          teacherInfo: {
+            roleLabel: 'Guru / Wali Kelas,',
+            name: ttdNama,
+            nip: ttdNip,
+            ttdDataUrl: (ttdNama === user.namaGuru ? user.ttdDataUrl : '')
+          }
+        };
+      }
 
+      document.getElementById('btn-export-docx').addEventListener('click', async function () {
+        AppCore.showLoading('Membuat dokumen Word (.docx)...');
         try {
-          await PdfEngine.generateRekapKehadiranPdf({
-            rows: rankedStudents,
-            settings: settings,
-            categoryLabel: getCategoryLabel(activeCategory),
-            filterSummary: filterSummary,
-            teacherInfo: {
-              roleLabel: 'Guru / Wali Kelas,',
-              name: ttdNama,
-              nip: ttdNip,
-              ttdDataUrl: (ttdNama === user.namaGuru ? user.ttdDataUrl : '')
-            }
-          });
+          await DocxEngine.generateRekapKehadiranDocx(buildRekapKehadiranExportOpts());
+          AppCore.showToast('Dokumen DOCX Rekap Kehadiran berhasil diunduh.', 'success');
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        } finally {
+          AppCore.hideLoading();
+        }
+      });
+
+      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+        try {
+          await PdfEngine.generateRekapKehadiranPdf(buildRekapKehadiranExportOpts());
         } catch (err) {
           AppCore.showToast(err.message, 'error');
         }

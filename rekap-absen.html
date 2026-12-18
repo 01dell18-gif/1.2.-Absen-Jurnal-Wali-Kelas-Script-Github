@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rekap Absen Murid — SIGURU</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@9.18.0/dist/index.iife.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link rel="stylesheet" href="assets/app-theme.css">
@@ -128,7 +128,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btn-public-input-absen" class="hidden flat-btn flat-btn-primary text-xs py-1.5 px-3.5">+ Input Absen</button>
-          <button type="button" id="btn-export-excel" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Ekspor Excel</button>
+          <button type="button" id="btn-export-docx" class="flat-btn flat-btn-info text-xs py-1.5 px-3.5">Ekspor DOCX</button>
           <button type="button" id="btn-export-pdf" class="flat-btn flat-btn-danger text-xs py-1.5 px-3.5">Cetak / Ekspor PDF</button>
         </div>
       </div>
@@ -334,6 +334,7 @@
   <script src="assets/config.js"></script>
   <script src="assets/app-core.js"></script>
   <script src="assets/pdf-engine.js"></script>
+  <script src="assets/docx-engine.js"></script>
   <script>
     (async function () {
       var user = AppCore.getOptionalSessionUser();
@@ -352,7 +353,7 @@
       AppCore.renderAppShell({
         user: user,
         title: 'Rekapitulasi Presensi Siswa',
-        subtitle: isGuest ? 'Mode Publik (Baca-Saja)' : 'Filter, koreksi, ekspor Excel & cetak PDF resmi',
+        subtitle: isGuest ? 'Mode Publik (Baca-Saja)' : 'Filter, koreksi, ekspor DOCX & cetak PDF resmi',
         onRefresh: async function () {
           AppCore.showLoading('Menyinkronkan rekap absensi...');
           try { await loadAll(true); AppCore.showToast('Data diperbarui.', 'success'); }
@@ -784,15 +785,7 @@
         if (curPage < totPg) renderTable(curPage + 1);
       });
 
-      document.getElementById('btn-export-excel').addEventListener('click', function () {
-        var aoa = [['No', 'NISN', 'Nama Siswa', 'L/P', 'Kelas', 'Tanggal', 'Status', 'Mata Pelajaran', 'Semester', 'Tahun Ajaran', 'Nama Guru']];
-        filteredRows.forEach(function (r, idx) {
-          aoa.push([idx + 1, r.nisn ? ("'" + r.nisn) : '', r.nama, r.jk, r.kelas, r.tanggal, r.keterangan, (r._isAdapted ? r._adaptedMapel : r.mapel), r.semester, r.tahunAjaran, (r._isAdapted ? r._adaptedGuru : r.namaGuru)]);
-        });
-        AppCore.exportToExcel('Rekap_Absen_SIGURU_' + AppCore.todayYmd() + '.xlsx', 'RekapAbsen', aoa, true);
-      });
-
-      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+      async function buildRekapAbsenExportOpts(formatTitle) {
         var fltG = document.getElementById('flt-guru').value.trim();
         var ttdNama = fltG || (user.role === 'Guru' ? (user.namaGuru || user.username) : '-');
         var guruObj = guruList.find(function (x) { return x.nama === ttdNama; });
@@ -804,29 +797,48 @@
 
         var summaryOnly = false;
         if (filteredRows.length > 250) {
-          var modeChoice = await AppCore.confirmPopup('Terdapat ' + filteredRows.length + ' baris data presensi. Pilih mode cetak PDF agar cepat & rapi:', {
-            title: 'Pilih Format Cetak PDF',
+          var modeChoice = await AppCore.confirmPopup('Terdapat ' + filteredRows.length + ' baris data presensi. Pilih mode cetak ' + formatTitle + ' agar cepat & rapi:', {
+            title: 'Pilih Format Cetak ' + formatTitle,
             confirmText: 'Ringkasan + Rincian Lengkap',
             altText: 'Ringkasan Per Siswa Saja',
             cancelText: 'Batal'
           });
-          if (!modeChoice) return;
+          if (!modeChoice) return null;
           if (modeChoice === 'alt') summaryOnly = true;
         }
+        return {
+          rows: filteredRows,
+          settings: settings,
+          filterSummary: filterSummary,
+          summaryOnly: summaryOnly,
+          teacherInfo: {
+            roleLabel: 'Guru Mata Pelajaran,',
+            name: ttdNama,
+            nip: ttdNip,
+            ttdDataUrl: (ttdNama === user.namaGuru ? user.ttdDataUrl : '')
+          }
+        };
+      }
 
+      document.getElementById('btn-export-docx').addEventListener('click', async function () {
+        var opts = await buildRekapAbsenExportOpts('DOCX');
+        if (!opts) return;
+        AppCore.showLoading('Membuat dokumen Word (.docx)...');
         try {
-          await PdfEngine.generateRekapAbsenPdf({
-            rows: filteredRows,
-            settings: settings,
-            filterSummary: filterSummary,
-            summaryOnly: summaryOnly,
-            teacherInfo: {
-              roleLabel: 'Guru Mata Pelajaran,',
-              name: ttdNama,
-              nip: ttdNip,
-              ttdDataUrl: (ttdNama === user.namaGuru ? user.ttdDataUrl : '')
-            }
-          });
+          await DocxEngine.generateRekapAbsenDocx(opts);
+          AppCore.showToast('Dokumen DOCX Rekap Absensi berhasil diunduh.', 'success');
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        } finally {
+          AppCore.hideLoading();
+        }
+      });
+
+      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+        var opts = await buildRekapAbsenExportOpts('PDF');
+        if (!opts) return;
+        try {
+          await PdfEngine.generateRekapAbsenPdf(opts);
         } catch (err) {
           AppCore.showToast(err.message, 'error');
         }

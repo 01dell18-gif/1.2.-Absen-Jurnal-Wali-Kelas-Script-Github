@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hasil Jurnal Guru — SIGURU</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@9.18.0/dist/index.iife.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link rel="stylesheet" href="assets/app-theme.css">
@@ -115,7 +115,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btn-public-input-jurnal" class="hidden flat-btn flat-btn-primary text-xs py-1.5 px-3.5">+ Input Jurnal KBM</button>
-          <button type="button" id="btn-export-excel" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Ekspor Excel</button>
+          <button type="button" id="btn-export-docx" class="flat-btn flat-btn-info text-xs py-1.5 px-3.5">Ekspor DOCX</button>
           <button type="button" id="btn-export-pdf" class="flat-btn flat-btn-danger text-xs py-1.5 px-3.5">Cetak / Ekspor PDF</button>
         </div>
       </div>
@@ -335,6 +335,7 @@
   <script src="assets/config.js"></script>
   <script src="assets/app-core.js"></script>
   <script src="assets/pdf-engine.js"></script>
+  <script src="assets/docx-engine.js"></script>
   <script>
     (async function () {
       var user = AppCore.getOptionalSessionUser();
@@ -354,7 +355,7 @@
       AppCore.renderAppShell({
         user: user,
         title: 'Hasil Jurnal Mengajar Guru',
-        subtitle: isGuest ? 'Mode Publik (Baca-Saja)' : 'Monitoring KBM, lampiran Drive & ekspor PDF resmi',
+        subtitle: isGuest ? 'Mode Publik (Baca-Saja)' : 'Monitoring KBM, lampiran Drive, ekspor DOCX & PDF resmi',
         onRefresh: async function () {
           AppCore.showLoading('Menyinkronkan data jurnal...');
           try { await loadAll(true); AppCore.showToast('Data jurnal diperbarui.', 'success'); }
@@ -744,15 +745,7 @@
         if (curPage < totPg) renderTable(curPage + 1);
       });
 
-      document.getElementById('btn-export-excel').addEventListener('click', function () {
-        var aoa = [['No', 'Tanggal', 'Nama Guru', 'Semester', 'Tahun Ajaran', 'Mata Pelajaran', 'Jam Ke', 'Kelas', 'Pertemuan Ke', 'Model Pembelajaran', 'Materi Pembelajaran', 'Murid Tidak Hadir', 'Ketuntasan', 'Bukti Kegiatan']];
-        filteredRows.forEach(function (j, idx) {
-          aoa.push([idx + 1, j.tanggal, j.namaGuru, j.semester, j.tahunAjaran, j.mapel, "'" + (j.jamKe || ''), j.kelas, j.pertemuanKe, j.modelPembelajaran, j.materi, j.muridTidakHadir, j.ketuntasan, j.bukti]);
-        });
-        AppCore.exportToExcel('Rekap_Jurnal_SIGURU_' + AppCore.todayYmd() + '.xlsx', 'JurnalKBM', aoa, true);
-      });
-
-      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+      function buildJurnalExportOpts() {
         var fltG = (user.role === 'Guru' ? (user.namaGuru || user.username) : document.getElementById('flt-guru').value).trim();
         var gNama = fltG || '-';
         var gKey = gNama.toLowerCase();
@@ -766,20 +759,36 @@
           ' | TA: ' + (document.getElementById('flt-ta').value || 'Semua');
         var effSummary = 'Target Efektif: ' + document.getElementById('input-hari-efektif').value + ' Pertemuan | Realisasi: ' + document.getElementById('stat-pct-jurnal').textContent;
 
+        return {
+          rows: filteredRows,
+          settings: settings,
+          filterSummary: filterSummary,
+          effSummary: effSummary,
+          signaturesMap: teacherSignatures,
+          teacherInfo: {
+            roleLabel: 'Guru Mata Pelajaran,',
+            name: gNama,
+            nip: gNip,
+            ttdDataUrl: gTtd
+          }
+        };
+      }
+
+      document.getElementById('btn-export-docx').addEventListener('click', async function () {
+        AppCore.showLoading('Membuat dokumen Word (.docx)...');
         try {
-          await PdfEngine.generateRekapJurnalPdf({
-            rows: filteredRows,
-            settings: settings,
-            filterSummary: filterSummary,
-            effSummary: effSummary,
-            signaturesMap: teacherSignatures,
-            teacherInfo: {
-              roleLabel: 'Guru Mata Pelajaran,',
-              name: gNama,
-              nip: gNip,
-              ttdDataUrl: gTtd
-            }
-          });
+          await DocxEngine.generateRekapJurnalDocx(buildJurnalExportOpts());
+          AppCore.showToast('Dokumen DOCX Rekap Jurnal KBM berhasil diunduh.', 'success');
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        } finally {
+          AppCore.hideLoading();
+        }
+      });
+
+      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+        try {
+          await PdfEngine.generateRekapJurnalPdf(buildJurnalExportOpts());
         } catch (err) {
           AppCore.showToast(err.message, 'error');
         }

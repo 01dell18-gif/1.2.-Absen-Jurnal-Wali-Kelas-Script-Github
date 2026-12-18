@@ -4,14 +4,14 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.6.0',
+  APP_VERSION: 'v3.7.0',
   VERSION_DATE: '19 Des 2026',
   VERSION_NOTES: [
-    'Menu baru Rekap Kehadiran di grup Laporan & Rekap untuk melacak peringkat murid dengan Alpa, Sakit, Izin, dan Dispen terbanyak lengkap filter kategori, popup rincian tanggal, serta ekspor Excel & PDF.',
+    'Penggantian Ekspor Excel menjadi Ekspor DOCX pada seluruh menu Laporan & Rekap (Rekap Absen Murid, Rekap Kehadiran, Hasil Jurnal Guru) dengan tata letak, Kop Surat, sumber data, kolom tabel, lampiran foto/tautan, serta TTD Kepala Sekolah & TTD Guru + NIP persis versi PDF.',
+    'Menu Rekap Kehadiran di grup Laporan & Rekap untuk melacak peringkat murid dengan Alpa, Sakit, Izin, dan Dispen terbanyak lengkap filter kategori & popup rincian tanggal.',
     'Optimasi Kecepatan Database: Chunked Server Cache >95KB, Filter Server Fleksibel (Semester/TA/Kelas/Tanggal/Limit), Deduplikasi Payload TTD, Request In-Flight Deduplication & Paralel SWR.',
     'Desain UI/UX Minimalist Flat Design bebas bayangan berat dengan animasi Morph pada navigasi, kartu, tab, switch & modal.',
-    'Responsif Mobile-First dengan navigasi cepat tombol bawah per hak akses (Admin, Guru, Guru Mapel, Murid, & Guest).',
-    'Menu TTD Kepala Sekolah terintegrasi di Pengaturan Sistem (URL / Upload Drive / Kanvas TTD Langsung) beserta cetak PDF Kop Surat & TTD Resmi.'
+    'Responsif Mobile-First dengan navigasi cepat tombol bawah per hak akses (Admin, Guru, Guru Mapel, Murid, & Guest).'
   ],
 
   DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzsVSMcbHgDi8Oar4sRuZePqhsLSTROR_N0ej4h9nbJSnWXStnYot0vRU1U1SWtL5Y1/exec',

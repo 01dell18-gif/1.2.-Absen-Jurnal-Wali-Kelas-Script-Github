@@ -424,6 +424,79 @@
     return y;
   }
 
+  function summarizeAbsenByStudent(rows) {
+    var studentMap = {};
+    (rows || []).forEach(function (r) {
+      var key = (r.kelas || '') + '||' + (r.nama || '');
+      if (!studentMap[key]) {
+        studentMap[key] = { nama: r.nama, kelas: r.kelas, nisn: r.nisn, Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0, Dispen: 0, total: 0 };
+      }
+      var st = studentMap[key];
+      if (st[r.keterangan] !== undefined) st[r.keterangan]++;
+      st.total++;
+    });
+    return Object.keys(studentMap).sort().map(function (k, idx) {
+      var s = studentMap[k];
+      var pct = s.total > 0 ? Math.round((s.Hadir / s.total) * 100) : 0;
+      return {
+        no: idx + 1,
+        nama: s.nama,
+        kelas: s.kelas,
+        Hadir: s.Hadir,
+        Sakit: s.Sakit,
+        Izin: s.Izin,
+        Alpa: s.Alpa,
+        Dispen: s.Dispen,
+        pctText: pct + '%'
+      };
+    });
+  }
+
+  async function prepareJurnalRowMeta(rows, sigMap, teacherInfo) {
+    sigMap = sigMap || {};
+    teacherInfo = teacherInfo || {};
+    return await Promise.all((rows || []).map(async function (r) {
+      var bArr = Array.isArray(r.buktiList) ? r.buktiList : [];
+      var linkUrl = bArr.length ? resolveBuktiUrl(bArr[0]) : (r.bukti && /^https?:\/\//i.test(r.bukti) ? r.bukti.split(/[\n,]+/)[0].trim() : '');
+      var guruKey = String(r.namaGuru || '').trim().toLowerCase();
+      var rawTtdRef = (r.ttdDataUrl === '@profile') ? '' : r.ttdDataUrl;
+      var ttdRef = rawTtdRef || sigMap[guruKey] || (teacherInfo.name && guruKey === String(teacherInfo.name).trim().toLowerCase() ? (teacherInfo.ttdDataUrl || '') : '');
+      var ttdImg = null;
+      if (ttdRef) {
+        ttdImg = String(ttdRef).indexOf('data:image/') === 0 ? ttdRef : await fetchAssetBase64(ttdRef);
+      }
+      return { bArr: bArr, linkUrl: linkUrl, ttdImg: (ttdImg && String(ttdImg).indexOf('data:image/') === 0) ? ttdImg : null };
+    }));
+  }
+
+  function resolveSignatureTextMeta(settings, teacherInfo) {
+    var cfg = global.APP_CONFIG || {};
+    settings = settings || {};
+    teacherInfo = teacherInfo || {};
+    var kepsekRef = '';
+    if (!settings.ttdKepsekDisabled && settings.ttdKepalaSekolah !== '-' && settings.ttdKepalaSekolah !== 'NONE') {
+      kepsekRef = settings.ttdKepalaSekolah || settings.ttdKepsekFileId || cfg.DEFAULT_TTD_KEPSEK_URL || cfg.DEFAULT_TTD_KEPSEK_ID || '';
+    }
+    var namaSekolahRaw = toPdfSafeText(settings.namaSekolah || '');
+    var kepsekTitle = (namaSekolahRaw && namaSekolahRaw !== '-' && namaSekolahRaw.length <= 34)
+      ? ('Kepala ' + namaSekolahRaw + ',')
+      : 'Kepala Sekolah,';
+    var nipKepsekRaw = settings.nipKepalaSekolah ? String(settings.nipKepalaSekolah).trim() : '';
+    var nipKepsek = (nipKepsekRaw && nipKepsekRaw !== '-') ? toPdfSafeText(nipKepsekRaw) : '-';
+    var nipGuruRaw = teacherInfo.nip ? String(teacherInfo.nip).trim() : '';
+    var nipGuru = (nipGuruRaw && nipGuruRaw !== '-') ? toPdfSafeText(nipGuruRaw) : '-';
+    return {
+      kepsekRef: kepsekRef,
+      kepsekTitle: kepsekTitle,
+      kepsekName: settings.kepalaSekolah || 'Kepala Sekolah',
+      nipKepsek: nipKepsek,
+      dateText: toPdfSafeText(teacherInfo.dateText || ('Tanggal: ' + new Date().toLocaleDateString('id-ID'))),
+      roleLabel: toPdfSafeText(teacherInfo.roleLabel || 'Guru Mata Pelajaran,'),
+      guruName: (teacherInfo.name && teacherInfo.name !== '-') ? teacherInfo.name : '........................................',
+      nipGuru: nipGuru
+    };
+  }
+
   /* ==================== 1. PDF REKAP ABSENSI MURID ==================== */
   async function generateRekapAbsenPdf(opts) {
     if (typeof window.jspdf === 'undefined') throw new Error('Library jsPDF belum termuat.');
@@ -463,21 +536,8 @@
     }
 
     // Ringkasan per siswa
-    var studentMap = {};
-    rows.forEach(function (r) {
-      var key = (r.kelas || '') + '||' + (r.nama || '');
-      if (!studentMap[key]) {
-        studentMap[key] = { nama: r.nama, kelas: r.kelas, nisn: r.nisn, Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0, Dispen: 0, total: 0 };
-      }
-      var st = studentMap[key];
-      if (st[r.keterangan] !== undefined) st[r.keterangan]++;
-      st.total++;
-    });
-
-    var summaryArr = Object.keys(studentMap).sort().map(function (k, idx) {
-      var s = studentMap[k];
-      var pct = s.total > 0 ? Math.round((s.Hadir / s.total) * 100) : 0;
-      return [idx + 1, toPdfSafeText(s.nama), toPdfSafeText(s.kelas), s.Hadir, s.Sakit, s.Izin, s.Alpa, s.Dispen, pct + '%'];
+    var summaryArr = summarizeAbsenByStudent(rows).map(function (s) {
+      return [s.no, toPdfSafeText(s.nama), toPdfSafeText(s.kelas), s.Hadir, s.Sakit, s.Izin, s.Alpa, s.Dispen, s.pctText];
     });
 
     doc.setFont('helvetica', 'bold');
@@ -586,18 +646,7 @@
       startTblY = y + 14;
     }
 
-    var rowMeta = await Promise.all(rows.map(async function (r) {
-      var bArr = Array.isArray(r.buktiList) ? r.buktiList : [];
-      var linkUrl = bArr.length ? resolveBuktiUrl(bArr[0]) : (r.bukti && /^https?:\/\//i.test(r.bukti) ? r.bukti.split(/[\n,]+/)[0].trim() : '');
-      var guruKey = String(r.namaGuru || '').trim().toLowerCase();
-      var rawTtdRef = (r.ttdDataUrl === '@profile') ? '' : r.ttdDataUrl;
-      var ttdRef = rawTtdRef || sigMap[guruKey] || (teacherInfo.name && guruKey === String(teacherInfo.name).trim().toLowerCase() ? (teacherInfo.ttdDataUrl || '') : '');
-      var ttdImg = null;
-      if (ttdRef) {
-        ttdImg = String(ttdRef).indexOf('data:image/') === 0 ? ttdRef : await fetchAssetBase64(ttdRef);
-      }
-      return { bArr: bArr, linkUrl: linkUrl, ttdImg: (ttdImg && String(ttdImg).indexOf('data:image/') === 0) ? ttdImg : null };
-    }));
+    var rowMeta = await prepareJurnalRowMeta(rows, sigMap, teacherInfo);
 
     doc.autoTable({
       startY: startTblY,
@@ -756,6 +805,15 @@
   global.PdfEngine = {
     generateRekapAbsenPdf: generateRekapAbsenPdf,
     generateRekapJurnalPdf: generateRekapJurnalPdf,
-    generateRekapKehadiranPdf: generateRekapKehadiranPdf
+    generateRekapKehadiranPdf: generateRekapKehadiranPdf,
+    _shared: {
+      toSafeText: toPdfSafeText,
+      extractDriveId: extractDriveId,
+      fetchAssetBase64: fetchAssetBase64,
+      resolveBuktiUrl: resolveBuktiUrl,
+      summarizeAbsenByStudent: summarizeAbsenByStudent,
+      prepareJurnalRowMeta: prepareJurnalRowMeta,
+      resolveSignatureTextMeta: resolveSignatureTextMeta
+    }
   };
 })(window);

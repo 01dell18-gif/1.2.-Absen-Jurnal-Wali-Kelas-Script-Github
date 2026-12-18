@@ -1,6 +1,6 @@
 # SIGURU — Sistem Informasi Guru Terpadu (Absensi Murid & Jurnal KBM)
 
-**SIGURU (`v3.6.0`)** adalah aplikasi web **Dual-Host** untuk pencatatan **Presensi Kehadiran Siswa** dan **Jurnal Kegiatan Belajar Mengajar (KBM)** yang memisahkan:
+**SIGURU (`v3.7.0`)** adalah aplikasi web **Dual-Host** untuk pencatatan **Presensi Kehadiran Siswa** dan **Jurnal Kegiatan Belajar Mengajar (KBM)** yang memisahkan:
 - **Frontend Statis Modular** (HTML + Tailwind CSS + Vanilla JS di folder root & `assets/`) → dapat di-host di **GitHub Pages**, **Google Sites**, Vercel, Netlify, atau hosting statis apa pun.
 - **Backend API & Database** (`backend/Code.gs` di **Google Apps Script** + **Google Spreadsheet** + **Google Drive**) → mengontrol database, autentikasi sesi server, enkripsi password, cache cepat, upload bukti, dan proxy aset PDF.
 
@@ -14,14 +14,14 @@
    - **Guru Mapel**: Fleksibel memilih guru pengampu saat input/edit Absen & Jurnal (jika *Kelas Khusus* diatur maka kelas otomatis terisi & terkunci; jika kosong bebas memilih semua kelas).
    - **Murid (Perwakilan Kelas)**: Khusus presensi harian di kelas binaannya (`Kelas` terkunci).
    - **Guest (Publik)**: Akses baca-saja ke Beranda (`index.html`), Rekap Absen (`rekap-absen.html`), Rekap Kehadiran (`rekap-kehadiran.html`), dan Hasil Jurnal (`hasil-jurnal.html`) dengan NISN disamarkan dan NIP disembunyikan, serta dilengkapi tombol popup **Input Absen** & **Input Jurnal KBM** yang otomatis mengikuti pengaturan kelas pada menu **Pengaturan Mode Publik**.
-   - **Rekap Kehadiran (`rekap-kehadiran.html`)**: Halaman khusus di grup **Laporan & Rekap** untuk melacak otomatis peringkat siswa dengan akumulasi **Alpa, Sakit, Izin, dan Dispen** terbanyak lengkap dengan filter kategori, rincian tanggal per siswa, serta ekspor Excel dan PDF.
+   - **Rekap Kehadiran (`rekap-kehadiran.html`)**: Halaman khusus di grup **Laporan & Rekap** untuk melacak otomatis peringkat siswa dengan akumulasi **Alpa, Sakit, Izin, dan Dispen** terbanyak lengkap dengan filter kategori, rincian tanggal per siswa, serta ekspor DOCX dan PDF.
 2. **Database Cepat & Fleksibel**:
    - L1 Request Memo (`_REQ_MEMO`), L2 Chunked `CacheService` (mendukung data >95 KB hingga ~800 KB), filter server (`semester`, `tahunAjaran`, `kelas`, `mapel`, `namaGuru`, `dateFrom`, `dateTo`, `q`, `limit`), deduplikasi payload TTD (`@profile`), serta pemuatan paralel `Promise.all` + **SWR Cache** dan pilihan **Mode Cepat (Periode Dipilih)** vs **Semua Riwayat DB**.
 3. **UI/UX Minimalist Flat Design + Animasi Morph & Mode Mobile**:
    - Tampilan datar bersih tanpa bayangan berat dengan animasi morph pada kartu, switch, akordeon, dan **Menu Filter Dropdown** yang ringkas (klik tombol *Menu Filter* untuk membuka/menutup opsi filter).
    - Responsif penuh di layar HP/tablet dengan **Bottom Navigation Bar** sesuai masing-masing peran akses.
-4. **Laporan PDF Vektor, TTD Guru & Excel**:
-   - Ekspor Excel (`.xlsx`) dan PDF resmi (`jsPDF` + `autoTable`) lengkap dengan **Kop Surat proporsional**, **TTD Kepala Sekolah** (kiri), **TTD Guru** di dalam tabel Jurnal maupun blok tanda tangan bawah (termasuk pada Mode Publik), **NIP**, serta **lampiran bukti foto & tautan Drive klik-aktif** (`doc.link`).
+4. **Laporan PDF Vektor, Ekspor DOCX & TTD Guru**:
+   - Ekspor **DOCX** (`.docx` melalui `assets/docx-engine.js`) dan **PDF** resmi (`jsPDF` + `autoTable` melalui `assets/pdf-engine.js`) dengan tata letak identik: **Kop Surat proporsional**, **TTD Kepala Sekolah** (kiri), **TTD Guru** di dalam tabel Jurnal maupun blok tanda tangan bawah (termasuk pada Mode Publik), **NIP**, serta **lampiran bukti foto & tautan Drive klik-aktif** (`doc.link` / `ExternalHyperlink`). *(Khusus Master Data & Manajemen User tetap menyediakan Impor/Ekspor Excel massal).*
 5. **Menu TTD Kepsek, Mode Publik & Reset Data Terpilih**:
    - Pengaturan **TTD Kepala Sekolah** via URL/Upload/Kanvas langsung, **Pengaturan Mode Publik** (pembatasan kelas publik & popup input cepat), serta menu **Reset & Hapus Data Database / Google Drive** ber-ceklis dengan konfirmasi `HAPUS` untuk Admin.
 
