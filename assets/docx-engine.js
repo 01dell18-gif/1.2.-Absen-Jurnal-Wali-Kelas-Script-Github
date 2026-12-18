@@ -1081,9 +1081,94 @@
     return await saveDocxDocument(D, doc, 'Rekap_Jurnal_KBM_SIGURU.docx');
   }
 
+  /* ==================== 4. DOCX HASIL JURNAL MURID (LANDSCAPE) ==================== */
+  async function generateRekapJurnalMuridDocx(opts) {
+    var D = await ensureDocxLibrary();
+    var sh = shared();
+    opts = opts || {};
+    var rows = opts.rows || [];
+    var settings = opts.settings || {};
+    var filterSummary = opts.filterSummary || 'Semua Data';
+    var teacherInfo = opts.teacherInfo || {};
+
+    var children = await buildKopSuratBlocks(D, settings, true);
+    children.push(new D.Paragraph({
+      alignment: D.AlignmentType.CENTER,
+      spacing: { before: 80, after: 30 },
+      children: [new D.TextRun({ text: 'LAPORAN JURNAL KESEHARIAN MURID', bold: true, size: 24, color: '0F172A' })]
+    }));
+    children.push(new D.Paragraph({
+      alignment: D.AlignmentType.CENTER,
+      spacing: { before: 0, after: 40, line: 240 },
+      children: makeWrappedTextRuns(D, toDocText(filterSummary), 125, { size: 17, color: '475569' })
+    }));
+    var sumberPara = buildSumberDataParagraph(D, settings.linkHasilJurnal, true);
+    if (sumberPara) children.push(sumberPara);
+
+    var bodyRows = rows.length
+      ? rows.map(function (r, idx) {
+          var bArr = Array.isArray(r.buktiList) ? r.buktiList : [];
+          var linkUrl = bArr.length ? sh.resolveBuktiUrl(bArr[0]) : (r.bukti && /^https?:\/\//i.test(r.bukti) ? r.bukti.split(/[\n,]+/)[0].trim() : '');
+          var buktiLabel = '-';
+          if (linkUrl) {
+            buktiLabel = bArr.length > 1 ? ('Buka (' + bArr.length + ')') : 'Buka Link';
+          } else if (bArr.length) {
+            buktiLabel = bArr.length + ' file';
+          } else if (r.bukti) {
+            buktiLabel = toDocText(r.bukti).slice(0, 20);
+          }
+          return [
+            idx + 1,
+            toDocText(r.tanggal),
+            toDocText(r.tahunAjaran),
+            toDocText(r.semester),
+            toDocText(r.kelas),
+            toDocText(r.namaPembuat),
+            toDocText(r.ketidakhadiran || 'Hadir Semua'),
+            toDocText(r.deskripsi),
+            { __linkText: buktiLabel, __linkUrl: linkUrl || '' }
+          ];
+        })
+      : [['-', '-', '-', '-', '-', '-', '-', 'Belum ada catatan jurnal murid.', '-']];
+
+    children.push(buildDataTable(
+      D,
+      [9, 21, 20, 16, 20, 36, 42, 83, 22],
+      ['No', 'Tanggal', 'TA', 'Semester', 'Kelas', 'Pembuat Jurnal', 'Ketidakhadiran', 'Deskripsi Jurnal', 'Bukti'],
+      bodyRows,
+      {
+        headFontSize: 15,
+        bodyFontSize: 14,
+        alignMap: {
+          0: D.AlignmentType.CENTER, 2: D.AlignmentType.CENTER, 3: D.AlignmentType.CENTER,
+          4: D.AlignmentType.CENTER, 8: D.AlignmentType.CENTER
+        }
+      }
+    ));
+
+    var groups = rows.map(function (r) {
+      return {
+        heading: toDocText(r.tanggal) + ' | ' + toDocText(r.kelas) + ' - ' + toDocText(r.namaPembuat),
+        bukti: Array.isArray(r.buktiList) ? r.buktiList : []
+      };
+    });
+    var evidenceBlocks = await buildEvidenceGridBlocks(D, groups, 'LAMPIRAN DOKUMENTASI BUKTI KEGIATAN MURID', true);
+    evidenceBlocks.forEach(function (blk) { children.push(blk); });
+
+    children.push(new D.Paragraph({ spacing: { before: 160, after: 0 }, children: [] }));
+    children.push(await buildDualSignaturesTable(D, settings, teacherInfo, true));
+
+    var doc = new D.Document({
+      styles: { default: { document: { run: { font: 'Arial', size: 15, color: '0F172A' } } } },
+      sections: [buildDocSection(D, children, true)]
+    });
+    return await saveDocxDocument(D, doc, 'Hasil_Jurnal_Murid_SIGURU.docx');
+  }
+
   global.DocxEngine = {
     generateRekapAbsenDocx: generateRekapAbsenDocx,
     generateRekapKehadiranDocx: generateRekapKehadiranDocx,
-    generateRekapJurnalDocx: generateRekapJurnalDocx
+    generateRekapJurnalDocx: generateRekapJurnalDocx,
+    generateRekapJurnalMuridDocx: generateRekapJurnalMuridDocx
   };
 })(window);

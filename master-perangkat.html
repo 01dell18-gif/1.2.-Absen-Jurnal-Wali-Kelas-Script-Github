@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Perangkat Kelas — SIGURU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body>
+  <div id="app-shell-root"></div>
+
+  <div id="page-content" class="hidden space-y-5 morph-panel">
+
+    <!-- TOOLBAR ATAS -->
+    <section class="flat-card p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <h2 class="text-base font-extrabold text-slate-900">Master Data Perangkat Kelas</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Tetapkan siswa dari Data Induk Murid sebagai perangkat kelas (digunakan otomatis pada formulir Jurnal Murid).</p>
+      </div>
+      <div class="flex flex-wrap gap-2 w-full md:w-auto">
+        <button type="button" id="btn-bulk-perangkat" class="flat-btn flat-btn-info text-xs">+ Pilih Banyak Dari Murid</button>
+        <button type="button" id="btn-add-perangkat" class="flat-btn flat-btn-primary text-xs">+ Tambah Perangkat Kelas</button>
+      </div>
+    </section>
+
+    <!-- FILTER & TABEL -->
+    <section class="flat-card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="flt-kelas-pk" class="flat-select w-auto text-xs font-bold">
+            <option value="">-- Semua Kelas --</option>
+          </select>
+          <span id="count-perangkat" class="flat-badge badge-info">0 Perangkat</span>
+        </div>
+        <input id="search-perangkat" type="text" class="flat-input text-xs w-full sm:w-72" placeholder="Cari nama murid, NISN, atau jabatan...">
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left whitespace-nowrap">
+          <thead>
+            <tr>
+              <th class="p-3 w-12 text-center">No</th>
+              <th class="p-3 w-28">NISN</th>
+              <th class="p-3">Nama Siswa</th>
+              <th class="p-3 w-14 text-center">L/P</th>
+              <th class="p-3 w-28">Kelas</th>
+              <th class="p-3">Jabatan Perangkat</th>
+              <th class="p-3 w-32 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-perangkat" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="p-8 text-center text-slate-400">Memuat data perangkat kelas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT PERANGKAT KELAS -->
+  <div id="modal-perangkat" class="morph-backdrop">
+    <div class="morph-modal max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="mpk-title" class="text-sm font-extrabold text-slate-900">Tambah Perangkat Kelas</h3>
+        <button type="button" id="btn-close-mpk" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-perangkat" class="space-y-3.5">
+        <input type="hidden" id="pk-id">
+        <input type="hidden" id="pk-murid-id">
+        <div>
+          <label class="flat-label" for="pk-filter-kelas">Filter Kelas Data Murid (Opsional)</label>
+          <select id="pk-filter-kelas" class="flat-select">
+            <option value="">-- Semua Kelas --</option>
+          </select>
+        </div>
+        <div>
+          <label class="flat-label" for="pk-pick-murid">Ambil Dari Master Data Murid <span class="text-rose-600 font-bold">*</span></label>
+          <input id="pk-pick-murid" type="text" class="flat-input" placeholder="Ketik nama / kelas / NISN murid...">
+          <p class="text-[11px] text-slate-500 mt-1">Pilih siswa dari Master Induk Murid agar NISN, JK &amp; Kelas terisi otomatis.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div>
+            <span class="text-[10px] font-bold text-slate-500 uppercase">NISN</span>
+            <div id="pk-prev-nisn" class="font-mono-code font-bold text-slate-800 mt-0.5">-</div>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-500 uppercase">Kelas</span>
+            <div id="pk-prev-kelas" class="font-bold text-teal-800 mt-0.5">-</div>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-500 uppercase">L / P</span>
+            <div id="pk-prev-jk" class="font-bold text-slate-800 mt-0.5">-</div>
+          </div>
+        </div>
+        <div>
+          <label class="flat-label" for="pk-jabatan">Jabatan Perangkat Kelas <span class="text-rose-600 font-bold">*</span></label>
+          <input id="pk-jabatan" type="text" required class="flat-input" placeholder="Cth: Ketua Kelas, Sekretaris, Bendahara">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-mpk" class="flat-btn flat-btn-secondary text-xs">Batal</button>
+          <button type="submit" class="flat-btn flat-btn-primary text-xs px-5">Simpan Perangkat Kelas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PILIH BANYAK MURID -->
+  <div id="modal-bulk-perangkat" class="morph-backdrop">
+    <div class="morph-modal max-w-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Tambah Perangkat Kelas Dari Master Murid</h3>
+          <p class="text-xs text-slate-500">Pilih kelas lalu centang murid yang akan dijadikan perangkat kelas.</p>
+        </div>
+        <button type="button" id="btn-close-bulk" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="flat-label" for="bulk-kelas">Pilih Rombel / Kelas</label>
+          <select id="bulk-kelas" class="flat-select"></select>
+        </div>
+        <div>
+          <label class="flat-label" for="bulk-search">Cari Nama / NISN</label>
+          <input id="bulk-search" type="text" class="flat-input" placeholder="Filter siswa...">
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-72 border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left whitespace-nowrap">
+          <thead class="sticky top-0">
+            <tr>
+              <th class="p-2.5 w-10 text-center">Pilih</th>
+              <th class="p-2.5">Nama Siswa</th>
+              <th class="p-2.5 w-24">NISN</th>
+              <th class="p-2.5 w-44">Jabatan</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-bulk-murid" class="divide-y divide-slate-100">
+            <tr><td colspan="4" class="p-6 text-center text-slate-400">Pilih kelas terlebih dahulu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">
+        <button type="button" id="btn-cancel-bulk" class="flat-btn flat-btn-secondary w-full sm:w-auto text-xs">Batal</button>
+        <button type="button" id="btn-save-bulk" class="flat-btn flat-btn-primary w-full sm:w-auto text-xs px-5">Tambahkan Murid Terpilih</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script>
+    (async function () {
+      var user = await AppCore.requireAuthPage(['Admin']);
+      if (!user) return;
+
+      var settings = {};
+      var muridList = [];
+      var perangkatList = [];
+      var selectedStudent = null;
+
+      AppCore.renderAppShell({
+        user: user,
+        title: 'Master Perangkat Kelas',
+        subtitle: 'Kelola daftar perangkat kelas yang diambil dari Master Data Murid',
+        onRefresh: async function () {
+          AppCore.showLoading('Menyinkronkan perangkat kelas...');
+          try { await loadAll(true); AppCore.showToast('Data diperbarui.', 'success'); }
+          catch (e) { AppCore.showToast(e.message, 'error'); }
+          finally { AppCore.hideLoading(); }
+        }
+      });
+
+      var pickMuridCombo = AppCore.createComboBox(document.getElementById('pk-pick-murid'), {
+        items: [],
+        onSelect: function (item) {
+          var meta = item && item.meta ? item.meta : null;
+          if (!meta) return;
+          applyPickedStudent(meta);
+        }
+      });
+      var jabatanCombo = AppCore.createComboBox(document.getElementById('pk-jabatan'), {
+        items: ['Ketua Kelas', 'Wakil Ketua Kelas', 'Sekretaris', 'Bendahara', 'Seksi Keamanan', 'Seksi Kebersihan', 'Seksi Rohani', 'Seksi Dokumentasi', 'Anggota Perangkat Kelas']
+      });
+
+      function applyPickedStudent(m) {
+        selectedStudent = m || null;
+        document.getElementById('pk-murid-id').value = m ? (m.muridId || '') : '';
+        document.getElementById('pk-prev-nisn').textContent = m ? (m.nisn || '-') : '-';
+        document.getElementById('pk-prev-kelas').textContent = m ? (m.kelas || '-') : '-';
+        document.getElementById('pk-prev-jk').textContent = m ? (m.jk || '-') : '-';
+      }
+
+      function refreshMuridPickerItems() {
+        var fk = document.getElementById('pk-filter-kelas').value.trim().toLowerCase();
+        var items = muridList.filter(function (m) {
+          return !fk || String(m.kelas || '').trim().toLowerCase() === fk;
+        }).map(function (m) {
+          return {
+            value: m.nama,
+            label: m.nama + ' — ' + (m.kelas || '-') + (m.nisn ? (' (' + m.nisn + ')') : ''),
+            meta: m
+          };
+        });
+        pickMuridCombo.setItems(items);
+      }
+
+      async function loadAll(forceBypass) {
+        await AppCore.swrFetch('master_perangkat_v1', async function () {
+          var resArr = await Promise.all([
+            AppCore.apiCall('getBootstrap', { lite: true }, { bypassCache: !!forceBypass }),
+            AppCore.apiCall('getPerangkatKelas', {}, { bypassCache: !!forceBypass })
+          ]);
+          return { ok: true, boot: resArr[0], pk: resArr[1] };
+        }, function (bundle) {
+          if (bundle.boot && bundle.boot.ok) {
+            settings = bundle.boot.pengaturan || {};
+            muridList = bundle.boot.muridList || [];
+            AppCore.updateShellBranding(settings);
+            var kList = settings.kelasList || [];
+            AppCore.populateSelectEl('flt-kelas-pk', kList, '-- Semua Kelas --', document.getElementById('flt-kelas-pk').value);
+            AppCore.populateSelectEl('pk-filter-kelas', kList, '-- Semua Kelas --', document.getElementById('pk-filter-kelas').value);
+            AppCore.populateSelectEl('bulk-kelas', kList, '-- Pilih Kelas --', document.getElementById('bulk-kelas').value);
+            refreshMuridPickerItems();
+          }
+          if (bundle.pk && bundle.pk.ok) {
+            perangkatList = bundle.pk.rows || [];
+            renderTable();
+          }
+        }, { bypassCache: !!forceBypass });
+      }
+
+      function renderTable() {
+        var fk = document.getElementById('flt-kelas-pk').value.trim().toLowerCase();
+        var q = document.getElementById('search-perangkat').value.trim().toLowerCase();
+        var filtered = perangkatList.filter(function (r) {
+          if (fk && String(r.kelas || '').trim().toLowerCase() !== fk) return false;
+          if (q && (r.nama + ' ' + r.nisn + ' ' + r.kelas + ' ' + r.jabatan).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        document.getElementById('count-perangkat').textContent = filtered.length + ' Perangkat';
+        var tb = document.getElementById('tbody-perangkat');
+        if (!filtered.length) {
+          tb.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada data perangkat kelas. Klik "+ Tambah Perangkat Kelas" untuk mengambil dari Data Induk Murid.</td></tr>';
+          return;
+        }
+
+        tb.innerHTML = filtered.map(function (r, idx) {
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="p-3 text-center font-mono-code text-slate-500">' + (idx + 1) + '</td>' +
+            '<td class="p-3 font-mono-code text-slate-600">' + AppCore.escapeHtml(r.nisn || '-') + '</td>' +
+            '<td class="p-3 font-bold text-slate-900">' + AppCore.escapeHtml(r.nama) + '</td>' +
+            '<td class="p-3 text-center">' + AppCore.escapeHtml(r.jk || '-') + '</td>' +
+            '<td class="p-3 font-semibold text-teal-800">' + AppCore.escapeHtml(r.kelas) + '</td>' +
+            '<td class="p-3"><span class="flat-badge badge-info">' + AppCore.escapeHtml(r.jabatan || 'Perangkat Kelas') + '</span></td>' +
+            '<td class="p-3 text-center space-x-1">' +
+              '<button type="button" data-edit-pk="' + idx + '" class="flat-btn flat-btn-info text-xs py-1 px-2.5">Edit</button>' +
+              '<button type="button" data-del-pk="' + idx + '" class="flat-btn flat-btn-danger text-xs py-1 px-2.5">Hapus</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        tb.querySelectorAll('[data-edit-pk]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openSingleModal(filtered[parseInt(btn.getAttribute('data-edit-pk'), 10)]);
+          });
+        });
+        tb.querySelectorAll('[data-del-pk]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            deleteSingle(filtered[parseInt(btn.getAttribute('data-del-pk'), 10)]);
+          });
+        });
+      }
+
+      function openSingleModal(item) {
+        document.getElementById('mpk-title').textContent = item ? 'Edit Perangkat Kelas' : 'Tambah Perangkat Kelas';
+        document.getElementById('pk-id').value = item ? (item.perangkatId || '') : '';
+        document.getElementById('pk-filter-kelas').value = item ? (item.kelas || '') : (document.getElementById('flt-kelas-pk').value || '');
+        refreshMuridPickerItems();
+        if (item) {
+          document.getElementById('pk-pick-murid').value = item.nama || '';
+          applyPickedStudent({ muridId: item.muridId || '', nisn: item.nisn || '', nama: item.nama || '', jk: item.jk || 'L', kelas: item.kelas || '' });
+          document.getElementById('pk-jabatan').value = item.jabatan || 'Perangkat Kelas';
+        } else {
+          document.getElementById('pk-pick-murid').value = '';
+          applyPickedStudent(null);
+          document.getElementById('pk-jabatan').value = 'Ketua Kelas';
+        }
+        document.getElementById('modal-perangkat').classList.add('open');
+      }
+
+      function closeSingleModal() { document.getElementById('modal-perangkat').classList.remove('open'); }
+      document.getElementById('btn-add-perangkat').addEventListener('click', function () { openSingleModal(null); });
+      document.getElementById('btn-close-mpk').addEventListener('click', closeSingleModal);
+      document.getElementById('btn-cancel-mpk').addEventListener('click', closeSingleModal);
+      document.getElementById('pk-filter-kelas').addEventListener('change', refreshMuridPickerItems);
+
+      document.getElementById('form-perangkat').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var typedName = document.getElementById('pk-pick-murid').value.trim();
+        var picked = selectedStudent;
+        if (!picked || String(picked.nama || '').trim().toLowerCase() !== typedName.toLowerCase()) {
+          picked = muridList.find(function (m) { return String(m.nama || '').trim().toLowerCase() === typedName.toLowerCase(); }) || null;
+        }
+        if (!picked) {
+          AppCore.showToast('Pilih siswa yang valid dari daftar Master Data Murid.', 'warn');
+          return;
+        }
+        var jabatan = document.getElementById('pk-jabatan').value.trim();
+        if (!jabatan) {
+          AppCore.showToast('Jabatan Perangkat Kelas wajib diisi.', 'warn');
+          return;
+        }
+
+        AppCore.showLoading('Menyimpan perangkat kelas...');
+        try {
+          var res = await AppCore.apiCall('upsertPerangkatKelas', {
+            perangkat: {
+              perangkatId: document.getElementById('pk-id').value,
+              muridId: picked.muridId || '',
+              nisn: picked.nisn || '',
+              nama: picked.nama,
+              jk: picked.jk || 'L',
+              kelas: picked.kelas,
+              jabatan: jabatan
+            }
+          });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan perangkat kelas.');
+          closeSingleModal();
+          AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      async function deleteSingle(item) {
+        if (!item) return;
+        var ok = await AppCore.confirmPopup('Hapus "' + item.nama + '" dari Master Perangkat Kelas?', {
+          title: 'Hapus Perangkat Kelas',
+          confirmText: 'Ya, Hapus',
+          danger: true
+        });
+        if (!ok) return;
+        AppCore.showLoading('Menghapus perangkat kelas...');
+        try {
+          var res = await AppCore.apiCall('deletePerangkatKelas', { perangkatId: item.perangkatId || '', rowIndex: item.rowIndex || '' });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus.');
+          perangkatList = perangkatList.filter(function (x) { return x.perangkatId !== item.perangkatId; });
+          renderTable();
+          AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      }
+
+      // BULK MODAL
+      var bulkStudents = [];
+      function renderBulkStudents() {
+        var k = document.getElementById('bulk-kelas').value.trim().toLowerCase();
+        var q = document.getElementById('bulk-search').value.trim().toLowerCase();
+        var tb = document.getElementById('tbody-bulk-murid');
+        if (!k) {
+          tb.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-slate-400">Pilih kelas terlebih dahulu.</td></tr>';
+          return;
+        }
+        var existingKeys = {};
+        perangkatList.forEach(function (pk) {
+          existingKeys[(pk.kelas || '').toLowerCase() + '||' + (pk.nama || '').toLowerCase()] = true;
+        });
+        bulkStudents = muridList.filter(function (m) {
+          if (String(m.kelas || '').trim().toLowerCase() !== k) return false;
+          if (q && (m.nama + ' ' + m.nisn).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        if (!bulkStudents.length) {
+          tb.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-slate-400">Tidak ada murid di kelas ini.</td></tr>';
+          return;
+        }
+        var jabatanOpts = ['Ketua Kelas', 'Wakil Ketua Kelas', 'Sekretaris', 'Bendahara', 'Seksi Keamanan', 'Seksi Kebersihan', 'Anggota Perangkat Kelas'];
+        tb.innerHTML = bulkStudents.map(function (m, idx) {
+          var already = !!existingKeys[(m.kelas || '').toLowerCase() + '||' + (m.nama || '').toLowerCase()];
+          var optHtml = jabatanOpts.map(function (j) { return '<option value="' + j + '">' + j + '</option>'; }).join('');
+          return '<tr class="hover:bg-slate-50 ' + (already ? 'opacity-50 bg-slate-50' : '') + '">' +
+            '<td class="p-2.5 text-center">' +
+              (already ? '<span class="text-[10px] font-bold text-emerald-700">Ada</span>' : '<input type="checkbox" class="bulk-pk-cb w-4 h-4 accent-teal-700" value="' + idx + '">') +
+            '</td>' +
+            '<td class="p-2.5 font-bold text-slate-900">' + AppCore.escapeHtml(m.nama) + '</td>' +
+            '<td class="p-2.5 font-mono-code text-slate-600">' + AppCore.escapeHtml(m.nisn || '-') + '</td>' +
+            '<td class="p-2.5"><select data-bulk-jab="' + idx + '" class="flat-select py-1 text-xs" ' + (already ? 'disabled' : '') + '>' + optHtml + '</select></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function closeBulkModal() { document.getElementById('modal-bulk-perangkat').classList.remove('open'); }
+      document.getElementById('btn-bulk-perangkat').addEventListener('click', function () {
+        document.getElementById('bulk-search').value = '';
+        renderBulkStudents();
+        document.getElementById('modal-bulk-perangkat').classList.add('open');
+      });
+      document.getElementById('btn-close-bulk').addEventListener('click', closeBulkModal);
+      document.getElementById('btn-cancel-bulk').addEventListener('click', closeBulkModal);
+      document.getElementById('bulk-kelas').addEventListener('change', renderBulkStudents);
+      document.getElementById('bulk-search').addEventListener('input', renderBulkStudents);
+
+      document.getElementById('btn-save-bulk').addEventListener('click', async function () {
+        var picked = [];
+        document.querySelectorAll('.bulk-pk-cb:checked').forEach(function (cb) {
+          var i = parseInt(cb.value, 10);
+          var m = bulkStudents[i];
+          var jabEl = document.querySelector('[data-bulk-jab="' + i + '"]');
+          if (m) {
+            picked.push({
+              muridId: m.muridId || '',
+              nisn: m.nisn || '',
+              nama: m.nama,
+              jk: m.jk || 'L',
+              kelas: m.kelas,
+              jabatan: jabEl ? jabEl.value : 'Perangkat Kelas'
+            });
+          }
+        });
+        if (!picked.length) {
+          AppCore.showToast('Centang minimal 1 murid terlebih dahulu.', 'warn');
+          return;
+        }
+        AppCore.showLoading('Menambahkan ' + picked.length + ' perangkat kelas...');
+        try {
+          var res = await AppCore.apiCall('bulkAddPerangkatKelas', { items: picked });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan.');
+          closeBulkModal();
+          AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('flt-kelas-pk').addEventListener('change', renderTable);
+      document.getElementById('search-perangkat').addEventListener('input', renderTable);
+
+      try { await loadAll(false); }
+      catch (err) { AppCore.showToast(err.message, 'error'); }
+    })();
+  </script>
+</body>
+</html>

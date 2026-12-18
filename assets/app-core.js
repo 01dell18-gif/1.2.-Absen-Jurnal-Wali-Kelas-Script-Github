@@ -83,7 +83,9 @@
     getBootstrap: 90000,
     getRekapAbsen: 60000,
     getHasilJurnal: 60000,
+    getHasilJurnalMurid: 60000,
     getMasterData: 90000,
+    getPerangkatKelas: 90000,
     getUsers: 90000,
     getPengaturan: 120000,
     getAssetDataUrl: 600000
@@ -371,7 +373,7 @@
   function handleUnauthorized() {
     clearAuthSession();
     var file = getCurrentPageFile();
-    var publicFiles = ['index.html', 'login.html', 'rekap-absen.html', 'rekap-kehadiran.html', 'hasil-jurnal.html', ''];
+    var publicFiles = ['index.html', 'login.html', 'rekap-absen.html', 'hasil-jurnal.html', 'hasil-jurnal-murid.html', ''];
     if (publicFiles.indexOf(file) === -1) {
       window.location.href = 'login.html?expired=1';
     }
@@ -386,7 +388,7 @@
     }
     if (user.role === 'Murid') {
       var cur = getCurrentPageFile();
-      if (cur !== 'form-absen.html' && cur !== 'profil.html') {
+      if (cur !== 'form-absen.html' && cur !== 'jurnal-murid.html' && cur !== 'profil.html') {
         window.location.href = 'form-absen.html';
         return null;
       }
@@ -417,7 +419,7 @@
     }
     if (user.role === 'Murid') {
       var cur = getCurrentPageFile();
-      if (cur !== 'form-absen.html' && cur !== 'profil.html') {
+      if (cur !== 'form-absen.html' && cur !== 'jurnal-murid.html' && cur !== 'profil.html') {
         window.location.href = 'form-absen.html';
         return null;
       }

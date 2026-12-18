@@ -233,9 +233,9 @@
   <script src="assets/docx-engine.js"></script>
   <script>
     (async function () {
-      var user = AppCore.getOptionalSessionUser();
+      var user = await AppCore.requireAuthPage(['Admin', 'Guru', 'Guru Mapel']);
       if (!user) return;
-      var isGuest = user.role === 'Guest';
+      var isGuest = false;
 
       var settings = AppCore.getCachedSettings();
       var guruList = [];
@@ -250,7 +250,7 @@
       AppCore.renderAppShell({
         user: user,
         title: 'Rekap Kehadiran Murid',
-        subtitle: isGuest ? 'Mode Publik — Peringkat Alpa, Sakit, Izin & Dispen' : 'Cek siswa paling banyak Alpa, Sakit, Izin & Dispen',
+        subtitle: 'Cek siswa paling banyak Alpa, Sakit, Izin & Dispen',
         onRefresh: async function () {
           AppCore.showLoading('Menyinkronkan rekap kehadiran...');
           try { await loadAll(true); AppCore.showToast('Data rekap kehadiran diperbarui.', 'success'); }

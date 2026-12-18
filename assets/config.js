@@ -4,14 +4,14 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.7.1',
+  APP_VERSION: 'v3.8.0',
   VERSION_DATE: '19 Des 2026',
   VERSION_NOTES: [
+    'Penambahan Master Perangkat Kelas (di grup Master Data) yang mengambil data dari Master Induk Murid.',
+    'Menu baru Jurnal Murid (Input Jurnal Keseharian) untuk perwakilan murid, guru & admin beserta Hasil Jurnal Murid di grup Laporan & Rekap.',
+    'Web Publik kini menampilkan Hasil Jurnal Murid + tombol popup Input Jurnal Murid, serta menyembunyikan menu Rekap Kehadiran dari halaman publik.',
     'Perbaikan wrap teks & tautan panjang Sumber Data / Bukti pada seluruh Ekspor PDF & Ekspor DOCX agar tidak terpotong melewati margin kertas.',
-    'Seluruh kolom Formulir Log Kegiatan Mengajar (KBM) diwajibkan (*) lengkap dengan kunci pengaman tombol simpan selama proses upload bukti ke Google Drive berlangsung.',
-    'Penggantian Ekspor Excel menjadi Ekspor DOCX pada seluruh menu Laporan & Rekap (Rekap Absen Murid, Rekap Kehadiran, Hasil Jurnal Guru) persis versi PDF.',
-    'Menu Rekap Kehadiran di grup Laporan & Rekap untuk melacak peringkat murid dengan Alpa, Sakit, Izin, dan Dispen terbanyak lengkap filter kategori & popup rincian tanggal.',
-    'Optimasi Kecepatan Database: Chunked Server Cache >95KB, Filter Server Fleksibel, Deduplikasi TTD, Request In-Flight Deduplication & Paralel SWR.'
+    'Seluruh kolom Formulir Log Kegiatan Mengajar (KBM) wajib diisi (*) dengan penguncian tombol simpan selama proses upload bukti ke Drive.'
   ],
 
   DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycby0s3FZpqj4KAcm6FT-mUygo4ykbb4pgO_A3YnFAOCGKziKJC-a7lDQg7_co3U4xQZT/exec',
@@ -36,6 +36,7 @@ window.APP_CONFIG = {
       theme: 'grp-theme-input',
       items: [
         { label: 'Absen Murid', href: 'form-absen.html', icon: 'attendance', roles: ['Admin', 'Guru', 'Guru Mapel', 'Murid'] },
+        { label: 'Jurnal Murid', href: 'jurnal-murid.html', icon: 'edit', roles: ['Admin', 'Guru', 'Guru Mapel', 'Murid'] },
         { label: 'Input Jurnal KBM', href: 'form-jurnal.html', icon: 'book', roles: ['Admin', 'Guru', 'Guru Mapel'] }
       ]
     },
@@ -43,7 +44,8 @@ window.APP_CONFIG = {
       group: 'Master Data',
       theme: 'grp-theme-db',
       items: [
-        { label: 'Master Murid & Guru', href: 'master-data.html', icon: 'students', roles: ['Admin'] }
+        { label: 'Master Murid & Guru', href: 'master-data.html', icon: 'students', roles: ['Admin'] },
+        { label: 'Master Perangkat Kelas', href: 'master-perangkat.html', icon: 'users', roles: ['Admin'] }
       ]
     },
     {
@@ -51,8 +53,9 @@ window.APP_CONFIG = {
       theme: 'grp-theme-hasil',
       items: [
         { label: 'Rekap Absen Murid', href: 'rekap-absen.html', icon: 'recap', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] },
-        { label: 'Rekap Kehadiran', href: 'rekap-kehadiran.html', icon: 'barChart', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] },
-        { label: 'Hasil Jurnal Guru', href: 'hasil-jurnal.html', icon: 'book', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] }
+        { label: 'Rekap Kehadiran', href: 'rekap-kehadiran.html', icon: 'barChart', roles: ['Admin', 'Guru', 'Guru Mapel'] },
+        { label: 'Hasil Jurnal Guru', href: 'hasil-jurnal.html', icon: 'book', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] },
+        { label: 'Hasil Jurnal Murid', href: 'hasil-jurnal-murid.html', icon: 'recap', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] }
       ]
     },
     {
@@ -91,14 +94,15 @@ window.APP_CONFIG = {
     ],
     'Murid': [
       { label: 'Absen Kelas', href: 'form-absen.html', icon: 'attendance' },
+      { label: 'Jurnal Murid', href: 'jurnal-murid.html', icon: 'edit' },
       { label: 'Profil', href: 'profil.html', icon: 'profile' },
       { label: 'Menu', action: 'drawer', icon: 'menu' }
     ],
     'Guest': [
       { label: 'Beranda', href: 'index.html', icon: 'dashboard' },
       { label: 'Rekap Absen', href: 'rekap-absen.html', icon: 'recap' },
-      { label: 'Kehadiran', href: 'rekap-kehadiran.html', icon: 'barChart' },
-      { label: 'Hasil Jurnal', href: 'hasil-jurnal.html', icon: 'book' },
+      { label: 'Jurnal Guru', href: 'hasil-jurnal.html', icon: 'book' },
+      { label: 'Jurnal Murid', href: 'hasil-jurnal-murid.html', icon: 'edit' },
       { label: 'Login', href: 'login.html', icon: 'login' }
     ]
   }

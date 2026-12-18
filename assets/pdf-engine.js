@@ -869,10 +869,110 @@
     return outputPdf(doc, 'Rekap_Kehadiran_Murid_SIGURU.pdf', true, previewWin);
   }
 
+  /* ==================== 4. PDF HASIL JURNAL MURID (LANDSCAPE) ==================== */
+  async function generateRekapJurnalMuridPdf(opts) {
+    if (typeof window.jspdf === 'undefined') throw new Error('Library jsPDF belum termuat.');
+    opts = opts || {};
+    var rows = opts.rows || [];
+    var settings = opts.settings || {};
+    var filterSummary = opts.filterSummary || 'Semua Data';
+    var teacherInfo = opts.teacherInfo || {};
+    var previewWin = openPendingPreviewTab('Hasil Jurnal Keseharian Murid');
+
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    var y = await drawKopSurat(doc, settings);
+
+    var startTblY = drawHeaderWithWrappedLinks(doc, y, {
+      title: 'LAPORAN JURNAL KESEHARIAN MURID',
+      filterText: filterSummary,
+      sumberUrl: settings.linkHasilJurnal
+    });
+
+    var rowMeta = rows.map(function (r) {
+      var bArr = Array.isArray(r.buktiList) ? r.buktiList : [];
+      var linkUrl = bArr.length ? resolveBuktiUrl(bArr[0]) : (r.bukti && /^https?:\/\//i.test(r.bukti) ? r.bukti.split(/[\n,]+/)[0].trim() : '');
+      return { bArr: bArr, linkUrl: linkUrl };
+    });
+
+    doc.autoTable({
+      startY: startTblY,
+      margin: { left: 14, right: 14 },
+      theme: 'grid',
+      headStyles: { fillColor: [15, 118, 110], textColor: 255, fontSize: 7.8 },
+      styles: { fontSize: 7.5, cellPadding: 1.8, valign: 'middle' },
+      columnStyles: {
+        0: { cellWidth: 9, halign: 'center' },
+        1: { cellWidth: 21 },
+        2: { cellWidth: 20, halign: 'center' },
+        3: { cellWidth: 16, halign: 'center' },
+        4: { cellWidth: 20, halign: 'center' },
+        5: { cellWidth: 36 },
+        6: { cellWidth: 42 },
+        7: { cellWidth: 83 },
+        8: { cellWidth: 22, halign: 'center' }
+      },
+      head: [['No', 'Tanggal', 'TA', 'Semester', 'Kelas', 'Pembuat Jurnal', 'Ketidakhadiran', 'Deskripsi Jurnal', 'Bukti']],
+      body: rows.length
+        ? rows.map(function (r, idx) {
+            var meta = rowMeta[idx] || {};
+            var bArr = meta.bArr || [];
+            var buktiLabel = '-';
+            if (meta.linkUrl) {
+              buktiLabel = bArr.length > 1 ? ('Buka (' + bArr.length + ')') : 'Buka Link';
+            } else if (bArr.length) {
+              buktiLabel = bArr.length + ' file';
+            } else if (r.bukti) {
+              buktiLabel = toPdfSafeText(r.bukti).slice(0, 20);
+            }
+            return [
+              idx + 1,
+              toPdfSafeText(r.tanggal),
+              toPdfSafeText(r.tahunAjaran),
+              toPdfSafeText(r.semester),
+              toPdfSafeText(r.kelas),
+              toPdfSafeText(r.namaPembuat),
+              toPdfSafeText(r.ketidakhadiran || 'Hadir Semua'),
+              toPdfSafeText(r.deskripsi),
+              buktiLabel
+            ];
+          })
+        : [['-', '-', '-', '-', '-', '-', '-', 'Belum ada catatan jurnal murid.', '-']],
+      didParseCell: function (data) {
+        if (data.section === 'body' && data.column.index === 8) {
+          var meta = rowMeta[data.row.index];
+          if (meta && meta.linkUrl) {
+            data.cell.styles.textColor = [3, 105, 161];
+            data.cell.styles.fontStyle = 'bold';
+          }
+        }
+      },
+      didDrawCell: function (data) {
+        if (data.section !== 'body') return;
+        var meta = rowMeta[data.row.index];
+        if (data.column.index === 8 && meta && meta.linkUrl && typeof doc.link === 'function') {
+          doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: meta.linkUrl });
+        }
+      }
+    });
+
+    var groups = rows.map(function (r) {
+      return {
+        heading: toPdfSafeText(r.tanggal) + ' | ' + toPdfSafeText(r.kelas) + ' - ' + toPdfSafeText(r.namaPembuat),
+        bukti: Array.isArray(r.buktiList) ? r.buktiList : []
+      };
+    });
+    var fy = await drawEvidenceImagesGrid(doc, doc.lastAutoTable.finalY + 4, groups, 'LAMPIRAN DOKUMENTASI BUKTI KEGIATAN MURID');
+    await drawDualSignatures(doc, fy, settings, teacherInfo);
+    addFooterPageNumbers(doc);
+    return outputPdf(doc, 'Hasil_Jurnal_Murid_SIGURU.pdf', true, previewWin);
+  }
+
   global.PdfEngine = {
     generateRekapAbsenPdf: generateRekapAbsenPdf,
     generateRekapJurnalPdf: generateRekapJurnalPdf,
     generateRekapKehadiranPdf: generateRekapKehadiranPdf,
+    generateRekapJurnalMuridPdf: generateRekapJurnalMuridPdf,
     _shared: {
       toSafeText: toPdfSafeText,
       extractDriveId: extractDriveId,

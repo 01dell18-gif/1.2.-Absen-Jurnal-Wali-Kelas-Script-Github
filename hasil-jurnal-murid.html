@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Jurnal Murid — SIGURU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@9.18.0/dist/index.iife.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body>
+  <div id="app-shell-root"></div>
+
+  <div id="page-content" class="hidden space-y-5 morph-panel">
+
+    <!-- FILTER DROPDOWN -->
+    <section class="flat-card p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-toggle-filter" class="filter-dd-toggle" aria-expanded="false" aria-controls="panel-filter-jm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Menu Filter</span>
+            <span id="filter-active-badge" class="flat-badge badge-info text-[10px] py-0.5 px-2">Default</span>
+            <svg class="dd-chevron w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <span id="filter-summary-inline" class="text-xs text-slate-500 hidden sm:inline">Klik Menu Filter untuk menyaring jurnal murid</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="flt-db-scope" class="flat-select w-auto py-1 text-xs font-bold" title="Mode pengambilan data dari Spreadsheet">
+            <option value="periode">Mode Cepat (Periode Dipilih)</option>
+            <option value="all">Semua Riwayat DB</option>
+          </select>
+          <span id="jm-mode-badge" class="flat-badge badge-info">Memuat...</span>
+        </div>
+      </div>
+
+      <div id="panel-filter-jm" class="morph-collapse">
+        <div class="space-y-4 pt-4 mt-3 border-t border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="flat-label" for="flt-ta">Tahun Ajaran</label>
+              <select id="flt-ta" class="flat-select"></select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-semester">Semester</label>
+              <select id="flt-semester" class="flat-select">
+                <option value="">-- Semua Semester --</option>
+                <option value="Ganjil">Ganjil</option>
+                <option value="Genap">Genap</option>
+              </select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-kelas">Rombel / Kelas</label>
+              <input id="flt-kelas" type="text" class="flat-input" placeholder="-- Semua Kelas --">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-pembuat">Nama Pembuat Jurnal</label>
+              <input id="flt-pembuat" type="text" class="flat-input" placeholder="Ketik nama pembuat...">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+            <div>
+              <label class="flat-label" for="flt-start">Dari Tanggal</label>
+              <input id="flt-start" type="date" class="flat-input">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-end">Sampai Tanggal</label>
+              <input id="flt-end" type="date" class="flat-input">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="flat-label" for="flt-search">Cari Cepat (Deskripsi / Ketidakhadiran / Pembuat)</label>
+              <input id="flt-search" type="text" class="flat-input" placeholder="Ketik kata kunci pencarian...">
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button" id="btn-reset-filter" class="flat-btn flat-btn-secondary w-full">Reset</button>
+              <button type="button" id="btn-apply-filter" class="flat-btn flat-btn-primary w-full">Terapkan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABEL HASIL JURNAL MURID -->
+    <section class="flat-card overflow-hidden">
+      <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-600">Tampilkan:</span>
+          <select id="jm-page-size" class="flat-select w-auto py-1.5 text-xs">
+            <option value="50">50 Baris</option>
+            <option value="100">100 Baris</option>
+          </select>
+          <span id="stat-total-jm" class="flat-badge badge-info">0 Jurnal</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-public-input-jm" class="hidden flat-btn flat-btn-primary text-xs py-1.5 px-3.5">+ Input Jurnal Murid</button>
+          <button type="button" id="btn-export-docx" class="flat-btn flat-btn-info text-xs py-1.5 px-3.5">Ekspor DOCX</button>
+          <button type="button" id="btn-export-pdf" class="flat-btn flat-btn-danger text-xs py-1.5 px-3.5">Cetak / Ekspor PDF</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left whitespace-nowrap">
+          <thead>
+            <tr>
+              <th class="p-3 text-center w-12">No</th>
+              <th class="p-3 w-28">Tanggal</th>
+              <th class="p-3 w-24">Kelas</th>
+              <th class="p-3">Nama Pembuat Jurnal</th>
+              <th class="p-3">Ketidakhadiran</th>
+              <th class="p-3">Deskripsi Jurnal</th>
+              <th class="p-3 w-36">Bukti Kegiatan</th>
+              <th id="th-aksi-jm" class="p-3 text-center w-32">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-hasil-jm" class="divide-y divide-slate-100">
+            <tr><td colspan="8" class="p-8 text-center text-slate-400">Memuat riwayat jurnal murid...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center text-xs gap-2">
+        <span id="jm-page-info" class="font-semibold text-slate-700">Halaman 1</span>
+        <div class="flex gap-1.5">
+          <button type="button" id="btn-prev-pg" class="flat-btn flat-btn-secondary text-xs py-1 px-3">&laquo; Sebelumnya</button>
+          <button type="button" id="btn-next-pg" class="flat-btn flat-btn-secondary text-xs py-1 px-3">Berikutnya &raquo;</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL POPUP INPUT JURNAL MURID (MODE PUBLIK) -->
+  <div id="modal-public-jurnal-murid" class="morph-backdrop">
+    <div class="morph-modal max-w-5xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-4">
+      <div class="flex items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-teal-800">Input Jurnal Keseharian</h3>
+              <span class="flat-badge badge-info text-[10px]">Mode Publik</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Catat kegiatan harian murid dari awal masuk sampai pulang sekolah.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-pub-jm" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1">&times;</button>
+      </div>
+
+      <form id="form-pub-jm" class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          <div class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="flat-label uppercase text-[11px]" for="pjm-ta">Tahun Ajaran <span class="text-rose-600 font-bold">*</span></label>
+                <select id="pjm-ta" required class="flat-select"></select>
+              </div>
+              <div>
+                <label class="flat-label uppercase text-[11px]" for="pjm-semester">Semester <span class="text-rose-600 font-bold">*</span></label>
+                <select id="pjm-semester" required class="flat-select">
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="flat-label uppercase text-[11px]" for="pjm-kelas">Pilih Kelas <span class="text-rose-600 font-bold">*</span></label>
+                <select id="pjm-kelas" required class="flat-select border-2 border-teal-600"></select>
+                <div id="pjm-kelas-lock" class="hidden mt-1 text-[11px] font-bold text-amber-800"></div>
+              </div>
+              <div>
+                <label class="flat-label uppercase text-[11px]" for="pjm-tanggal">Tanggal <span class="text-rose-600 font-bold">*</span></label>
+                <input id="pjm-tanggal" type="date" required class="flat-input">
+              </div>
+            </div>
+            <div>
+              <label class="flat-label uppercase text-[11px]" for="pjm-pembuat">Nama Pembuat Jurnal <span class="text-rose-600 font-bold">*</span></label>
+              <select id="pjm-pembuat" required class="flat-select">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <p id="pjm-pembuat-hint" class="text-[11px] text-slate-500 mt-1">Menampilkan Perangkat Kelas sesuai kelas yang dipilih.</p>
+            </div>
+            <div>
+              <label class="flat-label uppercase text-[11px]" for="pjm-deskripsi">Deskripsi Jurnal <span class="text-rose-600 font-bold">*</span></label>
+              <textarea id="pjm-deskripsi" rows="4" required class="flat-textarea" placeholder="Ceritakan kejadian dari awal masuk sampai pulang..."></textarea>
+            </div>
+          </div>
+
+          <div class="space-y-3.5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="flat-label uppercase text-[11px] text-sky-700 mb-0">Ketidakhadiran</label>
+                <span class="text-[11px] text-slate-400">Kosongkan jika hadir semua</span>
+              </div>
+              <div id="pjm-absen-empty" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-center text-xs text-slate-600">
+                Silakan <strong>Pilih Kelas</strong> di sebelah kiri.
+              </div>
+              <div id="pjm-absen-panel" class="hidden rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="pjm-absen-badge" class="flat-badge badge-info text-[10px]">Cek siswa tidak hadir</span>
+                  <button type="button" id="btn-pjm-hadir-semua" class="flat-btn flat-btn-secondary text-[11px] py-1 px-2">Kosongkan</button>
+                </div>
+                <div id="pjm-absen-checklist" class="max-h-36 overflow-y-auto space-y-1"></div>
+                <input id="pjm-ketidakhadiran-text" type="text" class="flat-input text-xs bg-white" placeholder="Kosongkan jika hadir semua...">
+              </div>
+            </div>
+            <div id="pjm-evidence-box"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="btn-cancel-pub-jm" class="flat-btn flat-btn-secondary w-full sm:w-auto text-xs">Batal</button>
+          <button type="submit" class="flat-btn flat-btn-primary w-full sm:w-auto text-xs px-6">KIRIM JURNAL</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU BUKTI -->
+  <div id="modal-preview-bukti-jm" class="morph-backdrop">
+    <div class="morph-modal max-w-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900">Pratinjau Dokumentasi Jurnal Murid</h3>
+        <button type="button" id="btn-close-prev-jm" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div id="prev-bukti-body-jm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT JURNAL MURID -->
+  <div id="modal-edit-jm" class="morph-backdrop">
+    <div class="morph-modal max-w-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900">Edit Catatan Jurnal Murid</h3>
+        <button type="button" id="btn-close-edit-jm" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-edit-jm" class="space-y-3.5">
+        <input type="hidden" id="edit-jm-id">
+        <input type="hidden" id="edit-jm-row">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="flat-label" for="edit-jm-ta">Tahun Ajaran</label>
+            <select id="edit-jm-ta" required class="flat-select"></select>
+          </div>
+          <div>
+            <label class="flat-label" for="edit-jm-sem">Semester</label>
+            <select id="edit-jm-sem" required class="flat-select">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div>
+            <label class="flat-label" for="edit-jm-kelas">Kelas</label>
+            <input id="edit-jm-kelas" type="text" required class="flat-input">
+          </div>
+          <div>
+            <label class="flat-label" for="edit-jm-tgl">Tanggal</label>
+            <input id="edit-jm-tgl" type="date" required class="flat-input">
+          </div>
+        </div>
+        <div>
+          <label class="flat-label" for="edit-jm-pembuat">Nama Pembuat Jurnal</label>
+          <input id="edit-jm-pembuat" type="text" required class="flat-input">
+        </div>
+        <div>
+          <label class="flat-label" for="edit-jm-ketidakhadiran">Ketidakhadiran</label>
+          <input id="edit-jm-ketidakhadiran" type="text" class="flat-input" placeholder="Hadir Semua">
+        </div>
+        <div>
+          <label class="flat-label" for="edit-jm-deskripsi">Deskripsi Jurnal</label>
+          <textarea id="edit-jm-deskripsi" rows="4" required class="flat-textarea"></textarea>
+        </div>
+        <div id="edit-jm-evidence"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-edit-jm" class="flat-btn flat-btn-secondary text-xs">Batal</button>
+          <button type="submit" class="flat-btn flat-btn-primary text-xs">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script src="assets/pdf-engine.js"></script>
+  <script src="assets/docx-engine.js"></script>
+  <script>
+    (async function () {
+      var user = AppCore.getOptionalSessionUser();
+      if (!user) return;
+      var isGuest = user.role === 'Guest';
+
+      var settings = AppCore.getCachedSettings();
+      var muridList = [];
+      var guruList = [];
+      var perangkatList = [];
+      var rawRows = [];
+      var filteredRows = [];
+      var curPage = 1;
+      var totalDbRows = 0;
+      var fetchedScopeKey = '';
+
+      AppCore.renderAppShell({
+        user: user,
+        title: 'Hasil Jurnal Murid',
+        subtitle: isGuest ? 'Mode Publik (Baca-Saja & Input Jurnal Murid)' : 'Monitoring jurnal keseharian murid, bukti kegiatan & ekspor laporan',
+        onRefresh: async function () {
+          AppCore.showLoading('Menyinkronkan jurnal murid...');
+          try { await loadAll(true); AppCore.showToast('Data jurnal murid diperbarui.', 'success'); }
+          catch (e) { AppCore.showToast(e.message, 'error'); }
+          finally { AppCore.hideLoading(); }
+        }
+      });
+
+      document.getElementById('jm-mode-badge').textContent = isGuest ? 'Mode Publik (Read-Only)' : ('Akses: ' + user.role);
+      document.getElementById('flt-semester').value = AppCore.getAutoSemester();
+
+      var btnToggleFilter = document.getElementById('btn-toggle-filter');
+      var panelFilter = document.getElementById('panel-filter-jm');
+      btnToggleFilter.addEventListener('click', function () {
+        var willOpen = !panelFilter.classList.contains('open');
+        panelFilter.classList.toggle('open', willOpen);
+        btnToggleFilter.classList.toggle('open', willOpen);
+        btnToggleFilter.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      function updateFilterBadge() {
+        var activeCount = 0;
+        ['flt-ta', 'flt-semester', 'flt-kelas', 'flt-pembuat', 'flt-start', 'flt-end', 'flt-search'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.value.trim()) activeCount++;
+        });
+        var b = document.getElementById('filter-active-badge');
+        var sum = document.getElementById('filter-summary-inline');
+        if (b) b.textContent = activeCount ? (activeCount + ' Aktif') : 'Semua';
+        if (sum) {
+          var parts = [];
+          if (document.getElementById('flt-kelas').value.trim()) parts.push('Kelas: ' + document.getElementById('flt-kelas').value.trim());
+          if (document.getElementById('flt-semester').value.trim()) parts.push('Smt: ' + document.getElementById('flt-semester').value.trim());
+          if (document.getElementById('flt-ta').value.trim()) parts.push('TA: ' + document.getElementById('flt-ta').value.trim());
+          sum.textContent = parts.length ? parts.join(' · ') : 'Klik Menu Filter untuk menyaring jurnal murid';
+        }
+      }
+
+      var fltKelasCombo = AppCore.createComboBox(document.getElementById('flt-kelas'), { items: [] });
+      var editKelasCombo = AppCore.createComboBox(document.getElementById('edit-jm-kelas'), { items: [] });
+      var editEvidenceMgr = AppCore.createEvidenceManager('edit-jm-evidence', 'BuktiJurnalMurid', { required: false });
+      var lockedKelas = ((user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas) ? user.kelas : '';
+      if (lockedKelas) {
+        var fkEl = document.getElementById('flt-kelas');
+        fkEl.value = lockedKelas;
+        fkEl.readOnly = true;
+      }
+
+      function getQueryParams() {
+        var scope = document.getElementById('flt-db-scope').value;
+        var p = { sortDir: 'desc' };
+        if (lockedKelas) p.kelas = lockedKelas;
+        if (scope === 'all') return p;
+        var sem = document.getElementById('flt-semester').value.trim();
+        var ta = document.getElementById('flt-ta').value.trim() || (settings && settings.tahunAjaranAktif) || '';
+        if (sem) p.semester = sem;
+        if (ta) p.tahunAjaran = ta;
+        return p;
+      }
+
+      async function loadAll(forceBypass, loadOpts) {
+        loadOpts = loadOpts || {};
+        var prevTa = document.getElementById('flt-ta').value;
+        var bootAction = isGuest ? 'getPublicBootstrap' : 'getBootstrap';
+        var queryParams = getQueryParams();
+        fetchedScopeKey = (document.getElementById('flt-db-scope').value === 'all') ? 'ALL' : ((queryParams.semester || '*') + '|' + (queryParams.tahunAjaran || '*'));
+        var swrKey = 'hasil_jm_v1_' + (user.role || 'Guest') + '_' + fetchedScopeKey.replace(/[^a-zA-Z0-9|]/g, '_');
+
+        function applyLoadedData(bundle) {
+          if (!bundle) return;
+          var bootRes = bundle.bootRes;
+          var jmRes = bundle.jmRes;
+          if (bootRes && bootRes.ok) {
+            settings = bootRes.pengaturan || {};
+            muridList = bootRes.muridList || [];
+            guruList = bootRes.guruList || [];
+            perangkatList = bootRes.perangkatList || [];
+            AppCore.updateShellBranding(settings);
+            if (isGuest && settings.kelasModePublik) {
+              lockedKelas = settings.kelasModePublik;
+              var fkEl2 = document.getElementById('flt-kelas');
+              fkEl2.value = lockedKelas;
+              fkEl2.readOnly = true;
+            }
+            fltKelasCombo.setItems(lockedKelas ? [lockedKelas] : (settings.kelasList || []));
+            editKelasCombo.setItems(settings.kelasList || []);
+            AppCore.populateSelectEl('flt-ta', settings.taList || [], '-- Semua TA --', (forceBypass || loadOpts.preserveFilters) ? prevTa : (settings.tahunAjaranAktif || ''));
+            AppCore.populateSelectEl('edit-jm-ta', settings.taList || [], '-- Pilih TA --', settings.tahunAjaranAktif || '');
+            if (!forceBypass && !loadOpts.preserveFilters) {
+              document.getElementById('flt-semester').value = settings.semesterAktif || AppCore.getAutoSemester();
+            }
+            syncPublicJmOptions();
+          }
+          if (jmRes && jmRes.ok) {
+            rawRows = jmRes.rows || [];
+            totalDbRows = jmRes.totalAll || rawRows.length;
+          }
+          applyFilter();
+        }
+
+        await AppCore.swrFetch(swrKey, async function () {
+          var reqs = [
+            AppCore.apiCall('getHasilJurnalMurid', queryParams, { method: isGuest ? 'GET' : 'POST', bypassCache: !!forceBypass })
+          ];
+          if (!loadOpts.skipBoot) {
+            reqs.unshift(AppCore.apiCall(bootAction, {}, { method: isGuest ? 'GET' : 'POST', bypassCache: !!forceBypass }));
+          }
+          var resArr = await Promise.all(reqs);
+          return {
+            ok: true,
+            bootRes: loadOpts.skipBoot ? null : resArr[0],
+            jmRes: loadOpts.skipBoot ? resArr[0] : resArr[1]
+          };
+        }, applyLoadedData, { bypassCache: !!forceBypass });
+      }
+
+      function applyFilter() {
+        var s = document.getElementById('flt-semester').value.trim().toLowerCase();
+        var t = document.getElementById('flt-ta').value.trim().toLowerCase();
+        var k = document.getElementById('flt-kelas').value.trim().toLowerCase();
+        var pm = document.getElementById('flt-pembuat').value.trim().toLowerCase();
+        var dStart = document.getElementById('flt-start').value;
+        var dEnd = document.getElementById('flt-end').value;
+        var q = document.getElementById('flt-search').value.trim().toLowerCase();
+
+        filteredRows = rawRows.filter(function (r) {
+          if (s && String(r.semester || '').trim().toLowerCase() !== s) return false;
+          if (t && String(r.tahunAjaran || '').trim().toLowerCase() !== t) return false;
+          if (k && String(r.kelas || '').trim().toLowerCase() !== k) return false;
+          if (pm && String(r.namaPembuat || '').trim().toLowerCase().indexOf(pm) === -1) return false;
+          if (dStart && String(r.tanggal || '') < dStart) return false;
+          if (dEnd && String(r.tanggal || '') > dEnd) return false;
+          if (q && ((r.namaPembuat || '') + ' ' + (r.kelas || '') + ' ' + (r.ketidakhadiran || '') + ' ' + (r.deskripsi || '')).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        }).sort(function (a, b) { return String(b.tanggal || '').localeCompare(String(a.tanggal || '')); });
+
+        document.getElementById('stat-total-jm').textContent = filteredRows.length + ' Jurnal';
+        updateFilterBadge();
+        renderTable(1);
+      }
+
+      function renderTable(page) {
+        curPage = page;
+        var size = parseInt(document.getElementById('jm-page-size').value, 10) || 50;
+        var tb = document.getElementById('tbody-hasil-jm');
+        var thAksi = document.getElementById('th-aksi-jm');
+        if (isGuest) thAksi.classList.add('hidden'); else thAksi.classList.remove('hidden');
+
+        var colSpan = isGuest ? 7 : 8;
+        var slice = filteredRows.slice((page - 1) * size, page * size);
+        if (!slice.length) {
+          tb.innerHTML = '<tr><td colspan="' + colSpan + '" class="p-8 text-center text-slate-400">Belum ada catatan jurnal murid sesuai filter.</td></tr>';
+          document.getElementById('jm-page-info').textContent = 'Halaman 0 dari 0';
+          return;
+        }
+
+        tb.innerHTML = slice.map(function (r, idx) {
+          var bList = Array.isArray(r.buktiList) ? r.buktiList : [];
+          var buktiBtn = bList.length
+            ? '<button type="button" data-prev-jm="' + idx + '" class="flat-btn flat-btn-info text-[11px] py-1 px-2.5">Lihat (' + bList.length + ')</button>'
+            : (r.bukti ? '<span class="text-xs text-slate-600">' + AppCore.escapeHtml(String(r.bukti).slice(0, 24)) + '</span>' : '<span class="text-slate-400 italic">Tanpa lampiran</span>');
+
+          var aksiHtml = '';
+          if (!isGuest) {
+            aksiHtml = '<td class="p-3 text-center space-x-1">' +
+              '<button type="button" data-edit-jm="' + idx + '" class="flat-btn flat-btn-info text-xs py-1 px-2">Edit</button>' +
+              '<button type="button" data-del-jm="' + idx + '" class="flat-btn flat-btn-danger text-xs py-1 px-2">Hapus</button>' +
+            '</td>';
+          }
+
+          var khBadge = (r.ketidakhadiran && r.ketidakhadiran !== 'Hadir Semua')
+            ? '<span class="flat-badge badge-warn whitespace-normal text-left">' + AppCore.escapeHtml(r.ketidakhadiran) + '</span>'
+            : '<span class="flat-badge badge-ok">Hadir Semua</span>';
+
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="p-3 text-center font-mono-code text-slate-500">' + ((page - 1) * size + idx + 1) + '</td>' +
+            '<td class="p-3 font-semibold text-slate-800">' + AppCore.escapeHtml(r.tanggal) + '<div class="text-[10px] text-slate-400 font-normal">' + AppCore.escapeHtml(r.semester + ' · ' + r.tahunAjaran) + '</div></td>' +
+            '<td class="p-3 font-bold text-teal-800">' + AppCore.escapeHtml(r.kelas) + '</td>' +
+            '<td class="p-3 font-bold text-slate-900">' + AppCore.escapeHtml(r.namaPembuat) + '</td>' +
+            '<td class="p-3 max-w-[200px]">' + khBadge + '</td>' +
+            '<td class="p-3 whitespace-normal min-w-[240px] max-w-md text-slate-700 leading-relaxed">' + AppCore.escapeHtml(r.deskripsi) + '</td>' +
+            '<td class="p-3">' + buktiBtn + '</td>' +
+            aksiHtml +
+          '</tr>';
+        }).join('');
+
+        tb.querySelectorAll('[data-prev-jm]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openBuktiPreview(slice[parseInt(btn.getAttribute('data-prev-jm'), 10)]);
+          });
+        });
+        tb.querySelectorAll('[data-edit-jm]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openEditModal(slice[parseInt(btn.getAttribute('data-edit-jm'), 10)]);
+          });
+        });
+        tb.querySelectorAll('[data-del-jm]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            deleteItem(slice[parseInt(btn.getAttribute('data-del-jm'), 10)]);
+          });
+        });
+
+        var totPg = Math.ceil(filteredRows.length / size) || 1;
+        var extraInfo = totalDbRows > rawRows.length ? (' / Total DB ' + totalDbRows) : '';
+        document.getElementById('jm-page-info').textContent = 'Halaman ' + page + ' dari ' + totPg + ' (' + filteredRows.length + ' Jurnal' + extraInfo + ')';
+      }
+
+      function openBuktiPreview(item) {
+        var bList = (item && Array.isArray(item.buktiList)) ? item.buktiList : [];
+        var body = document.getElementById('prev-bukti-body-jm');
+        body.innerHTML = bList.map(function (b, idx) {
+          var isUrlOnly = b.type === 'URL' && !b.fileId;
+          var thumb = !isUrlOnly ? (b.thumbnailUrl || AppCore.getDriveThumbUrl(b.fileId || b.url)) : '';
+          var openHref = b.url || (b.fileId ? ('https://drive.google.com/file/d/' + b.fileId + '/view') : '#');
+          return '<div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex flex-col justify-between">' +
+            (thumb ? '<img src="' + AppCore.escapeHtml(thumb) + '" alt="Bukti" class="w-full h-44 object-cover bg-white" onerror="this.style.display=\'none\'">' : '') +
+            '<div class="p-3 space-y-2">' +
+              '<div class="text-xs font-bold text-slate-900 truncate">' + AppCore.escapeHtml(b.fileName || b.label || ('Lampiran ' + (idx + 1))) + '</div>' +
+              '<a href="' + AppCore.escapeHtml(openHref) + '" target="_blank" rel="noopener noreferrer" class="flat-btn flat-btn-primary text-xs py-1.5 w-full">Buka Tautan / File &rarr;</a>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        document.getElementById('modal-preview-bukti-jm').classList.add('open');
+      }
+      document.getElementById('btn-close-prev-jm').addEventListener('click', function () {
+        document.getElementById('modal-preview-bukti-jm').classList.remove('open');
+      });
+
+      function openEditModal(item) {
+        if (!item) return;
+        document.getElementById('edit-jm-id').value = item.jurnalMuridId || '';
+        document.getElementById('edit-jm-row').value = item.rowIndex || '';
+        document.getElementById('edit-jm-ta').value = item.tahunAjaran || '';
+        document.getElementById('edit-jm-sem').value = item.semester || 'Ganjil';
+        document.getElementById('edit-jm-kelas').value = item.kelas || '';
+        document.getElementById('edit-jm-tgl').value = item.tanggal || '';
+        document.getElementById('edit-jm-pembuat').value = item.namaPembuat || '';
+        document.getElementById('edit-jm-ketidakhadiran').value = item.ketidakhadiran || 'Hadir Semua';
+        document.getElementById('edit-jm-deskripsi').value = item.deskripsi || '';
+        editEvidenceMgr.setValue(item.buktiMode || 'URL', item.buktiList || []);
+        document.getElementById('modal-edit-jm').classList.add('open');
+      }
+      function closeEditModal() { document.getElementById('modal-edit-jm').classList.remove('open'); }
+      document.getElementById('btn-close-edit-jm').addEventListener('click', closeEditModal);
+      document.getElementById('btn-cancel-edit-jm').addEventListener('click', closeEditModal);
+
+      document.getElementById('form-edit-jm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var evCheck = editEvidenceMgr.validate({ required: false });
+        if (!evCheck.ok) { AppCore.showToast(evCheck.error, 'warn'); return; }
+        var ev = editEvidenceMgr.getValue();
+        AppCore.showLoading('Menyimpan perubahan jurnal murid...');
+        try {
+          var res = await AppCore.apiCall('updateJurnalMurid', {
+            data: {
+              jurnalMuridId: document.getElementById('edit-jm-id').value,
+              rowIndex: document.getElementById('edit-jm-row').value,
+              tahunAjaran: document.getElementById('edit-jm-ta').value,
+              semester: document.getElementById('edit-jm-sem').value,
+              kelas: document.getElementById('edit-jm-kelas').value.trim(),
+              tanggal: document.getElementById('edit-jm-tgl').value,
+              namaPembuat: document.getElementById('edit-jm-pembuat').value.trim(),
+              ketidakhadiran: document.getElementById('edit-jm-ketidakhadiran').value.trim() || 'Hadir Semua',
+              deskripsi: document.getElementById('edit-jm-deskripsi').value.trim(),
+              buktiMode: ev.mode,
+              buktiList: ev.list
+            }
+          });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal memperbarui jurnal.');
+          closeEditModal();
+          AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      async function deleteItem(item) {
+        if (!item) return;
+        var ok = await AppCore.confirmPopup('Hapus catatan jurnal murid tanggal ' + item.tanggal + ' (' + item.kelas + ' - ' + item.namaPembuat + ')? Berkas bukti terkait juga akan dibuang ke Trash.', {
+          title: 'Hapus Jurnal Murid',
+          confirmText: 'Ya, Hapus',
+          danger: true
+        });
+        if (!ok) return;
+        AppCore.showLoading('Menghapus jurnal murid...');
+        try {
+          var res = await AppCore.apiCall('deleteJurnalMurid', { jurnalMuridId: item.jurnalMuridId || '', rowIndex: item.rowIndex || '' });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus.');
+          rawRows = rawRows.filter(function (x) { return !((item.jurnalMuridId && x.jurnalMuridId === item.jurnalMuridId) || (item.rowIndex && x.rowIndex === item.rowIndex)); });
+          applyFilter();
+          AppCore.hideLoading();
+          AppCore.showToast(res.message, 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      }
+
+      async function ensureScopeLoadedAndApply() {
+        var q = getQueryParams();
+        var nextKey = (document.getElementById('flt-db-scope').value === 'all') ? 'ALL' : ((q.semester || '*') + '|' + (q.tahunAjaran || '*'));
+        if (fetchedScopeKey !== 'ALL' && nextKey !== fetchedScopeKey) {
+          AppCore.showLoading('Memuat data periode...');
+          try { await loadAll(false, { skipBoot: true, preserveFilters: true }); }
+          finally { AppCore.hideLoading(); }
+        } else {
+          applyFilter();
+        }
+      }
+
+      document.getElementById('flt-db-scope').addEventListener('change', ensureScopeLoadedAndApply);
+      document.getElementById('btn-apply-filter').addEventListener('click', ensureScopeLoadedAndApply);
+      document.getElementById('flt-search').addEventListener('input', applyFilter);
+      document.getElementById('btn-reset-filter').addEventListener('click', function () {
+        document.getElementById('flt-ta').value = '';
+        document.getElementById('flt-semester').value = '';
+        document.getElementById('flt-kelas').value = lockedKelas || '';
+        document.getElementById('flt-pembuat').value = '';
+        document.getElementById('flt-start').value = '';
+        document.getElementById('flt-end').value = '';
+        document.getElementById('flt-search').value = '';
+        document.getElementById('flt-db-scope').value = 'all';
+        ensureScopeLoadedAndApply();
+      });
+      document.getElementById('jm-page-size').addEventListener('change', function () { renderTable(1); });
+      document.getElementById('btn-prev-pg').addEventListener('click', function () { if (curPage > 1) renderTable(curPage - 1); });
+      document.getElementById('btn-next-pg').addEventListener('click', function () {
+        var size = parseInt(document.getElementById('jm-page-size').value, 10) || 50;
+        var totPg = Math.ceil(filteredRows.length / size) || 1;
+        if (curPage < totPg) renderTable(curPage + 1);
+      });
+
+      function buildExportOpts() {
+        var filterSummary = 'Kelas: ' + (document.getElementById('flt-kelas').value || 'Semua') +
+          ' | Pembuat: ' + (document.getElementById('flt-pembuat').value || 'Semua') +
+          ' | Smt: ' + (document.getElementById('flt-semester').value || 'Semua') +
+          ' | TA: ' + (document.getElementById('flt-ta').value || 'Semua');
+        var tName = user.role === 'Guru' ? (user.namaGuru || user.username) : '-';
+        var gObj = guruList.find(function (g) { return g.nama === tName; });
+        return {
+          rows: filteredRows,
+          settings: settings,
+          filterSummary: filterSummary,
+          teacherInfo: {
+            roleLabel: 'Wali Kelas / Guru,',
+            name: tName,
+            nip: gObj ? gObj.nip : (tName === user.namaGuru ? user.nip : '-'),
+            ttdDataUrl: (tName === user.namaGuru ? user.ttdDataUrl : '')
+          }
+        };
+      }
+
+      document.getElementById('btn-export-docx').addEventListener('click', async function () {
+        AppCore.showLoading('Membuat dokumen Word (.docx)...');
+        try {
+          await DocxEngine.generateRekapJurnalMuridDocx(buildExportOpts());
+          AppCore.showToast('Dokumen DOCX Hasil Jurnal Murid berhasil diunduh.', 'success');
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        } finally {
+          AppCore.hideLoading();
+        }
+      });
+
+      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+        try {
+          await PdfEngine.generateRekapJurnalMuridPdf(buildExportOpts());
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      // ==================== POPUP INPUT JURNAL MURID (MODE PUBLIK) ====================
+      var pjmEvidenceMgr = AppCore.createEvidenceManager('pjm-evidence-box', 'BuktiJurnalMurid', { required: false });
+      var pjmStudents = [];
+      var pjmAbsentMap = {};
+      var pjmManualKet = false;
+      var btnPubJm = document.getElementById('btn-public-input-jm');
+      if (isGuest && btnPubJm) btnPubJm.classList.remove('hidden');
+
+      document.getElementById('pjm-ketidakhadiran-text').addEventListener('input', function () { pjmManualKet = true; });
+
+      function syncPublicJmOptions() {
+        if (!isGuest) return;
+        AppCore.populateSelectEl('pjm-ta', (settings && settings.taList) || [], '-- Pilih TA --', (settings && settings.tahunAjaranAktif) || '');
+        var pubK = (settings && settings.kelasModePublik) ? String(settings.kelasModePublik).trim() : '';
+        var selK = document.getElementById('pjm-kelas');
+        var kLock = document.getElementById('pjm-kelas-lock');
+        if (pubK) {
+          AppCore.populateSelectEl(selK, [pubK], null, pubK);
+          selK.disabled = true;
+          kLock.textContent = 'Kelas terkunci Mode Publik: ' + pubK;
+          kLock.classList.remove('hidden');
+        } else {
+          AppCore.populateSelectEl(selK, (settings && settings.kelasList) || [], '-- Pilih Kelas --', selK.value || '');
+          selK.disabled = false;
+          kLock.classList.add('hidden');
+        }
+        onPubClassOrDateChange();
+      }
+
+      function populatePubPembuat(kelasVal) {
+        var sel = document.getElementById('pjm-pembuat');
+        var hint = document.getElementById('pjm-pembuat-hint');
+        var k = String(kelasVal || '').trim().toLowerCase();
+        if (!k) {
+          sel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+          hint.textContent = 'Menampilkan Perangkat Kelas sesuai kelas yang dipilih.';
+          return;
+        }
+        var pks = (perangkatList || []).filter(function (pk) { return String(pk.kelas || '').trim().toLowerCase() === k; });
+        if (pks.length) {
+          AppCore.populateSelectEl(sel, pks.map(function (pk) {
+            return { value: pk.nama, label: pk.nama + (pk.jabatan ? (' (' + pk.jabatan + ')') : '') };
+          }), '-- Pilih Pembuat Jurnal (Perangkat Kelas) --', '');
+          hint.textContent = pks.length + ' perangkat kelas tersedia.';
+        } else {
+          var fb = (muridList || []).filter(function (m) { return String(m.kelas || '').trim().toLowerCase() === k; });
+          AppCore.populateSelectEl(sel, fb.map(function (m) {
+            return { value: m.nama, label: m.nama + ' (Murid Kelas)' };
+          }), '-- Pilih Pembuat Jurnal --', '');
+          hint.textContent = 'Menampilkan daftar murid kelas ' + kelasVal + '.';
+        }
+      }
+
+      function syncPjmKetText() {
+        var parts = [];
+        pjmStudents.forEach(function (st, idx) {
+          if (pjmAbsentMap[idx]) parts.push(st.nama + ' (' + pjmAbsentMap[idx] + ')');
+        });
+        document.getElementById('pjm-ketidakhadiran-text').value = parts.join(', ');
+      }
+
+      function renderPjmChecklist() {
+        var box = document.getElementById('pjm-absen-checklist');
+        if (!pjmStudents.length) {
+          box.innerHTML = '<div class="p-2 text-center text-xs text-slate-400">Belum ada data murid di kelas ini.</div>';
+          return;
+        }
+        var statuses = [
+          { code: 'S', cls: 'att-pill-S' },
+          { code: 'I', cls: 'att-pill-I' },
+          { code: 'A', cls: 'att-pill-A' },
+          { code: 'D', cls: 'att-pill-D' }
+        ];
+        box.innerHTML = pjmStudents.map(function (st, idx) {
+          var cur = pjmAbsentMap[idx] || '';
+          var pills = statuses.map(function (sp) {
+            return '<button type="button" data-pjm-st="' + idx + '" data-pjm-code="' + sp.code + '" class="att-pill py-0.5 px-2 text-[10px] ' + sp.cls + (cur === sp.code ? ' active' : '') + '">' + sp.code + '</button>';
+          }).join(' ');
+          return '<div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white border border-slate-200 text-xs">' +
+            '<span class="font-semibold text-slate-800 truncate">' + AppCore.escapeHtml(st.nama) + '</span>' +
+            '<div class="flex items-center gap-1 shrink-0">' + pills + '</div>' +
+          '</div>';
+        }).join('');
+        box.querySelectorAll('[data-pjm-st]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var i = parseInt(btn.getAttribute('data-pjm-st'), 10);
+            var c = btn.getAttribute('data-pjm-code');
+            if (pjmAbsentMap[i] === c) delete pjmAbsentMap[i];
+            else pjmAbsentMap[i] = c;
+            pjmManualKet = false;
+            renderPjmChecklist();
+            syncPjmKetText();
+          });
+        });
+      }
+
+      async function onPubClassOrDateChange() {
+        var kls = ((settings && settings.kelasModePublik) || document.getElementById('pjm-kelas').value).trim();
+        var tgl = document.getElementById('pjm-tanggal').value;
+        populatePubPembuat(kls);
+        var emptyEl = document.getElementById('pjm-absen-empty');
+        var panelEl = document.getElementById('pjm-absen-panel');
+        if (!kls) {
+          emptyEl.classList.remove('hidden');
+          panelEl.classList.add('hidden');
+          pjmStudents = [];
+          pjmAbsentMap = {};
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        panelEl.classList.remove('hidden');
+        pjmStudents = (muridList || []).filter(function (m) { return String(m.kelas || '').trim().toLowerCase() === kls.toLowerCase(); });
+        pjmAbsentMap = {};
+        renderPjmChecklist();
+
+        if (tgl && pjmStudents.length) {
+          try {
+            var res = await AppCore.apiCall('getExistingPresensiForClass', { tanggal: tgl, kelas: kls });
+            if (res && res.found) {
+              var nonH = 0;
+              pjmStudents.forEach(function (st, idx) {
+                var raw = (res.studentsMap && res.studentsMap[st.nisn]) || (res.studentsByName && res.studentsByName[st.nama.toLowerCase()]) || 'Hadir';
+                var norm = AppCore.normalizeKetAbsen(raw);
+                if (norm !== 'Hadir') {
+                  pjmAbsentMap[idx] = norm === 'Sakit' ? 'S' : (norm === 'Izin' ? 'I' : (norm === 'Alpa' ? 'A' : 'D'));
+                  nonH++;
+                }
+              });
+              document.getElementById('pjm-absen-badge').textContent = nonH ? (nonH + ' siswa tdk hadir tersinkron') : 'Presensi hari ini: Hadir Semua';
+              if (!pjmManualKet) syncPjmKetText();
+              renderPjmChecklist();
+            } else {
+              document.getElementById('pjm-absen-badge').textContent = 'Cek siswa tidak hadir (opsional)';
+            }
+          } catch (e) {}
+        }
+      }
+
+      function closePubJmModal() { document.getElementById('modal-public-jurnal-murid').classList.remove('open'); }
+      if (btnPubJm) {
+        btnPubJm.addEventListener('click', function () {
+          document.getElementById('pjm-tanggal').value = AppCore.todayYmd();
+          var defPubSem = (settings && settings.semesterMode && settings.semesterMode !== 'Otomatis' && settings.semesterAktif)
+            ? settings.semesterAktif
+            : AppCore.getAutoSemester(AppCore.todayYmd());
+          document.getElementById('pjm-semester').value = defPubSem;
+          pjmManualKet = false;
+          syncPublicJmOptions();
+          document.getElementById('modal-public-jurnal-murid').classList.add('open');
+        });
+      }
+      document.getElementById('btn-close-pub-jm').addEventListener('click', closePubJmModal);
+      document.getElementById('btn-cancel-pub-jm').addEventListener('click', closePubJmModal);
+      document.getElementById('pjm-kelas').addEventListener('change', function () { pjmManualKet = false; onPubClassOrDateChange(); });
+      document.getElementById('pjm-tanggal').addEventListener('change', function () {
+        document.getElementById('pjm-semester').value = AppCore.getAutoSemester(this.value);
+        pjmManualKet = false;
+        onPubClassOrDateChange();
+      });
+      document.getElementById('btn-pjm-hadir-semua').addEventListener('click', function () {
+        pjmAbsentMap = {};
+        pjmManualKet = false;
+        document.getElementById('pjm-ketidakhadiran-text').value = '';
+        renderPjmChecklist();
+      });
+
+      document.getElementById('form-pub-jm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var evCheck = pjmEvidenceMgr.validate();
+        if (!evCheck.ok) { AppCore.showToast(evCheck.error, 'warn'); return; }
+        var ev = pjmEvidenceMgr.getValue();
+        var kls = ((settings && settings.kelasModePublik) || document.getElementById('pjm-kelas').value).trim();
+        var payload = {
+          tahunAjaran: document.getElementById('pjm-ta').value,
+          semester: document.getElementById('pjm-semester').value,
+          kelas: kls,
+          tanggal: document.getElementById('pjm-tanggal').value,
+          namaPembuat: document.getElementById('pjm-pembuat').value.trim(),
+          ketidakhadiran: document.getElementById('pjm-ketidakhadiran-text').value.trim() || 'Hadir Semua',
+          deskripsi: document.getElementById('pjm-deskripsi').value.trim(),
+          buktiMode: ev.mode,
+          buktiList: ev.list
+        };
+        if (!payload.tahunAjaran || !payload.semester || !payload.kelas || !payload.tanggal || !payload.namaPembuat || !payload.deskripsi) {
+          AppCore.showToast('Lengkapi Tahun Ajaran, Semester, Kelas, Tanggal, Nama Pembuat Jurnal & Deskripsi Jurnal.', 'warn');
+          return;
+        }
+        AppCore.showLoading('Mengirim jurnal murid...');
+        try {
+          var res = await AppCore.apiCall('submitJurnalMurid', { data: payload });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal mengirim jurnal murid.');
+          closePubJmModal();
+          document.getElementById('pjm-deskripsi').value = '';
+          document.getElementById('pjm-ketidakhadiran-text').value = '';
+          pjmEvidenceMgr.reset();
+          AppCore.hideLoading();
+          AppCore.showToast(res.message || 'Jurnal murid terkirim!', 'success');
+          loadAll(true).catch(function () {});
+        } catch (err) {
+          AppCore.hideLoading();
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      try { await loadAll(false); }
+      catch (err) { AppCore.showToast(err.message, 'error'); }
+    })();
+  </script>
+</body>
+</html>

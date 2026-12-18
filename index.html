@@ -20,8 +20,8 @@
       </a>
       <div class="flex items-center gap-2 shrink-0">
         <a href="rekap-absen.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Rekap Absen</a>
-        <a href="rekap-kehadiran.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Rekap Kehadiran</a>
-        <a href="hasil-jurnal.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Hasil Jurnal</a>
+        <a href="hasil-jurnal.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Jurnal Guru</a>
+        <a href="hasil-jurnal-murid.html" class="hidden sm:inline-flex flat-btn flat-btn-secondary text-xs py-2 px-3">Jurnal Murid</a>
         <a id="btn-auth-action" href="login.html" class="flat-btn flat-btn-primary text-xs py-2 px-3.5">Masuk Sistem</a>
       </div>
     </div>
@@ -52,6 +52,9 @@
             </a>
             <a href="hasil-jurnal.html" class="flat-btn bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs sm:text-sm font-bold">
               Lihat Hasil Jurnal Guru
+            </a>
+            <a href="hasil-jurnal-murid.html" class="flat-btn bg-emerald-300 text-slate-900 hover:bg-emerald-200 text-xs sm:text-sm font-bold">
+              Lihat Hasil Jurnal Murid
             </a>
           </div>
         </div>
@@ -87,13 +90,13 @@
       </section>
 
       <!-- Module Cards -->
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 morph-stagger">
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 morph-stagger">
         <div class="flat-card morph-tile p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
             <span class="flat-badge badge-ok">Akses Publik</span>
             <h2 class="text-base font-extrabold text-slate-900">Rekap Absensi Siswa</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
-              Lihat statistik kehadiran siswa (Hadir, Sakit, Izin, Alpa, Dispen) per kelas, mapel, semester, dan tahun ajaran serta ekspor ke PDF.
+              Lihat statistik kehadiran siswa (Hadir, Sakit, Izin, Alpa, Dispen) per kelas, mapel, semester, dan tahun ajaran serta ekspor DOCX &amp; PDF.
             </p>
           </div>
           <a href="rekap-absen.html" class="flat-btn flat-btn-soft text-xs w-full">Buka Rekap Absen &rarr;</a>
@@ -102,12 +105,23 @@
         <div class="flat-card morph-tile p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
             <span class="flat-badge badge-info">Akses Publik</span>
-            <h2 class="text-base font-extrabold text-slate-900">Hasil Jurnal Mengajar</h2>
+            <h2 class="text-base font-extrabold text-slate-900">Hasil Jurnal Guru</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
               Pantau materi pembelajaran harian, pertemuan ke-, ketercapaian target mengajar efektif, dan dokumentasi bukti kegiatan KBM.
             </p>
           </div>
-          <a href="hasil-jurnal.html" class="flat-btn flat-btn-info text-xs w-full">Buka Hasil Jurnal &rarr;</a>
+          <a href="hasil-jurnal.html" class="flat-btn flat-btn-info text-xs w-full">Buka Jurnal Guru &rarr;</a>
+        </div>
+
+        <div class="flat-card morph-tile p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="flat-badge badge-ok">Akses Publik</span>
+            <h2 class="text-base font-extrabold text-slate-900">Hasil Jurnal Murid</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Lihat jurnal keseharian kelas oleh perangkat murid, ketidakhadiran harian, bukti dokumentasi, serta input jurnal murid langsung via popup.
+            </p>
+          </div>
+          <a href="hasil-jurnal-murid.html" class="flat-btn flat-btn-soft text-xs w-full">Buka Jurnal Murid &rarr;</a>
         </div>
 
         <div class="flat-card morph-tile p-5 flex flex-col justify-between space-y-4">
@@ -115,7 +129,7 @@
             <span class="flat-badge badge-warn">Terproteksi Akun</span>
             <h2 class="text-base font-extrabold text-slate-900">Portal Input &amp; Admin</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
-              Masuk sebagai Admin, Guru, Guru Mapel, atau Perwakilan Murid untuk mengisi presensi kelas, jurnal KBM, dan mengelola database.
+              Masuk sebagai Admin, Guru, Guru Mapel, atau Perwakilan Murid untuk mengisi presensi kelas, jurnal KBM, jurnal murid, dan database.
             </p>
           </div>
           <a href="login.html" class="flat-btn flat-btn-primary text-xs w-full">Login ke Sistem &rarr;</a>
@@ -136,13 +150,13 @@
       <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
       <span>Rekap Absen</span>
     </a>
-    <a href="rekap-kehadiran.html" class="mobile-nav-item">
-      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg></span>
-      <span>Kehadiran</span>
-    </a>
     <a href="hasil-jurnal.html" class="mobile-nav-item">
       <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-      <span>Jurnal</span>
+      <span>Jurnal Guru</span>
+    </a>
+    <a href="hasil-jurnal-murid.html" class="mobile-nav-item">
+      <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
+      <span>Jurnal Murid</span>
     </a>
     <a href="login.html" class="mobile-nav-item">
       <span class="nav-pill-bg"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></span>

@@ -10,8 +10,8 @@
 | Komponen | Nilai / Konfigurasi Aktif |
 | :--- | :--- |
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
-| **Versi Frontend (`assets/config.js`)** | `v3.7.1` (`APP_VERSION`) |
-| **Versi Skema Backend (`backend/Code.gs`)** | `3.5.0` (`CONFIG.SCHEMA_VERSION`) |
+| **Versi Frontend (`assets/config.js`)** | `v3.8.0` (`APP_VERSION`) |
+| **Versi Skema Backend (`backend/Code.gs`)** | `3.8.0` (`CONFIG.SCHEMA_VERSION`) |
 | **Spreadsheet Database ID** | `1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE` |
 | **Folder Upload Google Drive ID** | `1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae` |
 | **Default Logo Sekolah ID** | `1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI` |
@@ -59,10 +59,13 @@ Web ini menerapkan arsitektur **Dual-Host** sesuai pedoman `Teknik Pembuatan.md`
 - [dashboard.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/dashboard.html) — Dashboard ringkasan harian, progres presensi kelas hari ini (`todayClassStatus`), deteksi akumulasi Alpa >= 2 (`highAlpa`), dan pintasan cepat.
 - [form-absen.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/form-absen.html) — Form input presensi kelas dengan sinkronisasi otomatis pedoman presensi harian murid/guru, pencarian siswa instan, pil status ramah buta warna, dan tombol submit sticky di mobile.
 - [form-jurnal.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/form-jurnal.html) — Form input jurnal KBM harian, auto `pertemuanKe`, penarik checklist siswa tidak hadir otomatis, multi-evidence (URL & upload terkompresi ke Drive), dan kanvas TTD digital guru.
+- [jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/jurnal-murid.html) — **Jurnal Murid** (*Input Jurnal Keseharian*): form jurnal kegiatan harian siswa (`Tahun Ajaran`, `Semester`, `Pilih Kelas`, `Tanggal`, `Nama Pembuat Jurnal` otomatis dari Perangkat Kelas, `Deskripsi Jurnal`, checklist `Ketidakhadiran` tersinkron presensi harian, serta `Bukti Kegiatan` Link Teks / Upload Drive).
 - [rekap-absen.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-absen.html) — **Menu Filter Dropdown** collapsible (klik untuk buka/tutup) + mode ambil data fleksibel (Mode Cepat Periode vs Semua Riwayat DB), persentase H/S/I/A/D, edit/hapus sesuai RBAC, **Ekspor DOCX** & cetak PDF (pilihan lengkap atau ringkasan saja bila >250 baris).
-- [rekap-kehadiran.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-kehadiran.html) — **Rekap Kehadiran** di grup *Laporan & Rekap*: otomatis menampilkan peringkat murid dengan **Alpa, Sakit, Izin, dan Dispen terbanyak** (4 kartu sorotan otomatis + tabel `No, NISN, Nama Siswa, Jenis Kelamin, Jumlah Alpa, Jumlah Sakit, Jumlah Izin, Jumlah Dispen`), filter pilihan tampil (`Semua`, `Alpa`, `Sakit`, `Izin`, `Dispen`), popup rincian tanggal per siswa, serta **Ekspor DOCX** & cetak PDF.
+- [rekap-kehadiran.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-kehadiran.html) — **Rekap Kehadiran** (khusus `Admin`, `Guru`, `Guru Mapel` — disembunyikan dari Web Publik): otomatis menampilkan peringkat murid dengan **Alpa, Sakit, Izin, dan Dispen terbanyak**.
 - [hasil-jurnal.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal.html) — **Menu Filter Dropdown** collapsible (klik untuk buka/tutup) + mode ambil data fleksibel (Mode Cepat Periode vs Semua Riwayat DB), kalkulator persentase ketercapaian pertemuan efektif, pratinjau bukti Drive & **kolom TTD Guru**, hapus rekursif Drive, **Ekspor DOCX** & PDF Landscape lengkap kolom TTD Guru + lampiran foto.
+- [hasil-jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal-murid.html) — **Hasil Jurnal Murid** di grup *Laporan & Rekap* (tampil juga pada Web Publik) lengkap tombol popup **+ Input Jurnal Murid**, *Menu Filter Dropdown*, pratinjau bukti Drive, Edit/Hapus (non-Guest), serta **Ekspor DOCX** & cetak PDF Landscape.
 - [master-data.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-data.html) — CRUD Murid & Dewan Guru, download `Template Excel`, ekspor backup Excel, & impor massal Excel (Admin only).
+- [master-perangkat.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-perangkat.html) — **Master Perangkat Kelas** di grup *Master Data* (Admin only): mengambil data siswa dari Data Induk Murid (satuan maupun pilih banyak sekaligus) beserta jabatan perangkat kelasnya.
 - [user-management.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/user-management.html) — Manajemen akun pengguna & RBAC, enkripsi SHA-256 + vault preview admin, invalidasi sesi otomatis saat diubah, template & impor/ekspor Excel non-Admin (Admin only).
 - [pengaturan-sistem.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/pengaturan-sistem.html) — Konfigurasi Identitas Sekolah, Logo, Kop Surat, **Menu Khusus TTD Kepala Sekolah (`#sec-ttd-kepsek`)**, Drive Folder ID, Tautan Sumber Data, override `/exec` + Uji API, Kurikulum/Mapel/Kelas/TA/`Semester Aktif` otomatis, **5. Pengaturan Mode Publik**, **6. Menu Reset / Hapus Data Database & Drive** ber-ceklis + konfirmasi `HAPUS`, dan Sinkronkan Sheet DB.
 - [profil.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/profil.html) — Pembaruan profil pribadi, NIP/NISN, ganti password, dan kanvas TTD digital pribadi guru/pengguna.
@@ -82,16 +85,18 @@ Web ini menerapkan arsitektur **Dual-Host** sesuai pedoman `Teknik Pembuatan.md`
 
 ---
 
-## 4. Skema Database Google Spreadsheet (6 Sheet)
+## 4. Skema Database Google Spreadsheet (8 Sheet)
 
 Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada urutan kolom statis) dan kolom sensitif angka nol di depan (`TEXT_COLUMNS`) diprefiks tanda petik `'` agar tidak terpotong menjadi integer.
 
 1. **`Pengaturan`**: `Nama Sekolah`, `URL Logo Sekolah`, `Mata Pelajaran`, `Kelas`, `Tahun Ajaran`, `Kop Surat`, `Tahun Ajaran Aktif`, `Semester Aktif`, `Link Hasil Absen`, `Link Hasil Jurnal`, `Folder ID Drive`, `Kepala Sekolah`, `NIP Kepala Sekolah`, `TTD Kepala Sekolah` (nilai `-`/`NONE` menonaktifkan TTD; kosong otomatis memakai default URL `https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI`), `Alamat Sekolah`, `Kontak Sekolah`, `Kelas Mode Publik` (mengunci kelas tampil & input pada Mode Publik; kosong = bebas pilih semua kelas).
 2. **`DataMuridGuru`**: `NISN`, `Nama Murid`, `Jenis Kelamin`, `Kelas`, `` *(pemisah)*, `Nama Guru`, `NIP`, `MuridID`, `GuruID`.
-3. **`HasilAbsen`**: `NISN` *(10 digit `padNisn10_`)*, `Nama Murid`, `Jenis Kelamin`, `Kelas`, `Tanggal`, `Keterangan` (`Hadir`/`Sakit`/`Izin`/`Alpa`/`Dispen`), `Mata Pelajaran`, `Semester`, `Tahun Ajaran`, `Nama Guru`, `AbsensiID`, `SesiKey`, `DiinputOleh`, `UpdatedAt`.
-4. **`DataJurnalGlobal`**: `Tanggal`, `Nama Guru`, `Semester`, `Tahun Ajaran`, `Mata Pelajaran`, `Jam Ke`, `Kelas`, `Pertemuan Ke`, `Model Pembelajaran`, `Materi Pembelajaran`, `Murid Tidak Hadir`, `Ketuntasan Materi`, `Bukti Kegiatan`, `Timestamp`, `JurnalID`, `BuktiMode`, `BuktiJson`, `TtdDataUrl`, `DiinputOleh`, `UpdatedAt`.
-5. **`DataUser`**: `No`, `Username`, `Password`, `Roll`, `Nama Guru`, `NIP`, `Foto Guru`, `UserID`, `Kelas`, `PasswordHash`, `Salt`, `PasswordEnc`, `Status`, `TtdDataUrl`, `CreatedAt`, `LastLogin`. *(Fallback otomatis `admin` / `Admin@2026` hanya dibuat saat migrasi bila tidak ada kredensial Admin valid).*
-6. **`Sessions`**: `Token`, `UserID`, `Username`, `NamaLengkap`, `Role`, `Kelas`, `ExpiresAt`, `CreatedAt`.
+3. **`DataPerangkatKelas`**: `PerangkatID`, `MuridID`, `NISN`, `Nama Murid`, `Jenis Kelamin`, `Kelas`, `Jabatan`, `UpdatedAt`.
+4. **`HasilAbsen`**: `NISN` *(10 digit `padNisn10_`)*, `Nama Murid`, `Jenis Kelamin`, `Kelas`, `Tanggal`, `Keterangan` (`Hadir`/`Sakit`/`Izin`/`Alpa`/`Dispen`), `Mata Pelajaran`, `Semester`, `Tahun Ajaran`, `Nama Guru`, `AbsensiID`, `SesiKey`, `DiinputOleh`, `UpdatedAt`.
+5. **`DataJurnalGlobal`**: `Tanggal`, `Nama Guru`, `Semester`, `Tahun Ajaran`, `Mata Pelajaran`, `Jam Ke`, `Kelas`, `Pertemuan Ke`, `Model Pembelajaran`, `Materi Pembelajaran`, `Murid Tidak Hadir`, `Ketuntasan Materi`, `Bukti Kegiatan`, `Timestamp`, `JurnalID`, `BuktiMode`, `BuktiJson`, `TtdDataUrl`, `DiinputOleh`, `UpdatedAt`.
+6. **`JurnalMurid`**: `JurnalMuridID`, `Tanggal`, `Tahun Ajaran`, `Semester`, `Kelas`, `Nama Pembuat Jurnal`, `Ketidakhadiran`, `Deskripsi Jurnal`, `Bukti Kegiatan`, `BuktiMode`, `BuktiJson`, `DiinputOleh`, `Timestamp`, `UpdatedAt`.
+7. **`DataUser`**: `No`, `Username`, `Password`, `Roll`, `Nama Guru`, `NIP`, `Foto Guru`, `UserID`, `Kelas`, `PasswordHash`, `Salt`, `PasswordEnc`, `Status`, `TtdDataUrl`, `CreatedAt`, `LastLogin`. *(Fallback otomatis `admin` / `Admin@2026` hanya dibuat saat migrasi bila tidak ada kredensial Admin valid).*
+8. **`Sessions`**: `Token`, `UserID`, `Username`, `NamaLengkap`, `Role`, `Kelas`, `ExpiresAt`, `CreatedAt`.
 
 ---
 
@@ -102,8 +107,8 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 | **`Admin`** | Penuh semua halaman, Master Data, Manajemen User, Pengaturan & TTD Kepsek, Edit/Hapus seluruh Absen & Jurnal. | `Dashboard`, `Absen`, `Jurnal`, `Rekap`, `Menu` |
 | **`Guru`** | Dashboard, Absen & Jurnal *(nama guru terkunci ke profil sendiri; jika `Kelas Khusus` diisi maka kelas otomatis terkunci)*, Edit/Hapus rekap miliknya sendiri, Profil/TTD. | `Dashboard`, `Absen`, `Jurnal`, `Rekap`, `Menu` |
 | **`Guru Mapel`** | Sama seperti Guru namun bebas memilih `Nama Guru` saat input/edit Absen & Jurnal *(jika `Kelas Khusus` diisi maka kelas otomatis terkunci; kosong = bebas pilih kelas)*. | `Dashboard`, `Absen`, `Jurnal`, `Hasil`, `Menu` |
-| **`Murid`** | Terbatas ke `form-absen.html` *(terkunci ke `Kelas` binaannya untuk presensi harian)* & `profil.html`. Diblokir dari Rekap/Jurnal. | `Absen Kelas`, `Profil`, `Menu` |
-| **`Guest` (Publik)** | `index.html`, `login.html`, `rekap-absen.html`, `rekap-kehadiran.html`, `hasil-jurnal.html` *(baca-saja, NISN disamarkan 6 digit awal, NIP disembunyikan)*. | `Beranda`, `Rekap Absen`, `Kehadiran`, `Hasil Jurnal`, `Login` |
+| **`Murid`** | Terbatas ke `form-absen.html` *(presensi harian kelas)*, `jurnal-murid.html` *(jurnal keseharian kelas)*, & `profil.html`. Diblokir dari menu Rekap & Hasil. | `Absen Kelas`, `Jurnal Murid`, `Profil`, `Menu` |
+| **`Guest` (Publik)** | `index.html`, `login.html`, `rekap-absen.html`, `hasil-jurnal.html`, `hasil-jurnal-murid.html` *(baca-saja + popup Input, `Rekap Kehadiran` disembunyikan di Web Publik)*. | `Beranda`, `Rekap Absen`, `Jurnal Guru`, `Jurnal Murid`, `Login` |
 
 ---
 
@@ -148,3 +153,7 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 - **`v3.7.1`** *(Rilis Saat Ini)*:
   - Perbaikan *word-wrapping* ketat untuk URL panjang pada **Sumber Data** (PDF & DOCX di ketiga laporan: Rekap Absen, Rekap Kehadiran, Hasil Jurnal) serta tautan lampiran **Bukti** agar tetap berada di dalam margin kertas dan setiap baris terhubung ke URL utuhnya (`doc.link` / `ExternalHyperlink`).
   - Penambahan tanda wajib `*` dan validasi ketat seluruh field **Formulir Log Kegiatan Mengajar (KBM)** (`form-jurnal.html`, popup Mode Publik di `hasil-jurnal.html`, serta `submitJurnalEndpoint` di `backend/Code.gs`), serta penguncian otomatis tombol Simpan dan verifikasi `fileId`/`url` di `createEvidenceManager` selama proses upload bukti ke Drive masih berlangsung.
+- **`v3.8.0`** *(Rilis Saat Ini)*:
+  - Penambahan **Master Perangkat Kelas** ([master-perangkat.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-perangkat.html) & sheet `DataPerangkatKelas`) di grup **Master Data** yang mengambil data langsung dari Data Induk Murid (satuan atau banyak sekaligus).
+  - Penambahan menu **Jurnal Murid** (*Input Jurnal Keseharian*, [jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/jurnal-murid.html) & sheet `JurnalMurid`) dengan form 2 kolom: `Tahun Ajaran`, `Semester`, `Pilih Kelas`, `Tanggal`, `Nama Pembuat Jurnal` (otomatis dari Perangkat Kelas), `Deskripsi Jurnal`, checklist `Ketidakhadiran` (tersinkron presensi harian), serta `Bukti Kegiatan` (Link / Upload Drive).
+  - Penambahan menu **Hasil Jurnal Murid** ([hasil-jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal-murid.html)) di grup **Laporan & Rekap** lengkap **Ekspor DOCX & PDF** serta ditampilkan di **Web Publik** dengan tombol popup **+ Input Jurnal Murid**. Menu **Rekap Kehadiran** (`rekap-kehadiran.html`) disembunyikan/dibatasi agar tidak tampil di Web Publik (`Guest`).
