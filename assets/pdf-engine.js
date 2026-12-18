@@ -886,7 +886,7 @@
     var startTblY = drawHeaderWithWrappedLinks(doc, y, {
       title: 'LAPORAN JURNAL KESEHARIAN MURID',
       filterText: filterSummary,
-      sumberUrl: settings.linkHasilJurnal
+      sumberUrl: settings.linkHasilJurnalMurid
     });
 
     var rowMeta = rows.map(function (r) {

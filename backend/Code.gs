@@ -9,7 +9,7 @@
 
 var CONFIG = {
   APP_NAME: 'SIGURU',
-  SCHEMA_VERSION: '3.8.0',
+  SCHEMA_VERSION: '3.8.1',
   SPREADSHEET_ID: '1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE',
   UPLOAD_FOLDER_ID: '1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae',
   DEFAULT_LOGO_ID: '1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI',
@@ -40,7 +40,7 @@ var HEADERS = {
   Pengaturan: [
     'Nama Sekolah', 'URL Logo Sekolah', 'Mata Pelajaran', 'Kelas', 'Tahun Ajaran',
     'Kop Surat', 'Tahun Ajaran Aktif', 'Semester Aktif', 'Link Hasil Absen',
-    'Link Hasil Jurnal', 'Folder ID Drive', 'Kepala Sekolah', 'NIP Kepala Sekolah',
+    'Link Hasil Jurnal', 'Link Hasil Jurnal Murid', 'Folder ID Drive', 'Kepala Sekolah', 'NIP Kepala Sekolah',
     'TTD Kepala Sekolah', 'Alamat Sekolah', 'Kontak Sekolah', 'Kelas Mode Publik'
   ],
   DataMuridGuru: [
@@ -701,6 +701,7 @@ function seedPengaturanDefaultsIfEmpty_() {
       'Semester Aktif': 'Otomatis',
       'Link Hasil Absen': '',
       'Link Hasil Jurnal': '',
+      'Link Hasil Jurnal Murid': '',
       'Folder ID Drive': CONFIG.UPLOAD_FOLDER_ID,
       'Kepala Sekolah': 'Kepala Sekolah',
       'NIP Kepala Sekolah': '-',
@@ -1267,6 +1268,7 @@ function getPengaturanDataInternal_(forceFresh) {
   var taList = [];
   var linkHasilAbsen = '';
   var linkHasilJurnal = '';
+  var linkHasilJurnalMurid = '';
   var folderIdDrive = '';
   var tahunAjaranAktif = '';
   var semesterAktif = '';
@@ -1288,6 +1290,7 @@ function getPengaturanDataInternal_(forceFresh) {
     if (r['Semester Aktif'] && !semesterAktif) semesterAktif = String(r['Semester Aktif']).trim();
     if (r['Link Hasil Absen'] && !linkHasilAbsen) linkHasilAbsen = String(r['Link Hasil Absen']).trim();
     if (r['Link Hasil Jurnal'] && !linkHasilJurnal) linkHasilJurnal = String(r['Link Hasil Jurnal']).trim();
+    if (r['Link Hasil Jurnal Murid'] && !linkHasilJurnalMurid) linkHasilJurnalMurid = String(r['Link Hasil Jurnal Murid']).trim();
     if (r['Folder ID Drive'] && !folderIdDrive) folderIdDrive = String(r['Folder ID Drive']).trim();
     if (r['Kepala Sekolah'] && !kepalaSekolah) kepalaSekolah = String(r['Kepala Sekolah']).trim();
     if (r['NIP Kepala Sekolah'] && !nipKepalaSekolah) nipKepalaSekolah = String(r['NIP Kepala Sekolah']).trim();
@@ -1337,6 +1340,7 @@ function getPengaturanDataInternal_(forceFresh) {
     kopFileId: extractDriveId_(kopSurat) || CONFIG.DEFAULT_KOP_ID,
     linkHasilAbsen: linkHasilAbsen,
     linkHasilJurnal: linkHasilJurnal,
+    linkHasilJurnalMurid: linkHasilJurnalMurid,
     folderIdDrive: folderIdDrive,
     tahunAjaranAktif: tahunAjaranAktif,
     semesterMode: semesterMode,
@@ -1675,6 +1679,7 @@ function savePengaturanEndpoint(token, payload) {
         'Semester Aktif': i === 0 ? semAktif : '',
         'Link Hasil Absen': i === 0 ? String(p.linkHasilAbsen || '').trim() : '',
         'Link Hasil Jurnal': i === 0 ? String(p.linkHasilJurnal || '').trim() : '',
+        'Link Hasil Jurnal Murid': i === 0 ? String(p.linkHasilJurnalMurid || '').trim() : '',
         'Folder ID Drive': i === 0 ? folderId : '',
         'Kepala Sekolah': i === 0 ? String(p.kepalaSekolah || '').trim() : '',
         'NIP Kepala Sekolah': i === 0 ? String(p.nipKepalaSekolah || '').trim() : '',

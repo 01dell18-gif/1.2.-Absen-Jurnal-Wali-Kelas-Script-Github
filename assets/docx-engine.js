@@ -1102,7 +1102,7 @@
       spacing: { before: 0, after: 40, line: 240 },
       children: makeWrappedTextRuns(D, toDocText(filterSummary), 125, { size: 17, color: '475569' })
     }));
-    var sumberPara = buildSumberDataParagraph(D, settings.linkHasilJurnal, true);
+    var sumberPara = buildSumberDataParagraph(D, settings.linkHasilJurnalMurid, true);
     if (sumberPara) children.push(sumberPara);
 
     var bodyRows = rows.length

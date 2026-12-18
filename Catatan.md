@@ -10,8 +10,8 @@
 | Komponen | Nilai / Konfigurasi Aktif |
 | :--- | :--- |
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
-| **Versi Frontend (`assets/config.js`)** | `v3.8.0` (`APP_VERSION`) |
-| **Versi Skema Backend (`backend/Code.gs`)** | `3.8.0` (`CONFIG.SCHEMA_VERSION`) |
+| **Versi Frontend (`assets/config.js`)** | `v3.8.1` (`APP_VERSION`) |
+| **Versi Skema Backend (`backend/Code.gs`)** | `3.8.1` (`CONFIG.SCHEMA_VERSION`) |
 | **Spreadsheet Database ID** | `1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE` |
 | **Folder Upload Google Drive ID** | `1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae` |
 | **Default Logo Sekolah ID** | `1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI` |
@@ -89,7 +89,7 @@ Web ini menerapkan arsitektur **Dual-Host** sesuai pedoman `Teknik Pembuatan.md`
 
 Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada urutan kolom statis) dan kolom sensitif angka nol di depan (`TEXT_COLUMNS`) diprefiks tanda petik `'` agar tidak terpotong menjadi integer.
 
-1. **`Pengaturan`**: `Nama Sekolah`, `URL Logo Sekolah`, `Mata Pelajaran`, `Kelas`, `Tahun Ajaran`, `Kop Surat`, `Tahun Ajaran Aktif`, `Semester Aktif`, `Link Hasil Absen`, `Link Hasil Jurnal`, `Folder ID Drive`, `Kepala Sekolah`, `NIP Kepala Sekolah`, `TTD Kepala Sekolah` (nilai `-`/`NONE` menonaktifkan TTD; kosong otomatis memakai default URL `https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI`), `Alamat Sekolah`, `Kontak Sekolah`, `Kelas Mode Publik` (mengunci kelas tampil & input pada Mode Publik; kosong = bebas pilih semua kelas).
+1. **`Pengaturan`**: `Nama Sekolah`, `URL Logo Sekolah`, `Mata Pelajaran`, `Kelas`, `Tahun Ajaran`, `Kop Surat`, `Tahun Ajaran Aktif`, `Semester Aktif`, `Link Hasil Absen`, `Link Hasil Jurnal`, `Link Hasil Jurnal Murid`, `Folder ID Drive`, `Kepala Sekolah`, `NIP Kepala Sekolah`, `TTD Kepala Sekolah` (nilai `-`/`NONE` menonaktifkan TTD; kosong otomatis memakai default URL `https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI`), `Alamat Sekolah`, `Kontak Sekolah`, `Kelas Mode Publik` (mengunci kelas tampil & input pada Mode Publik; kosong = bebas pilih semua kelas).
 2. **`DataMuridGuru`**: `NISN`, `Nama Murid`, `Jenis Kelamin`, `Kelas`, `` *(pemisah)*, `Nama Guru`, `NIP`, `MuridID`, `GuruID`.
 3. **`DataPerangkatKelas`**: `PerangkatID`, `MuridID`, `NISN`, `Nama Murid`, `Jenis Kelamin`, `Kelas`, `Jabatan`, `UpdatedAt`.
 4. **`HasilAbsen`**: `NISN` *(10 digit `padNisn10_`)*, `Nama Murid`, `Jenis Kelamin`, `Kelas`, `Tanggal`, `Keterangan` (`Hadir`/`Sakit`/`Izin`/`Alpa`/`Dispen`), `Mata Pelajaran`, `Semester`, `Tahun Ajaran`, `Nama Guru`, `AbsensiID`, `SesiKey`, `DiinputOleh`, `UpdatedAt`.
@@ -153,7 +153,8 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 - **`v3.7.1`** *(Rilis Saat Ini)*:
   - Perbaikan *word-wrapping* ketat untuk URL panjang pada **Sumber Data** (PDF & DOCX di ketiga laporan: Rekap Absen, Rekap Kehadiran, Hasil Jurnal) serta tautan lampiran **Bukti** agar tetap berada di dalam margin kertas dan setiap baris terhubung ke URL utuhnya (`doc.link` / `ExternalHyperlink`).
   - Penambahan tanda wajib `*` dan validasi ketat seluruh field **Formulir Log Kegiatan Mengajar (KBM)** (`form-jurnal.html`, popup Mode Publik di `hasil-jurnal.html`, serta `submitJurnalEndpoint` di `backend/Code.gs`), serta penguncian otomatis tombol Simpan dan verifikasi `fileId`/`url` di `createEvidenceManager` selama proses upload bukti ke Drive masih berlangsung.
-- **`v3.8.0`** *(Rilis Saat Ini)*:
-  - Penambahan **Master Perangkat Kelas** ([master-perangkat.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-perangkat.html) & sheet `DataPerangkatKelas`) di grup **Master Data** yang mengambil data langsung dari Data Induk Murid (satuan atau banyak sekaligus).
-  - Penambahan menu **Jurnal Murid** (*Input Jurnal Keseharian*, [jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/jurnal-murid.html) & sheet `JurnalMurid`) dengan form 2 kolom: `Tahun Ajaran`, `Semester`, `Pilih Kelas`, `Tanggal`, `Nama Pembuat Jurnal` (otomatis dari Perangkat Kelas), `Deskripsi Jurnal`, checklist `Ketidakhadiran` (tersinkron presensi harian), serta `Bukti Kegiatan` (Link / Upload Drive).
-  - Penambahan menu **Hasil Jurnal Murid** ([hasil-jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal-murid.html)) di grup **Laporan & Rekap** lengkap **Ekspor DOCX & PDF** serta ditampilkan di **Web Publik** dengan tombol popup **+ Input Jurnal Murid**. Menu **Rekap Kehadiran** (`rekap-kehadiran.html`) disembunyikan/dibatasi agar tidak tampil di Web Publik (`Guest`).
+- **`v3.8.0`** *(Rilis Sebelumnya)*:
+  - Penambahan **Master Perangkat Kelas** ([master-perangkat.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-perangkat.html) & sheet `DataPerangkatKelas`), **Jurnal Murid** ([jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/jurnal-murid.html) & sheet `JurnalMurid`), **Hasil Jurnal Murid** ([hasil-jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal-murid.html)) pada grup Laporan & Rekap serta Web Publik dengan tombol popup `+ Input Jurnal Murid`, dan pembatasan `Rekap Kehadiran` agar tidak tampil di Web Publik.
+- **`v3.8.1`** *(Rilis Saat Ini)*:
+  - Pemisahan kolom & pengaturan URL Sumber Data antara **Jurnal Mengajar** (`Link Hasil Jurnal` / `linkHasilJurnal`) dan **Jurnal Murid** (`Link Hasil Jurnal Murid` / `linkHasilJurnalMurid`) pada `Pengaturan` database, menu Pengaturan Sistem (`#sec-drive-api`), serta generator PDF & DOCX (`generateRekapJurnalMuridPdf` / `generateRekapJurnalMuridDocx`).
+  - Penambahan tombol **Buka Web Publik &rarr;** pada [dashboard.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/dashboard.html) khusus akun `Admin`.

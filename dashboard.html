@@ -34,6 +34,7 @@
         <a href="form-jurnal.html" class="flat-btn bg-emerald-300 text-slate-900 hover:bg-emerald-200 text-xs font-bold">+ Input Jurnal KBM</a>
         <a href="rekap-absen.html" class="flat-btn bg-teal-900/60 text-white border border-white/25 hover:bg-teal-900 text-xs">Rekap Absen</a>
         <a href="hasil-jurnal.html" class="flat-btn bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-bold">Hasil Jurnal</a>
+        <a id="btn-admin-web-publik" href="index.html" class="hidden flat-btn bg-sky-100 text-sky-950 hover:bg-white border border-sky-200 text-xs font-bold">Buka Web Publik &rarr;</a>
       </div>
     </section>
 
@@ -252,6 +253,8 @@
 
       document.getElementById('dashboard-welcome-name').textContent = getGreeting() + ', ' + (user.namaGuru || user.username) + '!';
       document.getElementById('banner-role-text').textContent = 'Masuk Sebagai: ' + user.role;
+      var btnPubAdmin = document.getElementById('btn-admin-web-publik');
+      if (btnPubAdmin && user.role === 'Admin') btnPubAdmin.classList.remove('hidden');
       tickClock();
       setInterval(tickClock, 1000);
 

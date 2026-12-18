@@ -140,8 +140,8 @@
 
       <!-- 3. INTEGRASI DRIVE & ENDPOINT -->
       <section id="sec-drive-api" class="flat-card p-5 space-y-4">
-        <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">3. Integrasi Google Drive, Tautan &amp; Endpoint API</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">3. Integrasi Google Drive, Tautan Sumber Data &amp; Endpoint API</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
             <label class="flat-label" for="p-folder">Folder ID Google Drive</label>
             <input id="p-folder" type="text" class="flat-input font-mono-code text-xs">
@@ -151,11 +151,15 @@
             <input id="p-link-absen" type="text" class="flat-input font-mono-code text-xs">
           </div>
           <div>
-            <label class="flat-label" for="p-link-jurnal">Sumber Data Hasil Jurnal</label>
+            <label class="flat-label" for="p-link-jurnal">Sumber Data Jurnal Mengajar</label>
             <input id="p-link-jurnal" type="text" class="flat-input font-mono-code text-xs">
           </div>
           <div>
-            <label class="flat-label" for="p-exec-url">Override Web App /exec (Lokal Browser)</label>
+            <label class="flat-label" for="p-link-jurnal-murid">Sumber Data Jurnal Murid</label>
+            <input id="p-link-jurnal-murid" type="text" class="flat-input font-mono-code text-xs">
+          </div>
+          <div>
+            <label class="flat-label" for="p-exec-url">Override Web App /exec (Lokal)</label>
             <div class="flex gap-2">
               <input id="p-exec-url" type="url" class="flat-input font-mono-code text-xs" placeholder="https://script.google.com/macros/s/.../exec">
               <button type="button" id="btn-test-api" class="flat-btn flat-btn-secondary text-xs shrink-0">Uji API</button>
@@ -482,6 +486,7 @@
           document.getElementById('p-folder').value = p.folderIdDrive || '';
           document.getElementById('p-link-absen').value = p.linkHasilAbsen || '';
           document.getElementById('p-link-jurnal').value = p.linkHasilJurnal || '';
+          document.getElementById('p-link-jurnal-murid').value = p.linkHasilJurnalMurid || '';
           document.getElementById('p-mapel').value = (p.mapelList || []).join('\n');
           document.getElementById('p-kelas').value = (p.kelasList || []).join('\n');
           document.getElementById('p-ta').value = (p.taList || []).join('\n');
@@ -531,6 +536,7 @@
           folderIdDrive: document.getElementById('p-folder').value.trim(),
           linkHasilAbsen: document.getElementById('p-link-absen').value.trim(),
           linkHasilJurnal: document.getElementById('p-link-jurnal').value.trim(),
+          linkHasilJurnalMurid: document.getElementById('p-link-jurnal-murid').value.trim(),
           mapelList: document.getElementById('p-mapel').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
           kelasList: document.getElementById('p-kelas').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
           taList: document.getElementById('p-ta').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),

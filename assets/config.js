@@ -4,14 +4,14 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.8.0',
+  APP_VERSION: 'v3.8.1',
   VERSION_DATE: '19 Des 2026',
   VERSION_NOTES: [
+    'Pemisahan Sumber Data URL antara Jurnal Mengajar Guru (Link Hasil Jurnal) dan Jurnal Murid (Link Hasil Jurnal Murid) pada Pengaturan Sistem, database, PDF, & DOCX.',
+    'Penambahan tombol pintasan Buka Web Publik pada Dashboard Admin.',
     'Penambahan Master Perangkat Kelas (di grup Master Data) yang mengambil data dari Master Induk Murid.',
-    'Menu baru Jurnal Murid (Input Jurnal Keseharian) untuk perwakilan murid, guru & admin beserta Hasil Jurnal Murid di grup Laporan & Rekap.',
-    'Web Publik kini menampilkan Hasil Jurnal Murid + tombol popup Input Jurnal Murid, serta menyembunyikan menu Rekap Kehadiran dari halaman publik.',
-    'Perbaikan wrap teks & tautan panjang Sumber Data / Bukti pada seluruh Ekspor PDF & Ekspor DOCX agar tidak terpotong melewati margin kertas.',
-    'Seluruh kolom Formulir Log Kegiatan Mengajar (KBM) wajib diisi (*) dengan penguncian tombol simpan selama proses upload bukti ke Drive.'
+    'Menu baru Jurnal Murid (Input Jurnal Keseharian) & Hasil Jurnal Murid di Web Publik lengkap tombol popup.',
+    'Menyembunyikan Rekap Kehadiran dari halaman publik & perbaikan wrap URL Sumber Data PDF/DOCX.'
   ],
 
   DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycby0s3FZpqj4KAcm6FT-mUygo4ykbb4pgO_A3YnFAOCGKziKJC-a7lDQg7_co3U4xQZT/exec',
