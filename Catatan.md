@@ -10,7 +10,7 @@
 | Komponen | Nilai / Konfigurasi Aktif |
 | :--- | :--- |
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
-| **Versi Frontend (`assets/config.js`)** | `v3.5.0` (`APP_VERSION`) |
+| **Versi Frontend (`assets/config.js`)** | `v3.6.0` (`APP_VERSION`) |
 | **Versi Skema Backend (`backend/Code.gs`)** | `3.5.0` (`CONFIG.SCHEMA_VERSION`) |
 | **Spreadsheet Database ID** | `1pSL4ujUsXoD5x0tMw2slyftgCGxMnbOXVFo-VYWhNUQ` |
 | **Folder Upload Google Drive ID** | `1hTK1TcaEH0Etrc8SQgIdSHp-Z8u-9xuq` |
@@ -59,6 +59,7 @@ Web ini menerapkan arsitektur **Dual-Host** sesuai pedoman `Teknik Pembuatan.md`
 - [form-absen.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/form-absen.html) — Form input presensi kelas dengan sinkronisasi otomatis pedoman presensi harian murid/guru, pencarian siswa instan, pil status ramah buta warna, dan tombol submit sticky di mobile.
 - [form-jurnal.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/form-jurnal.html) — Form input jurnal KBM harian, auto `pertemuanKe`, penarik checklist siswa tidak hadir otomatis, multi-evidence (URL & upload terkompresi ke Drive), dan kanvas TTD digital guru.
 - [rekap-absen.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-absen.html) — **Menu Filter Dropdown** collapsible (klik untuk buka/tutup) + mode ambil data fleksibel (Mode Cepat Periode vs Semua Riwayat DB), persentase H/S/I/A/D, edit/hapus sesuai RBAC, ekspor Excel & cetak PDF (pilihan lengkap atau ringkasan saja bila >250 baris).
+- [rekap-kehadiran.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-kehadiran.html) — **Rekap Kehadiran** di grup *Laporan & Rekap*: otomatis menampilkan peringkat murid dengan **Alpa, Sakit, Izin, dan Dispen terbanyak** (4 kartu sorotan otomatis + tabel `No, NISN, Nama Siswa, Jenis Kelamin, Jumlah Alpa, Jumlah Sakit, Jumlah Izin, Jumlah Dispen`), filter pilihan tampil (`Semua`, `Alpa`, `Sakit`, `Izin`, `Dispen`), popup rincian tanggal per siswa, serta ekspor Excel & cetak PDF.
 - [hasil-jurnal.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal.html) — **Menu Filter Dropdown** collapsible (klik untuk buka/tutup) + mode ambil data fleksibel (Mode Cepat Periode vs Semua Riwayat DB), kalkulator persentase ketercapaian pertemuan efektif, pratinjau bukti Drive & **kolom TTD Guru**, hapus rekursif Drive, ekspor Excel & PDF Landscape lengkap kolom TTD Guru + lampiran foto.
 - [master-data.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-data.html) — CRUD Murid & Dewan Guru, download `Template Excel`, ekspor backup Excel, & impor massal Excel (Admin only).
 - [user-management.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/user-management.html) — Manajemen akun pengguna & RBAC, enkripsi SHA-256 + vault preview admin, invalidasi sesi otomatis saat diubah, template & impor/ekspor Excel non-Admin (Admin only).
@@ -100,7 +101,7 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 | **`Guru`** | Dashboard, Absen & Jurnal *(nama guru terkunci ke profil sendiri; jika `Kelas Khusus` diisi maka kelas otomatis terkunci)*, Edit/Hapus rekap miliknya sendiri, Profil/TTD. | `Dashboard`, `Absen`, `Jurnal`, `Rekap`, `Menu` |
 | **`Guru Mapel`** | Sama seperti Guru namun bebas memilih `Nama Guru` saat input/edit Absen & Jurnal *(jika `Kelas Khusus` diisi maka kelas otomatis terkunci; kosong = bebas pilih kelas)*. | `Dashboard`, `Absen`, `Jurnal`, `Hasil`, `Menu` |
 | **`Murid`** | Terbatas ke `form-absen.html` *(terkunci ke `Kelas` binaannya untuk presensi harian)* & `profil.html`. Diblokir dari Rekap/Jurnal. | `Absen Kelas`, `Profil`, `Menu` |
-| **`Guest` (Publik)** | `index.html`, `login.html`, `rekap-absen.html`, `hasil-jurnal.html` *(baca-saja, NISN disamarkan 6 digit awal, NIP disembunyikan)*. | `Beranda`, `Rekap Absen`, `Hasil Jurnal`, `Login` |
+| **`Guest` (Publik)** | `index.html`, `login.html`, `rekap-absen.html`, `rekap-kehadiran.html`, `hasil-jurnal.html` *(baca-saja, NISN disamarkan 6 digit awal, NIP disembunyikan)*. | `Beranda`, `Rekap Absen`, `Kehadiran`, `Hasil Jurnal`, `Login` |
 
 ---
 
@@ -137,3 +138,6 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
   - Sinkronisasi penuh `Semester Aktif` mode **`Otomatis`** (Juli–Desember = `Ganjil`, Januari–Juni = `Genap`) atau manual di Pengaturan Sistem, serta penyelarasan seluruh badge header, form, dan filter agar seragam mengikuti Pengaturan Sistem (`semesterAktif` & `tahunAjaranAktif`).
   - Penyempurnaan tampilan popup **Input Absen** & **Input Jurnal KBM** Mode Publik (grid 2–3 kolom lega, auto-pertemuan, bottom-sheet modal & tombol sentuh penuh untuk mode mobile).
   - Penambahan **Menu 6. Reset & Hapus Data Database / Drive** ber-ceklis dengan konfirmasi `HAPUS` di `pengaturan-sistem.html` & `resetSystemDataEndpoint` di `Code.gs`, penampilan kolom **TTD Guru** pada tabel dan PDF **Hasil Jurnal Guru** (termasuk saat Mode Publik), serta input *searchable ComboBox* pada **Kelas Khusus** dan **Ambil dari Master Guru** di `user-management.html`.
+- **`v3.6.0`** *(Rilis Saat Ini)*:
+  - Penambahan menu **`Rekap Kehadiran`** ([rekap-kehadiran.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-kehadiran.html)) pada grup **Laporan & Rekap** untuk memantau otomatis murid dengan akumulasi **Alpa, Sakit, Izin, dan Dispen terbanyak**.
+  - Dilengkapi 4 kartu ringkasan murid teratas per kategori, filter cepat pilihan kategori (`Semua (A/S/I/D)`, `Alpa`, `Sakit`, `Izin`, `Dispen`) + *Menu Filter Dropdown* (`Kelas`, `Guru`, `Mapel`, `Semester`, `TA`, `Tanggal`, `Cari Cepat`, `Mode Cepat / Semua Riwayat`), tabel `NISN, Nama Siswa, Jenis Kelamin, Jumlah Alpa, Jumlah Sakit, Jumlah Izin, Jumlah Dispen`, popup rincian tanggal ketidakhadiran siswa, serta ekspor Excel dan PDF (`PdfEngine.generateRekapKehadiranPdf`).

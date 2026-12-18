@@ -683,8 +683,79 @@
     return outputPdf(doc, 'Rekap_Jurnal_KBM_SIGURU.pdf', true, previewWin);
   }
 
+  /* ==================== 3. PDF REKAP KEHADIRAN (PERINGKAT ALPA/SAKIT/IZIN/DISPEN) ==================== */
+  async function generateRekapKehadiranPdf(opts) {
+    if (typeof window.jspdf === 'undefined') throw new Error('Library jsPDF belum termuat.');
+    opts = opts || {};
+    var rows = opts.rows || [];
+    var settings = opts.settings || {};
+    var filterSummary = opts.filterSummary || 'Semua Data';
+    var categoryLabel = opts.categoryLabel || 'Semua (Alpa, Sakit, Izin, Dispen)';
+    var teacherInfo = opts.teacherInfo || {};
+    var previewWin = openPendingPreviewTab('Rekap Kehadiran Siswa');
+
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    var y = await drawKopSurat(doc, settings);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(15, 23, 42);
+    doc.text('REKAPITULASI PERINGKAT KETIDAKHADIRAN SISWA', 105, y + 1, { align: 'center' });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(15, 118, 110);
+    doc.text('Kategori: ' + toPdfSafeText(categoryLabel), 105, y + 5.8, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.2);
+    doc.setTextColor(71, 85, 105);
+    doc.text(toPdfSafeText(filterSummary), 105, y + 10.2, { align: 'center' });
+
+    var startTblY = y + 14;
+    doc.autoTable({
+      startY: startTblY,
+      margin: { left: 14, right: 14 },
+      theme: 'grid',
+      headStyles: { fillColor: [15, 118, 110], textColor: 255, fontSize: 8 },
+      styles: { fontSize: 7.8, cellPadding: 2 },
+      columnStyles: {
+        0: { cellWidth: 10, halign: 'center' },
+        1: { cellWidth: 26 },
+        3: { cellWidth: 22, halign: 'center' },
+        4: { cellWidth: 12, halign: 'center' },
+        5: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
+        6: { cellWidth: 15, halign: 'center' },
+        7: { cellWidth: 15, halign: 'center' },
+        8: { cellWidth: 15, halign: 'center' }
+      },
+      head: [['No', 'NISN', 'Nama Siswa', 'Kelas', 'L/P', 'Alpa', 'Sakit', 'Izin', 'Dispen']],
+      body: rows.length
+        ? rows.map(function (r, idx) {
+            return [
+              idx + 1,
+              toPdfSafeText(r.nisn || '-'),
+              toPdfSafeText(r.nama || '-'),
+              toPdfSafeText(r.kelas || '-'),
+              toPdfSafeText(r.jk || '-'),
+              Number(r.alpa || 0),
+              Number(r.sakit || 0),
+              Number(r.izin || 0),
+              Number(r.dispen || 0)
+            ];
+          })
+        : [['-', '-', 'Tidak ada data murid sesuai filter.', '-', '-', 0, 0, 0, 0]]
+    });
+
+    await drawDualSignatures(doc, doc.lastAutoTable.finalY + 4, settings, teacherInfo);
+    addFooterPageNumbers(doc);
+    return outputPdf(doc, 'Rekap_Kehadiran_Murid_SIGURU.pdf', true, previewWin);
+  }
+
   global.PdfEngine = {
     generateRekapAbsenPdf: generateRekapAbsenPdf,
-    generateRekapJurnalPdf: generateRekapJurnalPdf
+    generateRekapJurnalPdf: generateRekapJurnalPdf,
+    generateRekapKehadiranPdf: generateRekapKehadiranPdf
   };
 })(window);

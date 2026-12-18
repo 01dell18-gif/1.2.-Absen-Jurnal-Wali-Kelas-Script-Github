@@ -1,6 +1,6 @@
 # SIGURU — Sistem Informasi Guru Terpadu (Absensi Murid & Jurnal KBM)
 
-**SIGURU (`v3.5.0`)** adalah aplikasi web **Dual-Host** untuk pencatatan **Presensi Kehadiran Siswa** dan **Jurnal Kegiatan Belajar Mengajar (KBM)** yang memisahkan:
+**SIGURU (`v3.6.0`)** adalah aplikasi web **Dual-Host** untuk pencatatan **Presensi Kehadiran Siswa** dan **Jurnal Kegiatan Belajar Mengajar (KBM)** yang memisahkan:
 - **Frontend Statis Modular** (HTML + Tailwind CSS + Vanilla JS di folder root & `assets/`) → dapat di-host di **GitHub Pages**, **Google Sites**, Vercel, Netlify, atau hosting statis apa pun.
 - **Backend API & Database** (`backend/Code.gs` di **Google Apps Script** + **Google Spreadsheet** + **Google Drive**) → mengontrol database, autentikasi sesi server, enkripsi password, cache cepat, upload bukti, dan proxy aset PDF.
 
@@ -13,7 +13,8 @@
    - **Guru**: Input absensi kelas & jurnal KBM (nama guru terkunci ke akun sendiri; jika *Kelas Khusus* diatur di Manajemen Pengguna maka kelas otomatis terisi & terkunci, jika kosong bebas memilih semua kelas), edit/hapus data miliknya, profil & TTD digital.
    - **Guru Mapel**: Fleksibel memilih guru pengampu saat input/edit Absen & Jurnal (jika *Kelas Khusus* diatur maka kelas otomatis terisi & terkunci; jika kosong bebas memilih semua kelas).
    - **Murid (Perwakilan Kelas)**: Khusus presensi harian di kelas binaannya (`Kelas` terkunci).
-   - **Guest (Publik)**: Akses baca-saja ke Beranda (`index.html`), Rekap Absen (`rekap-absen.html`), dan Hasil Jurnal (`hasil-jurnal.html`) dengan NISN disamarkan dan NIP disembunyikan, serta dilengkapi tombol popup **Input Absen** & **Input Jurnal KBM** yang otomatis mengikuti pengaturan kelas pada menu **Pengaturan Mode Publik**.
+   - **Guest (Publik)**: Akses baca-saja ke Beranda (`index.html`), Rekap Absen (`rekap-absen.html`), Rekap Kehadiran (`rekap-kehadiran.html`), dan Hasil Jurnal (`hasil-jurnal.html`) dengan NISN disamarkan dan NIP disembunyikan, serta dilengkapi tombol popup **Input Absen** & **Input Jurnal KBM** yang otomatis mengikuti pengaturan kelas pada menu **Pengaturan Mode Publik**.
+   - **Rekap Kehadiran (`rekap-kehadiran.html`)**: Halaman khusus di grup **Laporan & Rekap** untuk melacak otomatis peringkat siswa dengan akumulasi **Alpa, Sakit, Izin, dan Dispen** terbanyak lengkap dengan filter kategori, rincian tanggal per siswa, serta ekspor Excel dan PDF.
 2. **Database Cepat & Fleksibel**:
    - L1 Request Memo (`_REQ_MEMO`), L2 Chunked `CacheService` (mendukung data >95 KB hingga ~800 KB), filter server (`semester`, `tahunAjaran`, `kelas`, `mapel`, `namaGuru`, `dateFrom`, `dateTo`, `q`, `limit`), deduplikasi payload TTD (`@profile`), serta pemuatan paralel `Promise.all` + **SWR Cache** dan pilihan **Mode Cepat (Periode Dipilih)** vs **Semua Riwayat DB**.
 3. **UI/UX Minimalist Flat Design + Animasi Morph & Mode Mobile**:

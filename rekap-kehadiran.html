@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Kehadiran — SIGURU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="assets/app-theme.css">
+</head>
+<body>
+  <div id="app-shell-root"></div>
+
+  <div id="page-content" class="hidden space-y-5 morph-panel">
+
+    <!-- FILTER DROPDOWN -->
+    <section class="flat-card p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-toggle-filter" class="filter-dd-toggle" aria-expanded="false" aria-controls="panel-filter-kehadiran">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Menu Filter</span>
+            <span id="filter-active-badge" class="flat-badge badge-info text-[10px] py-0.5 px-2">Default</span>
+            <svg class="dd-chevron w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <span id="filter-summary-inline" class="text-xs text-slate-500 hidden sm:inline">Klik Menu Filter untuk menyaring data</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="flt-db-scope" class="flat-select w-auto py-1 text-xs font-bold" title="Mode pengambilan data dari Spreadsheet">
+            <option value="periode">Mode Cepat (Periode Dipilih)</option>
+            <option value="all">Semua Riwayat DB</option>
+          </select>
+          <span id="kehadiran-mode-badge" class="flat-badge badge-info">Memuat...</span>
+        </div>
+      </div>
+
+      <div id="panel-filter-kehadiran" class="morph-collapse">
+        <div class="space-y-4 pt-4 mt-3 border-t border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label class="flat-label" for="flt-kategori">Kategori Tampil</label>
+              <select id="flt-kategori" class="flat-select">
+                <option value="ALL">Semua (Alpa, Sakit, Izin, Dispen)</option>
+                <option value="Alpa">Alpa Terbanyak</option>
+                <option value="Sakit">Sakit Terbanyak</option>
+                <option value="Izin">Izin Terbanyak</option>
+                <option value="Dispen">Dispen Terbanyak</option>
+              </select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-kelas">Rombel / Kelas</label>
+              <input id="flt-kelas" type="text" class="flat-input" placeholder="-- Semua Kelas --">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-guru">Nama Guru</label>
+              <select id="flt-guru" class="flat-select"></select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-mapel">Mata Pelajaran</label>
+              <input id="flt-mapel" type="text" class="flat-input" placeholder="-- Semua Mapel --">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-semester">Semester</label>
+              <select id="flt-semester" class="flat-select">
+                <option value="">-- Semua Semester --</option>
+                <option value="Ganjil">Ganjil</option>
+                <option value="Genap">Genap</option>
+              </select>
+            </div>
+            <div>
+              <label class="flat-label" for="flt-ta">Tahun Ajaran</label>
+              <select id="flt-ta" class="flat-select"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+            <div>
+              <label class="flat-label" for="flt-start">Dari Tanggal</label>
+              <input id="flt-start" type="date" class="flat-input">
+            </div>
+            <div>
+              <label class="flat-label" for="flt-end">Sampai Tanggal</label>
+              <input id="flt-end" type="date" class="flat-input">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="flat-label" for="flt-search">Cari Cepat (Nama Siswa / NISN / Kelas)</label>
+              <input id="flt-search" type="text" class="flat-input" placeholder="Ketik nama siswa atau NISN...">
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button" id="btn-reset-filter" class="flat-btn flat-btn-secondary w-full">Reset</button>
+              <button type="button" id="btn-apply-filter" class="flat-btn flat-btn-primary w-full">Terapkan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OTOMATIS MENAMPILKAN MURID TERBANYAK PER KATEGORI -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 morph-stagger">
+      <button type="button" data-quick-cat="Alpa" id="top-card-alpa" class="flat-card morph-tile p-4 text-left border-l-4 border-l-[#DC2626] cursor-pointer">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-rose-800 uppercase tracking-wide">Alpa Terbanyak</span>
+          <span id="top-alpa-count" class="flat-badge badge-alpa text-[11px]">0x</span>
+        </div>
+        <div id="top-alpa-name" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 truncate">-</div>
+        <div id="top-alpa-meta" class="text-[11px] text-slate-500 mt-0.5 truncate">Belum ada catatan Alpa</div>
+      </button>
+
+      <button type="button" data-quick-cat="Sakit" id="top-card-sakit" class="flat-card morph-tile p-4 text-left border-l-4 border-l-[#D97706] cursor-pointer">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wide">Sakit Terbanyak</span>
+          <span id="top-sakit-count" class="flat-badge badge-sakit text-[11px]">0x</span>
+        </div>
+        <div id="top-sakit-name" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 truncate">-</div>
+        <div id="top-sakit-meta" class="text-[11px] text-slate-500 mt-0.5 truncate">Belum ada catatan Sakit</div>
+      </button>
+
+      <button type="button" data-quick-cat="Izin" id="top-card-izin" class="flat-card morph-tile p-4 text-left border-l-4 border-l-[#0369A1] cursor-pointer">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-sky-800 uppercase tracking-wide">Izin Terbanyak</span>
+          <span id="top-izin-count" class="flat-badge badge-izin text-[11px]">0x</span>
+        </div>
+        <div id="top-izin-name" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 truncate">-</div>
+        <div id="top-izin-meta" class="text-[11px] text-slate-500 mt-0.5 truncate">Belum ada catatan Izin</div>
+      </button>
+
+      <button type="button" data-quick-cat="Dispen" id="top-card-dispen" class="flat-card morph-tile p-4 text-left border-l-4 border-l-[#4F46E5] cursor-pointer">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-indigo-800 uppercase tracking-wide">Dispen Terbanyak</span>
+          <span id="top-dispen-count" class="flat-badge badge-dispen text-[11px]">0x</span>
+        </div>
+        <div id="top-dispen-name" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 truncate">-</div>
+        <div id="top-dispen-meta" class="text-[11px] text-slate-500 mt-0.5 truncate">Belum ada catatan Dispen</div>
+      </button>
+    </section>
+
+    <!-- FILTER CEPAT & TABEL PERINGKAT MURID -->
+    <section class="flat-card overflow-hidden">
+      <div class="p-4 border-b border-slate-200 bg-slate-50 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter Status Ketidakhadiran">
+            <span class="text-xs font-bold text-slate-600 mr-1">Tampilkan:</span>
+            <button type="button" data-cat-tab="ALL" class="flat-btn flat-btn-primary text-xs py-1.5 px-3">Semua (A/S/I/D)</button>
+            <button type="button" data-cat-tab="Alpa" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Alpa</button>
+            <button type="button" data-cat-tab="Sakit" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Sakit</button>
+            <button type="button" data-cat-tab="Izin" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Izin</button>
+            <button type="button" data-cat-tab="Dispen" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Dispen</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            <select id="kehadiran-page-size" class="flat-select w-auto py-1.5 text-xs">
+              <option value="50">50 Baris</option>
+              <option value="100">100 Baris</option>
+              <option value="500">500 Baris</option>
+            </select>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-export-excel" class="flat-btn flat-btn-secondary text-xs py-1.5 px-3">Ekspor Excel</button>
+              <button type="button" id="btn-export-pdf" class="flat-btn flat-btn-danger text-xs py-1.5 px-3.5">Cetak / Ekspor PDF</button>
+            </div>
+          </div>
+        </div>
+        <div id="kehadiran-active-caption" class="text-[11px] text-slate-500">
+          Menampilkan urutan murid dengan akumulasi Alpa, Sakit, Izin, dan Dispen terbanyak. Klik nama siswa untuk melihat rincian tanggal.
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left whitespace-nowrap">
+          <thead>
+            <tr>
+              <th class="p-3 text-center w-12">No</th>
+              <th class="p-3 w-32">NISN</th>
+              <th class="p-3">Nama Siswa</th>
+              <th class="p-3 text-center w-32">Jenis Kelamin</th>
+              <th class="p-3 text-center w-28">Jumlah Alpa</th>
+              <th class="p-3 text-center w-28">Jumlah Sakit</th>
+              <th class="p-3 text-center w-28">Jumlah Izin</th>
+              <th class="p-3 text-center w-28">Jumlah Dispen</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-rekap-kehadiran" class="divide-y divide-slate-100">
+            <tr><td colspan="8" class="p-8 text-center text-slate-400">Memuat peringkat ketidakhadiran siswa...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center text-xs gap-2">
+        <span id="kehadiran-page-info" class="font-semibold text-slate-700">Halaman 1</span>
+        <div class="flex gap-1.5">
+          <button type="button" id="btn-prev-pg" class="flat-btn flat-btn-secondary text-xs py-1 px-3">&laquo; Sebelumnya</button>
+          <button type="button" id="btn-next-pg" class="flat-btn flat-btn-secondary text-xs py-1 px-3">Berikutnya &raquo;</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL RINCIAN KETIDAKHADIRAN SISWA -->
+  <div id="modal-detail-siswa" class="morph-backdrop">
+    <div class="morph-modal max-w-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="min-w-0">
+          <h3 id="det-nama" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Rincian Ketidakhadiran Siswa</h3>
+          <p id="det-meta" class="text-xs text-slate-500 mt-0.5">-</p>
+        </div>
+        <button type="button" id="btn-close-detail" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1">&times;</button>
+      </div>
+      <div id="det-badges" class="flex flex-wrap gap-2 text-xs"></div>
+      <div class="overflow-x-auto max-h-72 border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left whitespace-nowrap">
+          <thead class="sticky top-0">
+            <tr>
+              <th class="p-2.5 text-center w-10">No</th>
+              <th class="p-2.5">Tanggal</th>
+              <th class="p-2.5 text-center">Status</th>
+              <th class="p-2.5">Mata Pelajaran</th>
+              <th class="p-2.5">Guru</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-detail-siswa" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" id="btn-tutup-detail" class="flat-btn flat-btn-secondary text-xs w-full sm:w-auto">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app-core.js"></script>
+  <script src="assets/pdf-engine.js"></script>
+  <script>
+    (async function () {
+      var user = AppCore.getOptionalSessionUser();
+      if (!user) return;
+      var isGuest = user.role === 'Guest';
+
+      var settings = AppCore.getCachedSettings();
+      var guruList = [];
+      var muridList = [];
+      var rawRows = [];
+      var allStudentSummaries = [];
+      var rankedStudents = [];
+      var curPage = 1;
+      var fetchedScopeKey = '';
+      var activeCategory = 'ALL';
+
+      AppCore.renderAppShell({
+        user: user,
+        title: 'Rekap Kehadiran Murid',
+        subtitle: isGuest ? 'Mode Publik — Peringkat Alpa, Sakit, Izin & Dispen' : 'Cek siswa paling banyak Alpa, Sakit, Izin & Dispen',
+        onRefresh: async function () {
+          AppCore.showLoading('Menyinkronkan rekap kehadiran...');
+          try { await loadAll(true); AppCore.showToast('Data rekap kehadiran diperbarui.', 'success'); }
+          catch (e) { AppCore.showToast(e.message, 'error'); }
+          finally { AppCore.hideLoading(); }
+        }
+      });
+
+      document.getElementById('kehadiran-mode-badge').textContent = isGuest ? 'Mode Publik (Read-Only)' : ('Akses: ' + user.role);
+
+      var btnToggleFilter = document.getElementById('btn-toggle-filter');
+      var panelFilter = document.getElementById('panel-filter-kehadiran');
+      btnToggleFilter.addEventListener('click', function () {
+        var willOpen = !panelFilter.classList.contains('open');
+        panelFilter.classList.toggle('open', willOpen);
+        btnToggleFilter.classList.toggle('open', willOpen);
+        btnToggleFilter.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      var fltKelasCombo = AppCore.createComboBox(document.getElementById('flt-kelas'), { items: [] });
+      var fltMapelCombo = AppCore.createComboBox(document.getElementById('flt-mapel'), { items: [] });
+      var lockedKelas = ((user.role === 'Guru' || user.role === 'Guru Mapel') && user.kelas) ? user.kelas : '';
+      if (lockedKelas) {
+        var fkEl = document.getElementById('flt-kelas');
+        fkEl.value = lockedKelas;
+        fkEl.readOnly = true;
+      }
+
+      document.getElementById('flt-semester').value = AppCore.getAutoSemester();
+
+      function getCategoryLabel(cat) {
+        if (cat === 'Alpa') return 'Alpa Terbanyak';
+        if (cat === 'Sakit') return 'Sakit Terbanyak';
+        if (cat === 'Izin') return 'Izin Terbanyak';
+        if (cat === 'Dispen') return 'Dispen Terbanyak';
+        return 'Semua (Alpa, Sakit, Izin, Dispen)';
+      }
+
+      function syncCategoryUi(cat) {
+        activeCategory = cat || 'ALL';
+        document.getElementById('flt-kategori').value = activeCategory;
+        document.querySelectorAll('[data-cat-tab]').forEach(function (btn) {
+          var isAct = btn.getAttribute('data-cat-tab') === activeCategory;
+          btn.classList.toggle('flat-btn-primary', isAct);
+          btn.classList.toggle('flat-btn-secondary', !isAct);
+        });
+        document.querySelectorAll('[data-quick-cat]').forEach(function (card) {
+          var isAct = card.getAttribute('data-quick-cat') === activeCategory;
+          card.style.backgroundColor = isAct ? '#F0FDFA' : '';
+          card.style.borderColor = isAct ? '#0F766E' : '';
+        });
+        var cap = document.getElementById('kehadiran-active-caption');
+        if (cap) {
+          if (activeCategory === 'ALL') {
+            cap.textContent = 'Menampilkan semua murid dengan catatan Alpa, Sakit, Izin, atau Dispen (diurutkan dari jumlah terbanyak). Klik baris siswa untuk melihat rincian tanggal.';
+          } else {
+            cap.textContent = 'Menampilkan khusus murid dengan catatan ' + activeCategory + ' (diurutkan dari jumlah ' + activeCategory + ' terbanyak). Klik baris siswa untuk rincian tanggal.';
+          }
+        }
+      }
+
+      function updateFilterBadge() {
+        var activeCount = 0;
+        if (activeCategory !== 'ALL') activeCount++;
+        ['flt-kelas', 'flt-guru', 'flt-mapel', 'flt-semester', 'flt-ta', 'flt-start', 'flt-end', 'flt-search'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.value.trim()) activeCount++;
+        });
+        var b = document.getElementById('filter-active-badge');
+        var sum = document.getElementById('filter-summary-inline');
+        if (b) b.textContent = activeCount ? (activeCount + ' Aktif') : 'Semua';
+        if (sum) {
+          var parts = ['Tampil: ' + (activeCategory === 'ALL' ? 'Semua (A/S/I/D)' : activeCategory)];
+          if (document.getElementById('flt-kelas').value.trim()) parts.push('Kelas: ' + document.getElementById('flt-kelas').value.trim());
+          if (document.getElementById('flt-semester').value.trim()) parts.push('Smt: ' + document.getElementById('flt-semester').value.trim());
+          if (document.getElementById('flt-ta').value.trim()) parts.push('TA: ' + document.getElementById('flt-ta').value.trim());
+          sum.textContent = parts.join(' · ');
+        }
+      }
+
+      function getRekapQueryParams() {
+        var scope = document.getElementById('flt-db-scope').value;
+        var p = {};
+        if (lockedKelas) p.kelas = lockedKelas;
+        if (scope === 'all') return p;
+        var sem = document.getElementById('flt-semester').value.trim();
+        var ta = document.getElementById('flt-ta').value.trim() || (settings && settings.tahunAjaranAktif) || '';
+        if (sem) p.semester = sem;
+        if (ta) p.tahunAjaran = ta;
+        return p;
+      }
+
+      async function loadAll(forceBypass, loadOpts) {
+        loadOpts = loadOpts || {};
+        var prevTa = document.getElementById('flt-ta').value;
+        var prevGuru = document.getElementById('flt-guru').value;
+        var bootAction = isGuest ? 'getPublicBootstrap' : 'getBootstrap';
+        var queryParams = getRekapQueryParams();
+        fetchedScopeKey = (document.getElementById('flt-db-scope').value === 'all') ? 'ALL' : ((queryParams.semester || '*') + '|' + (queryParams.tahunAjaran || '*'));
+        var swrKey = 'rekap_kehadiran_v1_' + (user.role || 'Guest') + '_' + fetchedScopeKey.replace(/[^a-zA-Z0-9|]/g, '_');
+
+        function applyLoadedData(bundle) {
+          if (!bundle) return;
+          var bootRes = bundle.bootRes;
+          var rekapRes = bundle.rekapRes;
+          if (bootRes && bootRes.ok) {
+            settings = bootRes.pengaturan || {};
+            guruList = bootRes.guruList || [];
+            muridList = bootRes.muridList || [];
+            AppCore.updateShellBranding(settings);
+            if (isGuest && settings.kelasModePublik) {
+              lockedKelas = settings.kelasModePublik;
+              var fkEl2 = document.getElementById('flt-kelas');
+              fkEl2.value = lockedKelas;
+              fkEl2.readOnly = true;
+            }
+            fltKelasCombo.setItems(lockedKelas ? [lockedKelas] : (settings.kelasList || []));
+            fltMapelCombo.setItems(settings.mapelList || []);
+            AppCore.populateSelectEl('flt-ta', settings.taList || [], '-- Semua TA --', (forceBypass || loadOpts.preserveFilters) ? prevTa : (settings.tahunAjaranAktif || ''));
+            if (!forceBypass && !loadOpts.preserveFilters) {
+              document.getElementById('flt-semester').value = settings.semesterAktif || AppCore.getAutoSemester();
+            }
+
+            var guruNames = guruList.map(function (g) { return g.nama; });
+            var selFltGuru = document.getElementById('flt-guru');
+            if (user.role === 'Guru') {
+              var myName = user.namaGuru || user.username;
+              var opts = [{ value: '', label: '-- Semua Guru / Presensi Murid --' }, { value: myName, label: myName + ' (Saya)' }];
+              guruNames.forEach(function (gn) { if (gn !== myName) opts.push({ value: gn, label: gn }); });
+              AppCore.populateSelectEl(selFltGuru, opts, null, (forceBypass || loadOpts.preserveFilters) ? prevGuru : '');
+            } else {
+              AppCore.populateSelectEl(selFltGuru, guruNames, '-- Semua Guru --', (forceBypass || loadOpts.preserveFilters) ? prevGuru : '');
+            }
+          }
+          if (rekapRes && rekapRes.ok) {
+            rawRows = rekapRes.rows || [];
+          }
+          applyFilter();
+        }
+
+        await AppCore.swrFetch(swrKey, async function () {
+          var reqs = [
+            AppCore.apiCall('getRekapAbsen', queryParams, { method: isGuest ? 'GET' : 'POST', bypassCache: !!forceBypass })
+          ];
+          if (!loadOpts.skipBoot) {
+            reqs.unshift(AppCore.apiCall(bootAction, {}, { method: isGuest ? 'GET' : 'POST', bypassCache: !!forceBypass }));
+          }
+          var resArr = await Promise.all(reqs);
+          return {
+            ok: true,
+            bootRes: loadOpts.skipBoot ? null : resArr[0],
+            rekapRes: loadOpts.skipBoot ? resArr[0] : resArr[1]
+          };
+        }, applyLoadedData, { bypassCache: !!forceBypass });
+      }
+
+      function buildMuridLookup() {
+        var byClassAndName = {};
+        var byName = {};
+        (muridList || []).forEach(function (m) {
+          var nm = String(m.nama || '').trim().toLowerCase();
+          var kl = String(m.kelas || '').trim().toLowerCase();
+          if (!nm) return;
+          byClassAndName[kl + '||' + nm] = m;
+          if (!byName[nm]) byName[nm] = m;
+        });
+        return { byClassAndName: byClassAndName, byName: byName };
+      }
+
+      function formatGenderLabel(jk) {
+        var s = AppCore.normalizeGenderShort(jk);
+        if (s === 'L') return 'Laki-laki (L)';
+        if (s === 'P') return 'Perempuan (P)';
+        return s || '-';
+      }
+
+      function applyFilter() {
+        var k = document.getElementById('flt-kelas').value.trim().toLowerCase();
+        var g = document.getElementById('flt-guru').value.trim().toLowerCase();
+        var mp = document.getElementById('flt-mapel').value.trim().toLowerCase();
+        var s = document.getElementById('flt-semester').value.trim().toLowerCase();
+        var t = document.getElementById('flt-ta').value.trim().toLowerCase();
+        var dStart = document.getElementById('flt-start').value;
+        var dEnd = document.getElementById('flt-end').value;
+        var q = document.getElementById('flt-search').value.trim().toLowerCase();
+
+        var lookup = buildMuridLookup();
+        var studentMap = {};
+
+        rawRows.forEach(function (r) {
+          if (k && String(r.kelas || '').trim().toLowerCase() !== k) return;
+          if (g && String(r.namaGuru || '').trim().toLowerCase() !== g) return;
+          if (mp && String(r.mapel || '').trim().toLowerCase() !== mp) return;
+          if (s && String(r.semester || '').trim().toLowerCase() !== s) return;
+          if (t && String(r.tahunAjaran || '').trim().toLowerCase() !== t) return;
+          if (dStart && String(r.tanggal || '') < dStart) return;
+          if (dEnd && String(r.tanggal || '') > dEnd) return;
+
+          var ket = AppCore.normalizeKetAbsen(r.keterangan);
+          var nama = String(r.nama || '').trim();
+          var kelas = String(r.kelas || '').trim();
+          if (!nama) return;
+
+          var mInfo = lookup.byClassAndName[kelas.toLowerCase() + '||' + nama.toLowerCase()] || lookup.byName[nama.toLowerCase()] || null;
+          var nisn = String(r.nisn || (mInfo && mInfo.nisn) || '').trim();
+          var jk = AppCore.normalizeGenderShort(r.jk || (mInfo && mInfo.jk) || '');
+
+          var key = kelas.toLowerCase() + '||' + nama.toLowerCase();
+          if (!studentMap[key]) {
+            studentMap[key] = {
+              nisn: nisn,
+              nama: nama,
+              jk: jk,
+              kelas: kelas,
+              alpa: 0,
+              sakit: 0,
+              izin: 0,
+              dispen: 0,
+              hadir: 0,
+              totalAsid: 0,
+              records: []
+            };
+          }
+          var st = studentMap[key];
+          if (!st.nisn && nisn) st.nisn = nisn;
+          if (!st.jk && jk) st.jk = jk;
+
+          if (ket === 'Alpa') { st.alpa++; st.totalAsid++; st.records.push(r); }
+          else if (ket === 'Sakit') { st.sakit++; st.totalAsid++; st.records.push(r); }
+          else if (ket === 'Izin') { st.izin++; st.totalAsid++; st.records.push(r); }
+          else if (ket === 'Dispen') { st.dispen++; st.totalAsid++; st.records.push(r); }
+          else if (ket === 'Hadir') { st.hadir++; }
+        });
+
+        allStudentSummaries = Object.keys(studentMap).map(function (key) {
+          var item = studentMap[key];
+          item.records.sort(function (a, b) { return String(b.tanggal || '').localeCompare(String(a.tanggal || '')); });
+          return item;
+        });
+
+        if (q) {
+          allStudentSummaries = allStudentSummaries.filter(function (st) {
+            return (st.nama + ' ' + st.nisn + ' ' + st.kelas).toLowerCase().indexOf(q) !== -1;
+          });
+        }
+
+        updateTopCards();
+
+        if (activeCategory === 'Alpa') {
+          rankedStudents = allStudentSummaries.filter(function (x) { return x.alpa > 0; })
+            .sort(function (a, b) { return (b.alpa - a.alpa) || (b.totalAsid - a.totalAsid) || a.nama.localeCompare(b.nama); });
+        } else if (activeCategory === 'Sakit') {
+          rankedStudents = allStudentSummaries.filter(function (x) { return x.sakit > 0; })
+            .sort(function (a, b) { return (b.sakit - a.sakit) || (b.totalAsid - a.totalAsid) || a.nama.localeCompare(b.nama); });
+        } else if (activeCategory === 'Izin') {
+          rankedStudents = allStudentSummaries.filter(function (x) { return x.izin > 0; })
+            .sort(function (a, b) { return (b.izin - a.izin) || (b.totalAsid - a.totalAsid) || a.nama.localeCompare(b.nama); });
+        } else if (activeCategory === 'Dispen') {
+          rankedStudents = allStudentSummaries.filter(function (x) { return x.dispen > 0; })
+            .sort(function (a, b) { return (b.dispen - a.dispen) || (b.totalAsid - a.totalAsid) || a.nama.localeCompare(b.nama); });
+        } else {
+          rankedStudents = allStudentSummaries.filter(function (x) { return x.totalAsid > 0; })
+            .sort(function (a, b) {
+              return (b.totalAsid - a.totalAsid) || (b.alpa - a.alpa) || (b.sakit - a.sakit) || (b.izin - a.izin) || (b.dispen - a.dispen) || a.nama.localeCompare(b.nama);
+            });
+        }
+
+        updateFilterBadge();
+        renderTable(1);
+      }
+
+      function updateTopCards() {
+        var defs = [
+          { field: 'alpa', idPrefix: 'top-alpa', label: 'Alpa' },
+          { field: 'sakit', idPrefix: 'top-sakit', label: 'Sakit' },
+          { field: 'izin', idPrefix: 'top-izin', label: 'Izin' },
+          { field: 'dispen', idPrefix: 'top-dispen', label: 'Dispen' }
+        ];
+        defs.forEach(function (d) {
+          var sorted = allStudentSummaries.filter(function (x) { return x[d.field] > 0; })
+            .sort(function (a, b) { return (b[d.field] - a[d.field]) || (b.totalAsid - a.totalAsid) || a.nama.localeCompare(b.nama); });
+          var countEl = document.getElementById(d.idPrefix + '-count');
+          var nameEl = document.getElementById(d.idPrefix + '-name');
+          var metaEl = document.getElementById(d.idPrefix + '-meta');
+          if (!sorted.length) {
+            countEl.textContent = '0x';
+            nameEl.textContent = 'Tidak Ada';
+            metaEl.textContent = 'Belum ada catatan ' + d.label;
+            return;
+          }
+          var top = sorted[0];
+          var maxVal = top[d.field];
+          var tiedCount = sorted.filter(function (x) { return x[d.field] === maxVal; }).length;
+          countEl.textContent = maxVal + 'x';
+          nameEl.textContent = top.nama;
+          metaEl.textContent = (top.kelas || '-') + (top.nisn ? ' · ' + top.nisn : '') + (tiedCount > 1 ? ' (+' + (tiedCount - 1) + ' siswa lain sama)' : '');
+        });
+      }
+
+      function renderCountCell(val, badgeClass, highlight) {
+        var n = Number(val || 0);
+        if (n <= 0) {
+          return '<td class="p-3 text-center text-slate-400 font-semibold' + (highlight ? ' bg-slate-50/80' : '') + '">0</td>';
+        }
+        return '<td class="p-3 text-center' + (highlight ? ' bg-teal-50/60' : '') + '">' +
+          '<span class="flat-badge ' + badgeClass + ' font-extrabold">' + n + '</span>' +
+        '</td>';
+      }
+
+      function renderTable(page) {
+        curPage = page;
+        var size = parseInt(document.getElementById('kehadiran-page-size').value, 10) || 50;
+        var tb = document.getElementById('tbody-rekap-kehadiran');
+        var slice = rankedStudents.slice((page - 1) * size, page * size);
+
+        if (!slice.length) {
+          tb.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400">Tidak ada murid dengan catatan ' +
+            AppCore.escapeHtml(activeCategory === 'ALL' ? 'Alpa, Sakit, Izin, atau Dispen' : activeCategory) +
+            ' pada filter ini.</td></tr>';
+          document.getElementById('kehadiran-page-info').textContent = 'Halaman 0 dari 0';
+          return;
+        }
+
+        tb.innerHTML = slice.map(function (st, idx) {
+          var rank = (page - 1) * size + idx + 1;
+          var jkBadge = st.jk === 'L'
+            ? '<span class="flat-badge badge-info">Laki-laki (L)</span>'
+            : (st.jk === 'P'
+              ? '<span class="flat-badge badge-warn">Perempuan (P)</span>'
+              : '<span class="text-slate-400">-</span>');
+          return '<tr data-st-idx="' + idx + '" class="hover:bg-teal-50/50 cursor-pointer transition-colors">' +
+            '<td class="p-3 text-center font-mono-code font-bold text-slate-600">' + rank + '</td>' +
+            '<td class="p-3 font-mono-code text-slate-600">' + AppCore.escapeHtml(st.nisn || '-') + '</td>' +
+            '<td class="p-3">' +
+              '<div class="font-bold text-slate-900">' + AppCore.escapeHtml(st.nama) + '</div>' +
+              '<div class="text-[11px] text-slate-500">Kelas: ' + AppCore.escapeHtml(st.kelas || '-') + '</div>' +
+            '</td>' +
+            '<td class="p-3 text-center">' + jkBadge + '</td>' +
+            renderCountCell(st.alpa, 'badge-alpa', activeCategory === 'Alpa') +
+            renderCountCell(st.sakit, 'badge-sakit', activeCategory === 'Sakit') +
+            renderCountCell(st.izin, 'badge-izin', activeCategory === 'Izin') +
+            renderCountCell(st.dispen, 'badge-dispen', activeCategory === 'Dispen') +
+          '</tr>';
+        }).join('');
+
+        tb.querySelectorAll('tr[data-st-idx]').forEach(function (tr) {
+          tr.addEventListener('click', function () {
+            openStudentDetail(slice[parseInt(tr.getAttribute('data-st-idx'), 10)]);
+          });
+        });
+
+        var totPg = Math.ceil(rankedStudents.length / size) || 1;
+        document.getElementById('kehadiran-page-info').textContent = 'Halaman ' + page + ' dari ' + totPg + ' (' + rankedStudents.length + ' Murid)';
+      }
+
+      function openStudentDetail(st) {
+        if (!st) return;
+        document.getElementById('det-nama').textContent = st.nama;
+        document.getElementById('det-meta').textContent = 'Kelas: ' + (st.kelas || '-') + ' · NISN: ' + (st.nisn || '-') + ' · ' + formatGenderLabel(st.jk);
+        document.getElementById('det-badges').innerHTML =
+          '<span class="flat-badge badge-alpa">Alpa: ' + st.alpa + '</span>' +
+          '<span class="flat-badge badge-sakit">Sakit: ' + st.sakit + '</span>' +
+          '<span class="flat-badge badge-izin">Izin: ' + st.izin + '</span>' +
+          '<span class="flat-badge badge-dispen">Dispen: ' + st.dispen + '</span>';
+
+        var recs = st.records || [];
+        if (activeCategory !== 'ALL') {
+          recs = recs.filter(function (r) { return AppCore.normalizeKetAbsen(r.keterangan) === activeCategory; });
+        }
+        var tb = document.getElementById('tbody-detail-siswa');
+        tb.innerHTML = recs.length
+          ? recs.map(function (r, idx) {
+              var ket = AppCore.normalizeKetAbsen(r.keterangan);
+              return '<tr class="hover:bg-slate-50">' +
+                '<td class="p-2.5 text-center font-mono-code text-slate-500">' + (idx + 1) + '</td>' +
+                '<td class="p-2.5 text-slate-800 font-semibold">' + AppCore.escapeHtml(r.tanggal || '-') + '</td>' +
+                '<td class="p-2.5 text-center"><span class="flat-badge badge-' + ket.toLowerCase() + '">' + AppCore.escapeHtml(ket) + '</span></td>' +
+                '<td class="p-2.5 text-slate-700">' + AppCore.escapeHtml(r.mapel || '-') + '</td>' +
+                '<td class="p-2.5 text-slate-600">' + AppCore.escapeHtml(r.namaGuru || '-') + '</td>' +
+              '</tr>';
+            }).join('')
+          : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada rincian catatan pada kategori ini.</td></tr>';
+
+        document.getElementById('modal-detail-siswa').classList.add('open');
+      }
+
+      function closeStudentDetail() {
+        document.getElementById('modal-detail-siswa').classList.remove('open');
+      }
+      document.getElementById('btn-close-detail').addEventListener('click', closeStudentDetail);
+      document.getElementById('btn-tutup-detail').addEventListener('click', closeStudentDetail);
+      document.getElementById('modal-detail-siswa').addEventListener('click', function (e) {
+        if (e.target === this) closeStudentDetail();
+      });
+
+      document.querySelectorAll('[data-cat-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          syncCategoryUi(btn.getAttribute('data-cat-tab'));
+          applyFilter();
+        });
+      });
+
+      document.querySelectorAll('[data-quick-cat]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          var targetCat = card.getAttribute('data-quick-cat');
+          syncCategoryUi(activeCategory === targetCat ? 'ALL' : targetCat);
+          applyFilter();
+        });
+      });
+
+      document.getElementById('flt-kategori').addEventListener('change', function () {
+        syncCategoryUi(this.value);
+        applyFilter();
+      });
+
+      async function ensureScopeLoadedAndApply() {
+        var q = getRekapQueryParams();
+        var nextKey = (document.getElementById('flt-db-scope').value === 'all') ? 'ALL' : ((q.semester || '*') + '|' + (q.tahunAjaran || '*'));
+        if (fetchedScopeKey !== 'ALL' && nextKey !== fetchedScopeKey) {
+          AppCore.showLoading('Memuat data periode...');
+          try { await loadAll(false, { skipBoot: true, preserveFilters: true }); }
+          finally { AppCore.hideLoading(); }
+        } else {
+          applyFilter();
+        }
+      }
+
+      document.getElementById('flt-db-scope').addEventListener('change', ensureScopeLoadedAndApply);
+      document.getElementById('btn-apply-filter').addEventListener('click', ensureScopeLoadedAndApply);
+      document.getElementById('flt-search').addEventListener('input', applyFilter);
+      document.getElementById('btn-reset-filter').addEventListener('click', function () {
+        syncCategoryUi('ALL');
+        document.getElementById('flt-kelas').value = lockedKelas || '';
+        document.getElementById('flt-guru').value = '';
+        document.getElementById('flt-mapel').value = '';
+        document.getElementById('flt-semester').value = '';
+        document.getElementById('flt-ta').value = '';
+        document.getElementById('flt-start').value = '';
+        document.getElementById('flt-end').value = '';
+        document.getElementById('flt-search').value = '';
+        document.getElementById('flt-db-scope').value = 'all';
+        ensureScopeLoadedAndApply();
+      });
+
+      document.getElementById('kehadiran-page-size').addEventListener('change', function () { renderTable(1); });
+      document.getElementById('btn-prev-pg').addEventListener('click', function () { if (curPage > 1) renderTable(curPage - 1); });
+      document.getElementById('btn-next-pg').addEventListener('click', function () {
+        var size = parseInt(document.getElementById('kehadiran-page-size').value, 10) || 50;
+        var totPg = Math.ceil(rankedStudents.length / size) || 1;
+        if (curPage < totPg) renderTable(curPage + 1);
+      });
+
+      document.getElementById('btn-export-excel').addEventListener('click', function () {
+        var aoa = [['No', 'NISN', 'Nama Siswa', 'Kelas', 'Jenis Kelamin', 'Jumlah Alpa', 'Jumlah Sakit', 'Jumlah Izin', 'Jumlah Dispen']];
+        rankedStudents.forEach(function (st, idx) {
+          aoa.push([idx + 1, st.nisn ? ("'" + st.nisn) : '-', st.nama, st.kelas || '-', formatGenderLabel(st.jk), st.alpa, st.sakit, st.izin, st.dispen]);
+        });
+        AppCore.exportToExcel('Rekap_Kehadiran_Murid_SIGURU_' + AppCore.todayYmd() + '.xlsx', 'RekapKehadiran', aoa, true);
+      });
+
+      document.getElementById('btn-export-pdf').addEventListener('click', async function () {
+        var fltG = document.getElementById('flt-guru').value.trim();
+        var ttdNama = fltG || (user.role === 'Guru' ? (user.namaGuru || user.username) : '-');
+        var guruObj = guruList.find(function (x) { return x.nama === ttdNama; });
+        var ttdNip = guruObj ? guruObj.nip : (ttdNama === user.namaGuru ? user.nip : '-');
+        var filterSummary = 'Kelas: ' + (document.getElementById('flt-kelas').value || 'Semua') +
+          ' | Mapel: ' + (document.getElementById('flt-mapel').value || 'Semua') +
+          ' | Smt: ' + (document.getElementById('flt-semester').value || 'Semua') +
+          ' | TA: ' + (document.getElementById('flt-ta').value || 'Semua');
+
+        try {
+          await PdfEngine.generateRekapKehadiranPdf({
+            rows: rankedStudents,
+            settings: settings,
+            categoryLabel: getCategoryLabel(activeCategory),
+            filterSummary: filterSummary,
+            teacherInfo: {
+              roleLabel: 'Guru / Wali Kelas,',
+              name: ttdNama,
+              nip: ttdNip,
+              ttdDataUrl: (ttdNama === user.namaGuru ? user.ttdDataUrl : '')
+            }
+          });
+        } catch (err) {
+          AppCore.showToast(err.message, 'error');
+        }
+      });
+
+      syncCategoryUi('ALL');
+      try { await loadAll(false); }
+      catch (err) { AppCore.showToast(err.message, 'error'); }
+    })();
+  </script>
+</body>
+</html>

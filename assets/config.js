@@ -4,14 +4,14 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.5.0',
-  VERSION_DATE: '17 Des 2026',
+  APP_VERSION: 'v3.6.0',
+  VERSION_DATE: '19 Des 2026',
   VERSION_NOTES: [
+    'Menu baru Rekap Kehadiran di grup Laporan & Rekap untuk melacak peringkat murid dengan Alpa, Sakit, Izin, dan Dispen terbanyak lengkap filter kategori, popup rincian tanggal, serta ekspor Excel & PDF.',
     'Optimasi Kecepatan Database: Chunked Server Cache >95KB, Filter Server Fleksibel (Semester/TA/Kelas/Tanggal/Limit), Deduplikasi Payload TTD, Request In-Flight Deduplication & Paralel SWR.',
     'Desain UI/UX Minimalist Flat Design bebas bayangan berat dengan animasi Morph pada navigasi, kartu, tab, switch & modal.',
     'Responsif Mobile-First dengan navigasi cepat tombol bawah per hak akses (Admin, Guru, Guru Mapel, Murid, & Guest).',
-    'Menu TTD Kepala Sekolah terintegrasi di Pengaturan Sistem (URL / Upload Drive / Kanvas TTD Langsung) beserta cetak PDF Kop Surat & TTD Resmi.',
-    'Endpoint Web App Default terhubung ke deployment Apps Script terbaru & pedoman update di Catatan.md.'
+    'Menu TTD Kepala Sekolah terintegrasi di Pengaturan Sistem (URL / Upload Drive / Kanvas TTD Langsung) beserta cetak PDF Kop Surat & TTD Resmi.'
   ],
 
   DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzsVSMcbHgDi8Oar4sRuZePqhsLSTROR_N0ej4h9nbJSnWXStnYot0vRU1U1SWtL5Y1/exec',
@@ -51,6 +51,7 @@ window.APP_CONFIG = {
       theme: 'grp-theme-hasil',
       items: [
         { label: 'Rekap Absen Murid', href: 'rekap-absen.html', icon: 'recap', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] },
+        { label: 'Rekap Kehadiran', href: 'rekap-kehadiran.html', icon: 'barChart', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] },
         { label: 'Hasil Jurnal Guru', href: 'hasil-jurnal.html', icon: 'book', roles: ['Admin', 'Guru', 'Guru Mapel', 'Guest'] }
       ]
     },
@@ -96,6 +97,7 @@ window.APP_CONFIG = {
     'Guest': [
       { label: 'Beranda', href: 'index.html', icon: 'dashboard' },
       { label: 'Rekap Absen', href: 'rekap-absen.html', icon: 'recap' },
+      { label: 'Kehadiran', href: 'rekap-kehadiran.html', icon: 'barChart' },
       { label: 'Hasil Jurnal', href: 'hasil-jurnal.html', icon: 'book' },
       { label: 'Login', href: 'login.html', icon: 'login' }
     ]
