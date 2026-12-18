@@ -10,7 +10,7 @@
 | Komponen | Nilai / Konfigurasi Aktif |
 | :--- | :--- |
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
-| **Versi Frontend (`assets/config.js`)** | `v3.8.1` (`APP_VERSION`) |
+| **Versi Frontend (`assets/config.js`)** | `v3.8.2` (`APP_VERSION`) |
 | **Versi Skema Backend (`backend/Code.gs`)** | `3.8.1` (`CONFIG.SCHEMA_VERSION`) |
 | **Spreadsheet Database ID** | `1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE` |
 | **Folder Upload Google Drive ID** | `1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae` |
@@ -155,6 +155,8 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
   - Penambahan tanda wajib `*` dan validasi ketat seluruh field **Formulir Log Kegiatan Mengajar (KBM)** (`form-jurnal.html`, popup Mode Publik di `hasil-jurnal.html`, serta `submitJurnalEndpoint` di `backend/Code.gs`), serta penguncian otomatis tombol Simpan dan verifikasi `fileId`/`url` di `createEvidenceManager` selama proses upload bukti ke Drive masih berlangsung.
 - **`v3.8.0`** *(Rilis Sebelumnya)*:
   - Penambahan **Master Perangkat Kelas** ([master-perangkat.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/master-perangkat.html) & sheet `DataPerangkatKelas`), **Jurnal Murid** ([jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/jurnal-murid.html) & sheet `JurnalMurid`), **Hasil Jurnal Murid** ([hasil-jurnal-murid.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/hasil-jurnal-murid.html)) pada grup Laporan & Rekap serta Web Publik dengan tombol popup `+ Input Jurnal Murid`, dan pembatasan `Rekap Kehadiran` agar tidak tampil di Web Publik.
-- **`v3.8.1`** *(Rilis Saat Ini)*:
+- **`v3.8.1`** *(Rilis Sebelumnya)*:
   - Pemisahan kolom & pengaturan URL Sumber Data antara **Jurnal Mengajar** (`Link Hasil Jurnal` / `linkHasilJurnal`) dan **Jurnal Murid** (`Link Hasil Jurnal Murid` / `linkHasilJurnalMurid`) pada `Pengaturan` database, menu Pengaturan Sistem (`#sec-drive-api`), serta generator PDF & DOCX (`generateRekapJurnalMuridPdf` / `generateRekapJurnalMuridDocx`).
   - Penambahan tombol **Buka Web Publik &rarr;** pada [dashboard.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/dashboard.html) khusus akun `Admin`.
+- **`v3.8.2`** *(Rilis Saat Ini)*:
+  - Penambahan tombol pintasan **Buka Web Publik** pada **Sidebar** (tepat di atas tombol `Keluar`) dan **Web Publik** pada **Topbar** ([app-core.js](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/assets/app-core.js)) yang tampil eksklusif untuk akun dengan role `Admin`, melengkapi tombol `Buka Web Publik →` pada Hero Banner `dashboard.html`.

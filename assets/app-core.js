@@ -851,6 +851,9 @@
         '<a href="login.html" class="w-full flat-btn flat-btn-primary text-xs py-2">' + iconSvg('login', 'w-4 h-4') + '<span>Masuk Akun</span></a>';
     } else {
       sidebarHtml += '<div class="px-2 py-1 text-xs text-slate-600 truncate"><strong>' + escapeHtml(user.namaGuru || user.namaLengkap || user.username) + '</strong></div>' +
+        (role === 'Admin'
+          ? '<a href="index.html" class="w-full flat-btn bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs py-2">' + iconSvg('link', 'w-4 h-4') + '<span>Buka Web Publik</span></a>'
+          : '') +
         '<button type="button" id="btn-sidebar-logout" class="w-full flat-btn flat-btn-danger text-xs py-2">' + iconSvg('logout', 'w-4 h-4') + '<span>Keluar</span></button>';
     }
     sidebarHtml += '</div></aside>';
@@ -876,6 +879,9 @@
           '<button type="button" id="btn-header-clear-cache" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 transition cursor-pointer shrink-0" title="Bersihkan Cache & Muat Ulang">' +
             iconSvg('trash', 'w-4 h-4') +
           '</button>' +
+          (!isGuest && role === 'Admin'
+            ? '<a href="index.html" class="hidden sm:inline-flex flat-btn bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs py-1.5 px-3" title="Buka Halaman Web Publik">' + iconSvg('link', 'w-3.5 h-3.5') + '<span>Web Publik</span></a>'
+            : '') +
           (isGuest
             ? '<a href="login.html" class="flat-btn flat-btn-primary text-xs py-1.5 px-3">' + iconSvg('login', 'w-3.5 h-3.5') + '<span>Login</span></a>'
             : '<a href="profil.html" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 no-underline">' +
