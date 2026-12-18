@@ -10,7 +10,7 @@
 | Komponen | Nilai / Konfigurasi Aktif |
 | :--- | :--- |
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
-| **Versi Frontend (`assets/config.js`)** | `v3.8.2` (`APP_VERSION`) |
+| **Versi Frontend (`assets/config.js`)** | `v3.8.3` (`APP_VERSION`) |
 | **Versi Skema Backend (`backend/Code.gs`)** | `3.8.1` (`CONFIG.SCHEMA_VERSION`) |
 | **Spreadsheet Database ID** | `1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE` |
 | **Folder Upload Google Drive ID** | `1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae` |
@@ -158,5 +158,7 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 - **`v3.8.1`** *(Rilis Sebelumnya)*:
   - Pemisahan kolom & pengaturan URL Sumber Data antara **Jurnal Mengajar** (`Link Hasil Jurnal` / `linkHasilJurnal`) dan **Jurnal Murid** (`Link Hasil Jurnal Murid` / `linkHasilJurnalMurid`) pada `Pengaturan` database, menu Pengaturan Sistem (`#sec-drive-api`), serta generator PDF & DOCX (`generateRekapJurnalMuridPdf` / `generateRekapJurnalMuridDocx`).
   - Penambahan tombol **Buka Web Publik &rarr;** pada [dashboard.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/dashboard.html) khusus akun `Admin`.
-- **`v3.8.2`** *(Rilis Saat Ini)*:
+- **`v3.8.2`** *(Rilis Sebelumnya)*:
   - Penambahan tombol pintasan **Buka Web Publik** pada **Sidebar** (tepat di atas tombol `Keluar`) dan **Web Publik** pada **Topbar** ([app-core.js](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/assets/app-core.js)) yang tampil eksklusif untuk akun dengan role `Admin`, melengkapi tombol `Buka Web Publik →` pada Hero Banner `dashboard.html`.
+- **`v3.8.3`** *(Rilis Saat Ini)*:
+  - Perbaikan tata letak Sidebar mode mobile (`@media (max-width: 1023px)` di [app-theme.css](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/assets/app-theme.css) & [app-core.js](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/assets/app-core.js)): teks nama pengguna di atas tombol `Buka Web Publik` disembunyikan pada layar mobile (`hidden lg:block`) dan batas bawah `.app-sidebar` berhenti tepat di atas `.mobile-bottom-nav` sehingga tombol `Keluar` tidak terhalang navigasi bawah.

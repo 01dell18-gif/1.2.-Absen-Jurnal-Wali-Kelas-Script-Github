@@ -850,7 +850,7 @@
       sidebarHtml += '<a href="index.html" class="sidebar-link text-xs text-slate-600">' + iconSvg('dashboard', 'w-4 h-4') + '<span>Beranda Publik</span></a>' +
         '<a href="login.html" class="w-full flat-btn flat-btn-primary text-xs py-2">' + iconSvg('login', 'w-4 h-4') + '<span>Masuk Akun</span></a>';
     } else {
-      sidebarHtml += '<div class="px-2 py-1 text-xs text-slate-600 truncate"><strong>' + escapeHtml(user.namaGuru || user.namaLengkap || user.username) + '</strong></div>' +
+      sidebarHtml += '<div class="hidden lg:block px-2 py-1 text-xs text-slate-600 truncate"><strong>' + escapeHtml(user.namaGuru || user.namaLengkap || user.username) + '</strong></div>' +
         (role === 'Admin'
           ? '<a href="index.html" class="w-full flat-btn bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs py-2">' + iconSvg('link', 'w-4 h-4') + '<span>Buka Web Publik</span></a>'
           : '') +

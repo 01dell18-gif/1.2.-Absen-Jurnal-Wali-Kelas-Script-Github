@@ -680,7 +680,10 @@ table thead th {
 }
 
 @media (max-width: 1023px) {
-  .app-sidebar { transform: translateX(-100%); }
+  .app-sidebar {
+    transform: translateX(-100%);
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  }
   .app-sidebar.open { transform: translateX(0); }
   .app-main-wrap { margin-left: 0; padding-bottom: calc(var(--bottom-nav-h) + 18px + env(safe-area-inset-bottom, 0px)); }
   .app-content { padding: 0.75rem; }

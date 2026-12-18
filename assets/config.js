@@ -4,9 +4,10 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.8.2',
+  APP_VERSION: 'v3.8.3',
   VERSION_DATE: '19 Des 2026',
   VERSION_NOTES: [
+    'Perbaikan tampilan drawer Sidebar mode mobile: menyembunyikan teks nama user di atas tombol Buka Web Publik & menyesuaikan tinggi sidebar agar tombol Keluar tampil penuh di atas bar navigasi bawah.',
     'Penambahan tombol pintasan Buka Web Publik di Sidebar & Topbar khusus untuk role Admin (melengkapi tombol di Hero Banner Dashboard).',
     'Pemisahan Sumber Data URL antara Jurnal Mengajar Guru (Link Hasil Jurnal) dan Jurnal Murid (Link Hasil Jurnal Murid) pada Pengaturan Sistem, database, PDF, & DOCX.',
     'Penambahan tombol pintasan Buka Web Publik pada Dashboard Admin.',
