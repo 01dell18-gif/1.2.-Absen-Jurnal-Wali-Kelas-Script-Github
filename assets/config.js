@@ -4,9 +4,10 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.8.3',
+  APP_VERSION: 'v3.8.4',
   VERSION_DATE: '19 Des 2026',
   VERSION_NOTES: [
+    'Penyelarasan tombol penting navigasi bawah mobile di seluruh halaman termasuk login.html (Beranda, Rekap Absen, Jurnal Guru, Jurnal Murid, Login) & label Hasil Jurnal pada Guru Mapel.',
     'Perbaikan tampilan drawer Sidebar mode mobile: menyembunyikan teks nama user di atas tombol Buka Web Publik & menyesuaikan tinggi sidebar agar tombol Keluar tampil penuh di atas bar navigasi bawah.',
     'Penambahan tombol pintasan Buka Web Publik di Sidebar & Topbar khusus untuk role Admin (melengkapi tombol di Hero Banner Dashboard).',
     'Pemisahan Sumber Data URL antara Jurnal Mengajar Guru (Link Hasil Jurnal) dan Jurnal Murid (Link Hasil Jurnal Murid) pada Pengaturan Sistem, database, PDF, & DOCX.',
@@ -91,7 +92,7 @@ window.APP_CONFIG = {
       { label: 'Dashboard', href: 'dashboard.html', icon: 'dashboard' },
       { label: 'Absen', href: 'form-absen.html', icon: 'attendance' },
       { label: 'Jurnal', href: 'form-jurnal.html', icon: 'book' },
-      { label: 'Hasil', href: 'hasil-jurnal.html', icon: 'recap' },
+      { label: 'Hasil Jurnal', href: 'hasil-jurnal.html', icon: 'recap' },
       { label: 'Menu', action: 'drawer', icon: 'menu' }
     ],
     'Murid': [
