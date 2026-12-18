@@ -10,7 +10,7 @@
 | Komponen | Nilai / Konfigurasi Aktif |
 | :--- | :--- |
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
-| **Versi Frontend (`assets/config.js`)** | `v3.7.0` (`APP_VERSION`) |
+| **Versi Frontend (`assets/config.js`)** | `v3.7.1` (`APP_VERSION`) |
 | **Versi Skema Backend (`backend/Code.gs`)** | `3.5.0` (`CONFIG.SCHEMA_VERSION`) |
 | **Spreadsheet Database ID** | `1pSL4ujUsXoD5x0tMw2slyftgCGxMnbOXVFo-VYWhNUQ` |
 | **Folder Upload Google Drive ID** | `1hTK1TcaEH0Etrc8SQgIdSHp-Z8u-9xuq` |
@@ -143,5 +143,8 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 - **`v3.6.0`** *(Rilis Saat Ini)*:
   - Penambahan menu **`Rekap Kehadiran`** ([rekap-kehadiran.html](file:///d:/Downloads/Share-DKV%20F/COBA/1,2.%20Absen%26Jurnal%20Apps%20Script/rekap-kehadiran.html)) pada grup **Laporan & Rekap** untuk memantau otomatis murid dengan akumulasi **Alpa, Sakit, Izin, dan Dispen terbanyak**.
   - Dilengkapi 4 kartu ringkasan murid teratas per kategori, filter cepat pilihan kategori (`Semua (A/S/I/D)`, `Alpa`, `Sakit`, `Izin`, `Dispen`) + *Menu Filter Dropdown* (`Kelas`, `Guru`, `Mapel`, `Semester`, `TA`, `Tanggal`, `Cari Cepat`, `Mode Cepat / Semua Riwayat`), tabel `NISN, Nama Siswa, Jenis Kelamin, Jumlah Alpa, Jumlah Sakit, Jumlah Izin, Jumlah Dispen`, popup rincian tanggal ketidakhadiran siswa, serta ekspor Excel dan PDF (`PdfEngine.generateRekapKehadiranPdf`).
-- **`v3.7.0`** *(Rilis Saat Ini)*:
+- **`v3.7.0`** *(Rilis Sebelumnya)*:
   - Penggantian **Ekspor Excel** menjadi **Ekspor DOCX** (`assets/docx-engine.js` berbasis `docx@9.18.0`) pada seluruh menu **Laporan & Rekap** (`rekap-absen.html`, `rekap-kehadiran.html`, `hasil-jurnal.html`) dengan layout, Kop Surat, Sumber Data klik-aktif, kolom tabel (`FIXED` layout), orientasi Portrait/Landscape, lampiran bukti foto & tautan Drive, serta dual signature Kepala Sekolah + TTD Guru & NIP persis seperti Ekspor PDF-nya. *(Menu `Master Data` & `Manajemen Pengguna` tetap mempertahankan `Template/Impor/Ekspor Excel` untuk alur impor massal `.xlsx`)*.
+- **`v3.7.1`** *(Rilis Saat Ini)*:
+  - Perbaikan *word-wrapping* ketat untuk URL panjang pada **Sumber Data** (PDF & DOCX di ketiga laporan: Rekap Absen, Rekap Kehadiran, Hasil Jurnal) serta tautan lampiran **Bukti** agar tetap berada di dalam margin kertas dan setiap baris terhubung ke URL utuhnya (`doc.link` / `ExternalHyperlink`).
+  - Penambahan tanda wajib `*` dan validasi ketat seluruh field **Formulir Log Kegiatan Mengajar (KBM)** (`form-jurnal.html`, popup Mode Publik di `hasil-jurnal.html`, serta `submitJurnalEndpoint` di `backend/Code.gs`), serta penguncian otomatis tombol Simpan dan verifikasi `fileId`/`url` di `createEvidenceManager` selama proses upload bukti ke Drive masih berlangsung.

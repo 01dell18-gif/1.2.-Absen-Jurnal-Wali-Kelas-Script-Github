@@ -2472,18 +2472,34 @@ function submitJurnalEndpoint(token, payload) {
   var d = payload.data || payload;
   var namaGuru = user.role === 'Guru' ? (user.namaGuru || user.username) : String(d.namaGuru || '').trim();
   var tanggal = String(d.tanggal || '').trim().slice(0, 10);
+  var semester = String(d.semester || '').trim();
+  var tahunAjaran = String(d.tahunAjaran || '').trim();
   var mapel = String(d.mapel || '').trim();
+  var jamKe = String(d.jamKe || '').trim();
   var kelas = ((user.role === 'Guru' || user.role === 'Guru Mapel' || user.role === 'Guest') && user.kelas)
     ? String(user.kelas).trim()
     : String(d.kelas || '').trim();
+  var pertemuanKe = String(d.pertemuanKe || '').trim();
+  var modelPembelajaran = String(d.modelPembelajaran || '').trim();
+  var muridTidakHadir = String(d.muridTidakHadir || '').trim();
+  var ketuntasanMateri = String(d.ketuntasanMateri || '').trim();
   var materi = String(d.materiPembelajaran || d.materi || '').trim();
+  var rawBuktiList = Array.isArray(d.buktiList) ? d.buktiList : [];
+  var hasBukti = rawBuktiList.some(function (b) { return !!(b && (b.url || b.fileId)); }) || !!String(d.buktiKegiatan || '').trim();
+  var ttdInput = String(d.ttdDataUrl || '').trim();
 
-  if (!tanggal || !namaGuru || !mapel || !kelas || !materi) {
-    return { ok: false, error: 'Tanggal, Nama Guru, Mata Pelajaran, Kelas, dan Materi wajib diisi.' };
+  if (!tanggal || !namaGuru || !semester || !tahunAjaran || !mapel || !kelas || !jamKe || !(parseInt(pertemuanKe, 10) >= 1) || !modelPembelajaran || !muridTidakHadir || !ketuntasanMateri || !materi) {
+    return { ok: false, error: 'Semua kolom bertanda (*) pada Formulir Log Kegiatan Mengajar (KBM) wajib diisi lengkap.' };
+  }
+  if (!hasBukti) {
+    return { ok: false, error: 'Lampiran Bukti Kegiatan (*) wajib diisi atau pastikan proses unggah ke Drive sudah selesai.' };
+  }
+  if (!ttdInput) {
+    return { ok: false, error: 'Tanda Tangan Digital Guru (*) wajib diisi sebelum menyimpan jurnal.' };
   }
 
   return withScriptLock_(function () {
-    var buktiList = Array.isArray(d.buktiList) ? d.buktiList : [];
+    var buktiList = rawBuktiList;
     var buktiMode = String(d.buktiMode || (buktiList.length ? buktiList[0].type || 'URL' : '')).trim();
     var buktiLinks = buktiList.map(function (b) { return b.url; }).filter(Boolean);
     var legacyText = buktiLinks.length ? buktiLinks.join(', \n') : String(d.buktiKegiatan || '').trim();
@@ -2493,22 +2509,22 @@ function submitJurnalEndpoint(token, payload) {
     }
 
     var now = nowIso_();
-    var ttd = String(d.ttdDataUrl || user.ttdDataUrl || '').trim();
+    var ttd = ttdInput;
     var jurnalId = 'JRN-' + generateRandomCode_(8);
 
     appendSheetRow_(SHEETS.JURNAL, {
       Tanggal: tanggal,
       'Nama Guru': namaGuru,
-      Semester: String(d.semester || getAutoSemester_(tanggal)).trim(),
-      'Tahun Ajaran': String(d.tahunAjaran || '').trim(),
+      Semester: semester,
+      'Tahun Ajaran': tahunAjaran,
       'Mata Pelajaran': mapel,
-      'Jam Ke': String(d.jamKe || '').trim(),
+      'Jam Ke': jamKe,
       Kelas: kelas,
-      'Pertemuan Ke': String(d.pertemuanKe || '1').trim(),
-      'Model Pembelajaran': String(d.modelPembelajaran || '').trim(),
+      'Pertemuan Ke': pertemuanKe,
+      'Model Pembelajaran': modelPembelajaran,
       'Materi Pembelajaran': materi,
-      'Murid Tidak Hadir': String(d.muridTidakHadir || 'Nihil').trim(),
-      'Ketuntasan Materi': String(d.ketuntasanMateri || 'Tuntas').trim(),
+      'Murid Tidak Hadir': muridTidakHadir,
+      'Ketuntasan Materi': ketuntasanMateri,
       'Bukti Kegiatan': legacyText,
       Timestamp: now,
       JurnalID: jurnalId,

@@ -16,31 +16,31 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h2 class="text-base font-extrabold text-slate-900">Formulir Log Kegiatan Mengajar (KBM)</h2>
-          <p class="text-xs text-slate-500">Catat materi ajar, cek otomatis siswa tidak hadir, TTD, dan unggah bukti kegiatan ke Google Drive</p>
+          <p class="text-xs text-slate-500">Catat materi ajar, cek otomatis siswa tidak hadir, TTD, dan unggah bukti kegiatan ke Google Drive. <span class="text-rose-600 font-bold">(*) Wajib diisi semua.</span></p>
         </div>
-        <span class="flat-badge badge-info">KBM Harian</span>
+        <span class="flat-badge badge-info">Wajib (*)</span>
       </div>
 
       <form id="form-jurnal" class="space-y-5">
         <!-- Baris 1 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div>
-            <label class="flat-label" for="jurnal-tanggal">Tanggal Mengajar</label>
+            <label class="flat-label" for="jurnal-tanggal">Tanggal Mengajar <span class="text-rose-600 font-bold">*</span></label>
             <input id="jurnal-tanggal" type="date" required class="flat-input">
           </div>
           <div>
-            <label class="flat-label" for="jurnal-guru">Nama Guru</label>
+            <label class="flat-label" for="jurnal-guru">Nama Guru <span class="text-rose-600 font-bold">*</span></label>
             <select id="jurnal-guru" required class="flat-select"></select>
           </div>
           <div>
-            <label class="flat-label" for="jurnal-semester">Semester</label>
+            <label class="flat-label" for="jurnal-semester">Semester <span class="text-rose-600 font-bold">*</span></label>
             <select id="jurnal-semester" required class="flat-select">
               <option value="Ganjil">Ganjil</option>
               <option value="Genap">Genap</option>
             </select>
           </div>
           <div>
-            <label class="flat-label" for="jurnal-ta">Tahun Ajaran</label>
+            <label class="flat-label" for="jurnal-ta">Tahun Ajaran <span class="text-rose-600 font-bold">*</span></label>
             <select id="jurnal-ta" required class="flat-select"></select>
           </div>
         </div>
@@ -48,21 +48,21 @@
         <!-- Baris 2 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div class="lg:col-span-2">
-            <label class="flat-label" for="jurnal-mapel">Mata Pelajaran</label>
+            <label class="flat-label" for="jurnal-mapel">Mata Pelajaran <span class="text-rose-600 font-bold">*</span></label>
             <input id="jurnal-mapel" type="text" required class="flat-input" placeholder="-- Pilih / Ketik Mapel --">
           </div>
           <div>
-            <label class="flat-label" for="jurnal-kelas">Rombel / Kelas</label>
+            <label class="flat-label" for="jurnal-kelas">Rombel / Kelas <span class="text-rose-600 font-bold">*</span></label>
             <input id="jurnal-kelas" type="text" required class="flat-input" placeholder="-- Pilih / Ketik Kelas --">
             <div id="badge-jurnal-kelas-locked" class="hidden mt-1 text-[11px] font-bold text-amber-800"></div>
           </div>
           <div>
-            <label class="flat-label" for="jurnal-jam">Jam Ke</label>
+            <label class="flat-label" for="jurnal-jam">Jam Ke <span class="text-rose-600 font-bold">*</span></label>
             <input id="jurnal-jam" type="text" required class="flat-input" placeholder="Cth: 1-3">
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="flat-label mb-0" for="jurnal-pertemuan">Pertemuan Ke</label>
+              <label class="flat-label mb-0" for="jurnal-pertemuan">Pertemuan Ke <span class="text-rose-600 font-bold">*</span></label>
               <span class="text-[10px] font-bold text-teal-700">Auto</span>
             </div>
             <input id="jurnal-pertemuan" type="number" min="1" required value="1" class="flat-input text-center font-extrabold text-teal-800">
@@ -72,21 +72,21 @@
         <!-- Baris 3 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div>
-            <label class="flat-label" for="jurnal-model">Model / Metode Pembelajaran</label>
-            <input id="jurnal-model" type="text" class="flat-input" placeholder="Cth: PBL, Diskusi, Praktik">
+            <label class="flat-label" for="jurnal-model">Model / Metode Pembelajaran <span class="text-rose-600 font-bold">*</span></label>
+            <input id="jurnal-model" type="text" required class="flat-input" placeholder="Cth: PBL, Diskusi, Praktik">
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="flat-label mb-0" for="jurnal-tidak-hadir">Siswa Tidak Hadir</label>
+              <label class="flat-label mb-0" for="jurnal-tidak-hadir">Siswa Tidak Hadir <span class="text-rose-600 font-bold">*</span></label>
               <button type="button" id="btn-cek-absen" class="text-[11px] font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-lg">
                 Cek Data Absen
               </button>
             </div>
-            <input id="jurnal-tidak-hadir" type="text" class="flat-input" placeholder="Cth: Budi (S) atau Nihil">
+            <input id="jurnal-tidak-hadir" type="text" required class="flat-input" placeholder="Cth: Budi (S) atau Nihil">
           </div>
           <div>
-            <label class="flat-label" for="jurnal-ketuntasan">Ketuntasan Materi</label>
-            <input id="jurnal-ketuntasan" type="text" class="flat-input" placeholder="Tuntas / Berlanjut">
+            <label class="flat-label" for="jurnal-ketuntasan">Ketuntasan Materi <span class="text-rose-600 font-bold">*</span></label>
+            <input id="jurnal-ketuntasan" type="text" required class="flat-input" placeholder="Tuntas / Berlanjut">
           </div>
         </div>
 
@@ -95,7 +95,7 @@
 
         <!-- Baris 4: Materi -->
         <div>
-          <label class="flat-label" for="jurnal-materi">Rincian Materi Pembelajaran</label>
+          <label class="flat-label" for="jurnal-materi">Rincian Materi Pembelajaran <span class="text-rose-600 font-bold">*</span></label>
           <textarea id="jurnal-materi" rows="3" required class="flat-textarea" placeholder="Tuliskan tujuan pembelajaran, topik bahasan, atau materi yang diajarkan secara rinci..."></textarea>
         </div>
 
@@ -106,8 +106,8 @@
         <div class="ttd-card space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-xs font-extrabold text-indigo-950">Tanda Tangan Digital Guru</h3>
-              <p class="text-[11px] text-indigo-800">Otomatis memakai TTD dari Profil Anda, atau tanda tangani langsung di sini.</p>
+              <h3 class="text-xs font-extrabold text-indigo-950">Tanda Tangan Digital Guru <span class="text-rose-600 font-bold">*</span></h3>
+              <p class="text-[11px] text-indigo-800">Wajib diisi. Otomatis memakai TTD dari Profil Anda, atau tanda tangani langsung di sini.</p>
             </div>
             <div class="flex gap-2">
               <button type="button" id="btn-load-profile-ttd" class="flat-btn flat-btn-info text-xs py-1 px-2.5">Pakai TTD Profil</button>
@@ -167,15 +167,23 @@
       var ketuntasanCombo = AppCore.createComboBox(document.getElementById('jurnal-ketuntasan'), {
         items: ['Tuntas', 'Berlanjut', 'Belum Tuntas', '-']
       });
-      var evidenceMgr = AppCore.createEvidenceManager('jurnal-evidence-box', 'BuktiJurnal');
-      var ttdPad = AppCore.createSignaturePad('canvas-ttd-jurnal');
+      var evidenceMgr = AppCore.createEvidenceManager('jurnal-evidence-box', 'BuktiJurnal', { required: true });
+      var ttdCleared = false;
+      var ttdPad = AppCore.createSignaturePad('canvas-ttd-jurnal', { onChange: function () { ttdCleared = false; } });
       if (user.ttdDataUrl) ttdPad.loadDataUrl(user.ttdDataUrl);
 
       document.getElementById('btn-load-profile-ttd').addEventListener('click', function () {
-        if (user.ttdDataUrl) ttdPad.loadDataUrl(user.ttdDataUrl);
-        else AppCore.showToast('Anda belum menyimpan TTD di halaman Profil Saya.', 'info');
+        if (user.ttdDataUrl) {
+          ttdCleared = false;
+          ttdPad.loadDataUrl(user.ttdDataUrl);
+        } else {
+          AppCore.showToast('Anda belum menyimpan TTD di halaman Profil Saya.', 'info');
+        }
       });
-      document.getElementById('btn-clear-jurnal-ttd').addEventListener('click', function () { ttdPad.clear(); });
+      document.getElementById('btn-clear-jurnal-ttd').addEventListener('click', function () {
+        ttdPad.clear();
+        ttdCleared = true;
+      });
 
       function setupGuruField() {
         var selGuru = document.getElementById('jurnal-guru');
@@ -372,22 +380,54 @@
 
       document.getElementById('form-jurnal').addEventListener('submit', async function (e) {
         e.preventDefault();
+        var evCheck = evidenceMgr.validate();
+        if (!evCheck.ok) {
+          AppCore.showToast(evCheck.error, 'warn');
+          return;
+        }
         var ev = evidenceMgr.getValue();
-        var ttdUrl = ttdPad.isEmpty() ? (user.ttdDataUrl || '') : ttdPad.toDataUrl();
+        var ttdUrl = !ttdPad.isEmpty() ? ttdPad.toDataUrl() : (!ttdCleared && user.ttdDataUrl ? user.ttdDataUrl : '');
+
+        var requiredChecks = [
+          { id: 'jurnal-tanggal', val: document.getElementById('jurnal-tanggal').value, label: 'Tanggal Mengajar' },
+          { id: 'jurnal-guru', val: user.role === 'Guru' ? (user.namaGuru || user.username) : document.getElementById('jurnal-guru').value, label: 'Nama Guru' },
+          { id: 'jurnal-semester', val: document.getElementById('jurnal-semester').value, label: 'Semester' },
+          { id: 'jurnal-ta', val: document.getElementById('jurnal-ta').value, label: 'Tahun Ajaran' },
+          { id: 'jurnal-mapel', val: document.getElementById('jurnal-mapel').value.trim(), label: 'Mata Pelajaran' },
+          { id: 'jurnal-kelas', val: document.getElementById('jurnal-kelas').value.trim(), label: 'Rombel / Kelas' },
+          { id: 'jurnal-jam', val: document.getElementById('jurnal-jam').value.trim(), label: 'Jam Ke' },
+          { id: 'jurnal-pertemuan', val: (parseInt(document.getElementById('jurnal-pertemuan').value, 10) >= 1) ? document.getElementById('jurnal-pertemuan').value : '', label: 'Pertemuan Ke' },
+          { id: 'jurnal-model', val: document.getElementById('jurnal-model').value.trim(), label: 'Model / Metode Pembelajaran' },
+          { id: 'jurnal-tidak-hadir', val: document.getElementById('jurnal-tidak-hadir').value.trim(), label: 'Siswa Tidak Hadir' },
+          { id: 'jurnal-ketuntasan', val: document.getElementById('jurnal-ketuntasan').value.trim(), label: 'Ketuntasan Materi' },
+          { id: 'jurnal-materi', val: document.getElementById('jurnal-materi').value.trim(), label: 'Rincian Materi Pembelajaran' }
+        ];
+        for (var ci = 0; ci < requiredChecks.length; ci++) {
+          if (!String(requiredChecks[ci].val || '').trim()) {
+            var missEl = document.getElementById(requiredChecks[ci].id);
+            if (missEl && typeof missEl.focus === 'function') missEl.focus();
+            AppCore.showToast('Kolom "' + requiredChecks[ci].label + '" wajib diisi!', 'warn');
+            return;
+          }
+        }
+        if (!ttdUrl) {
+          AppCore.showToast('Tanda Tangan Digital Guru (*) wajib diisi sebelum menyimpan!', 'warn');
+          return;
+        }
 
         var payload = {
-          tanggal: document.getElementById('jurnal-tanggal').value,
-          namaGuru: user.role === 'Guru' ? (user.namaGuru || user.username) : document.getElementById('jurnal-guru').value,
-          semester: document.getElementById('jurnal-semester').value,
-          tahunAjaran: document.getElementById('jurnal-ta').value,
-          mapel: document.getElementById('jurnal-mapel').value.trim(),
-          jamKe: document.getElementById('jurnal-jam').value.trim(),
-          kelas: document.getElementById('jurnal-kelas').value.trim(),
-          pertemuanKe: document.getElementById('jurnal-pertemuan').value,
-          modelPembelajaran: document.getElementById('jurnal-model').value.trim(),
-          materiPembelajaran: document.getElementById('jurnal-materi').value.trim(),
-          muridTidakHadir: document.getElementById('jurnal-tidak-hadir').value.trim() || 'Nihil',
-          ketuntasanMateri: document.getElementById('jurnal-ketuntasan').value.trim() || 'Tuntas',
+          tanggal: requiredChecks[0].val,
+          namaGuru: requiredChecks[1].val,
+          semester: requiredChecks[2].val,
+          tahunAjaran: requiredChecks[3].val,
+          mapel: requiredChecks[4].val,
+          kelas: requiredChecks[5].val,
+          jamKe: requiredChecks[6].val,
+          pertemuanKe: requiredChecks[7].val,
+          modelPembelajaran: requiredChecks[8].val,
+          muridTidakHadir: requiredChecks[9].val,
+          ketuntasanMateri: requiredChecks[10].val,
+          materiPembelajaran: requiredChecks[11].val,
           buktiMode: ev.mode,
           buktiList: ev.list,
           ttdDataUrl: ttdUrl
@@ -414,7 +454,9 @@
             setupGuruField();
             applyLockedKelas();
             evidenceMgr.reset();
+            ttdCleared = false;
             if (user.ttdDataUrl) ttdPad.loadDataUrl(user.ttdDataUrl);
+            else ttdPad.clear();
             document.getElementById('container-absen-checker').classList.add('hidden');
             scheduleAutoPertemuan();
           }

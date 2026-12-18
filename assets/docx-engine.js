@@ -453,22 +453,72 @@
     ];
   }
 
-  function buildSumberDataParagraph(D, url) {
+  function wrapStringStrict(str, maxChars) {
+    var text = String(str || '').trim();
+    if (!text) return [];
+    maxChars = maxChars || 76;
+    var breakChars = '/?&=-_#.,:;';
+    var lines = [];
+    text.split('\n').forEach(function (para) {
+      var words = para.trim().split(/\s+/).filter(Boolean);
+      var cur = '';
+      words.forEach(function (w) {
+        var cand = cur ? (cur + ' ' + w) : w;
+        if (cand.length <= maxChars) {
+          cur = cand;
+        } else {
+          if (cur) { lines.push(cur); cur = ''; }
+          if (w.length <= maxChars) {
+            cur = w;
+          } else {
+            var i = 0;
+            while (i < w.length) {
+              var end = Math.min(w.length, i + maxChars);
+              if (end < w.length) {
+                var bestBreak = -1;
+                for (var k = end - 1; k >= i + Math.floor(maxChars * 0.5); k--) {
+                  if (breakChars.indexOf(w.charAt(k)) !== -1) {
+                    bestBreak = k + 1;
+                    break;
+                  }
+                }
+                if (bestBreak > i) end = bestBreak;
+              }
+              lines.push(w.slice(i, end));
+              i = end;
+            }
+          }
+        }
+      });
+      if (cur) lines.push(cur);
+    });
+    return lines;
+  }
+
+  function makeWrappedTextRuns(D, text, maxChars, runOpts) {
+    var lines = wrapStringStrict(text, maxChars);
+    if (!lines.length) return [new D.TextRun(Object.assign({ text: '-' }, runOpts || {}))];
+    return lines.map(function (ln, idx) {
+      return new D.TextRun(Object.assign({ text: ln, break: idx > 0 ? 1 : 0 }, runOpts || {}));
+    });
+  }
+
+  function buildSumberDataParagraph(D, url, isLandscape) {
     var s = String(url || '').trim();
     if (!s) return null;
     var safeUrl = resolveSafeHttpUrl(s);
     var label = 'Sumber Data: ' + toDocText(s);
+    var maxChars = isLandscape ? 115 : 74;
+    var runStyle = safeUrl
+      ? { size: 16, color: '0369A1', underline: {} }
+      : { size: 16, color: '0369A1' };
+    var runs = makeWrappedTextRuns(D, label, maxChars, runStyle);
     return new D.Paragraph({
       alignment: D.AlignmentType.CENTER,
-      spacing: { before: 20, after: 120 },
-      children: [
-        safeUrl
-          ? new D.ExternalHyperlink({
-              link: safeUrl,
-              children: [new D.TextRun({ text: label, size: 16, color: '0369A1', underline: {} })]
-            })
-          : new D.TextRun({ text: label, size: 16, color: '0369A1' })
-      ]
+      spacing: { before: 20, after: 120, line: 240 },
+      children: safeUrl
+        ? [new D.ExternalHyperlink({ link: safeUrl, children: runs })]
+        : runs
     });
   }
 
@@ -643,8 +693,8 @@
           cardParas.push(new D.Paragraph({
             alignment: D.AlignmentType.CENTER,
             shading: { fill: 'EFF6FF', type: D.ShadingType.CLEAR, color: 'auto' },
-            spacing: { before: 0, after: 50 },
-            children: [new D.TextRun({ text: toDocText(it.linkUrl.replace(/^https?:\/\//i, '')).slice(0, 48), size: 12, color: '475569' })]
+            spacing: { before: 0, after: 50, line: 220 },
+            children: makeWrappedTextRuns(D, toDocText(it.linkUrl.replace(/^https?:\/\//i, '')), 32, { size: 11, color: '475569' })
           }));
         }
 
@@ -786,10 +836,10 @@
     }));
     children.push(new D.Paragraph({
       alignment: D.AlignmentType.CENTER,
-      spacing: { before: 0, after: 40 },
-      children: [new D.TextRun({ text: toDocText(filterSummary), size: 17, color: '475569' })]
+      spacing: { before: 0, after: 40, line: 240 },
+      children: makeWrappedTextRuns(D, toDocText(filterSummary), 82, { size: 17, color: '475569' })
     }));
-    var sumberPara = buildSumberDataParagraph(D, settings.linkHasilAbsen);
+    var sumberPara = buildSumberDataParagraph(D, settings.linkHasilAbsen, false);
     if (sumberPara) children.push(sumberPara);
 
     var summaryList = sh.summarizeAbsenByStudent(rows);
@@ -888,9 +938,11 @@
     }));
     children.push(new D.Paragraph({
       alignment: D.AlignmentType.CENTER,
-      spacing: { before: 0, after: 120 },
-      children: [new D.TextRun({ text: toDocText(filterSummary), size: 16, color: '475569' })]
+      spacing: { before: 0, after: settings.linkHasilAbsen ? 40 : 120, line: 240 },
+      children: makeWrappedTextRuns(D, toDocText(filterSummary), 82, { size: 16, color: '475569' })
     }));
+    var sumberKehadiranPara = buildSumberDataParagraph(D, settings.linkHasilAbsen, false);
+    if (sumberKehadiranPara) children.push(sumberKehadiranPara);
 
     var bodyRows = rows.length
       ? rows.map(function (r, idx) {
@@ -955,10 +1007,10 @@
     var subText = toDocText(filterSummary) + (effSummary ? ('  |  ' + toDocText(effSummary)) : '');
     children.push(new D.Paragraph({
       alignment: D.AlignmentType.CENTER,
-      spacing: { before: 0, after: 40 },
-      children: [new D.TextRun({ text: subText, size: 17, color: '475569' })]
+      spacing: { before: 0, after: 40, line: 240 },
+      children: makeWrappedTextRuns(D, subText, 125, { size: 17, color: '475569' })
     }));
-    var sumberPara = buildSumberDataParagraph(D, settings.linkHasilJurnal);
+    var sumberPara = buildSumberDataParagraph(D, settings.linkHasilJurnal, true);
     if (sumberPara) children.push(sumberPara);
 
     var rowMeta = await sh.prepareJurnalRowMeta(rows, sigMap, teacherInfo);

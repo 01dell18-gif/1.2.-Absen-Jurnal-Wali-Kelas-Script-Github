@@ -171,7 +171,7 @@
       }
 
       var method = options.method || 'POST';
-      var timeoutMs = options.timeoutMs || (action === 'uploadFileToDrive' ? 45000 : 28000);
+      var timeoutMs = options.timeoutMs || (action === 'uploadFileToDrive' ? 90000 : 28000);
       var controller = new AbortController();
       var timer = setTimeout(function () { controller.abort(); }, timeoutMs);
 
@@ -1042,27 +1042,63 @@
     });
   }
 
-  function createEvidenceManager(containerId, subFolder) {
+  function createEvidenceManager(containerId, subFolder, opts) {
     var root = document.getElementById(containerId);
     if (!root) return null;
+    opts = opts || {};
+    var isRequired = !!opts.required;
 
     var state = {
       mode: 'UPLOAD', // 'URL' | 'UPLOAD'
       urls: [''],
-      uploadedFiles: []
+      uploadedFiles: [],
+      uploadingCount: 0,
+      uploadingText: '',
+      failedFiles: []
     };
+
+    function syncParentSubmitState() {
+      var form = root.closest ? root.closest('form') : null;
+      if (!form) return;
+      var submitBtns = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+      submitBtns.forEach(function (btn) {
+        if (!btn.dataset.origLabel && btn.tagName === 'BUTTON') {
+          btn.dataset.origLabel = btn.innerHTML;
+        }
+        if (state.uploadingCount > 0) {
+          btn.disabled = true;
+          btn.classList.add('opacity-60', 'cursor-not-allowed');
+          if (btn.tagName === 'BUTTON') {
+            btn.textContent = 'Menunggu Upload Bukti Selesai...';
+          }
+        } else {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+          if (btn.dataset.origLabel && btn.tagName === 'BUTTON') {
+            btn.innerHTML = btn.dataset.origLabel;
+          }
+        }
+      });
+    }
 
     function render() {
       var urlCount = state.urls.map(function (u) { return u.trim(); }).filter(Boolean).length;
       var fileCount = state.uploadedFiles.length;
+      var totalCount = urlCount + fileCount;
+      var reqMark = isRequired ? ' <span class="text-rose-600 font-extrabold">*</span>' : '';
+      var badgeCls = state.uploadingCount > 0 ? 'badge-warn' : (totalCount > 0 ? 'badge-ok' : 'badge-info');
+      var badgeLabel = state.uploadingCount > 0
+        ? ('Mengunggah (' + state.uploadingCount + ')...')
+        : ('Total: ' + totalCount + ' lampiran');
+
       var html =
         '<div class="evidence-card space-y-3">' +
           '<div class="flex items-center justify-between flex-wrap gap-2">' +
             '<div class="flex items-center gap-2">' +
               '<span class="w-7 h-7 rounded-lg bg-sky-700 text-white flex items-center justify-center shrink-0">' + iconSvg('upload', 'w-4 h-4') + '</span>' +
-              '<span class="flat-label mb-0 text-sky-950">Lampiran Bukti Kegiatan (URL &amp; Upload Drive digabung otomatis)</span>' +
+              '<span class="flat-label mb-0 text-sky-950">Lampiran Bukti Kegiatan (URL &amp; Upload Drive digabung otomatis)' + reqMark + '</span>' +
             '</div>' +
-            '<span class="flat-badge badge-info">Total: ' + (urlCount + fileCount) + ' lampiran</span>' +
+            '<span class="flat-badge ' + badgeCls + '">' + badgeLabel + '</span>' +
           '</div>' +
           '<div class="morph-switch-track" data-mode="' + state.mode + '">' +
             '<div class="morph-switch-thumb"></div>' +
@@ -1073,6 +1109,22 @@
               iconSvg('upload', 'w-4 h-4') + '<span>Unggah ke Drive' + (fileCount ? ' (' + fileCount + ')' : '') + '</span>' +
             '</button>' +
           '</div>';
+
+      if (state.uploadingCount > 0) {
+        html += '<div id="' + containerId + '-upload-status" class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-bold flex items-center gap-2">' +
+          '<span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-amber-700 border-t-transparent animate-spin shrink-0"></span>' +
+          '<span>' + escapeHtml(state.uploadingText || ('Sedang mengunggah ' + state.uploadingCount + ' file ke Drive... Belum bisa menyimpan sebelum upload selesai.')) + '</span>' +
+        '</div>';
+      } else if (state.failedFiles.length > 0) {
+        html += '<div id="' + containerId + '-upload-status" class="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-1">' +
+          '<div class="font-extrabold">Sebagian berkas gagal diunggah ke Drive:</div>' +
+          '<ul class="list-disc pl-4 space-y-0.5">' +
+            state.failedFiles.map(function (ff) {
+              return '<li><strong>' + escapeHtml(ff.name) + '</strong>: ' + escapeHtml(ff.reason) + '</li>';
+            }).join('') +
+          '</ul>' +
+        '</div>';
+      }
 
       if (state.mode === 'URL') {
         html += '<div class="space-y-2 morph-panel">';
@@ -1085,23 +1137,24 @@
         html += '<button type="button" data-add-url class="flat-btn flat-btn-info text-xs py-1.5">' + iconSvg('plus', 'w-3.5 h-3.5') + ' Tambah Tautan</button></div>';
       } else {
         html += '<div class="space-y-3 morph-panel">' +
-          '<label class="evidence-dropzone">' +
-            '<input type="file" accept="image/*,application/pdf" multiple data-ev-file-input class="hidden">' +
-            '<div class="text-sky-800 font-bold text-sm flex items-center justify-center gap-2">' + iconSvg('upload', 'w-4 h-4') + ' Pilih Foto atau PDF Bukti KBM</div>' +
+          '<label class="evidence-dropzone' + (state.uploadingCount > 0 ? ' opacity-60 pointer-events-none' : '') + '">' +
+            '<input type="file" accept="image/*,application/pdf" multiple data-ev-file-input ' + (state.uploadingCount > 0 ? 'disabled' : '') + ' class="hidden">' +
+            '<div class="text-sky-800 font-bold text-sm flex items-center justify-center gap-2">' + iconSvg('upload', 'w-4 h-4') + (state.uploadingCount > 0 ? ' Sedang Mengunggah ke Drive...' : ' Pilih Foto atau PDF Bukti KBM') + '</div>' +
             '<p class="text-xs text-slate-600 mt-1">Foto otomatis dikompres &amp; disimpan ke Google Drive sekolah (PDF maks 3 MB)</p>' +
-          '</label>' +
-          '<div id="' + containerId + '-upload-status" class="text-xs text-sky-900 font-bold hidden"></div>';
+          '</label>';
 
         if (state.uploadedFiles.length) {
           html += '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">';
           state.uploadedFiles.forEach(function (f, idx) {
             var isPdf = String(f.mimeType || '').indexOf('pdf') !== -1 || /\.pdf$/i.test(f.fileName || '');
             var thumb = !isPdf ? (f.thumbnailUrl || getDriveThumbUrl(f.url || f.fileId)) : '';
-            html += '<div class="relative border-2 border-sky-300 rounded-xl overflow-hidden bg-white">' +
+            html += '<div class="relative border-2 border-emerald-400 rounded-xl overflow-hidden bg-white">' +
               (thumb
                 ? '<img src="' + escapeHtml(thumb) + '" alt="Bukti" class="w-full h-20 object-cover">'
                 : '<div class="w-full h-20 flex flex-col items-center justify-center bg-sky-50 text-sky-700 text-xs font-bold">' + iconSvg('recap', 'w-6 h-6') + '<span>PDF</span></div>') +
-              '<div class="p-1.5 text-[11px] font-semibold truncate text-slate-800 bg-sky-50 border-t border-sky-200">' + escapeHtml(f.fileName || f.label || ('File ' + (idx + 1))) + '</div>' +
+              '<div class="px-1.5 py-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border-t border-emerald-200 flex items-center gap-1">' +
+                '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span><span class="truncate">' + escapeHtml(f.fileName || f.label || ('File ' + (idx + 1))) + '</span>' +
+              '</div>' +
               '<button type="button" data-del-file="' + idx + '" class="absolute top-1.5 right-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full p-1.5 border border-white shadow" title="Hapus &amp; Buang ke Trash Drive">' + iconSvg('trash', 'w-3.5 h-3.5') + '</button>' +
               '</div>';
           });
@@ -1112,6 +1165,7 @@
       html += '</div>';
       root.innerHTML = html;
       bindEvents();
+      syncParentSubmitState();
     }
 
     function bindEvents() {
@@ -1137,6 +1191,10 @@
 
       root.querySelectorAll('[data-del-file]').forEach(function (btn) {
         btn.addEventListener('click', async function () {
+          if (state.uploadingCount > 0) {
+            showToast('Tunggu proses unggah selesai sebelum menghapus berkas.', 'warn');
+            return;
+          }
           var i = parseInt(btn.getAttribute('data-del-file'), 10);
           var item = state.uploadedFiles[i];
           if (!item) return;
@@ -1160,62 +1218,120 @@
       if (fileInp) {
         fileInp.addEventListener('change', async function () {
           var files = Array.prototype.slice.call(fileInp.files || []);
+          try { fileInp.value = ''; } catch (e) {}
           if (!files.length) return;
-          var stEl = document.getElementById(containerId + '-upload-status');
-          if (stEl) {
-            stEl.classList.remove('hidden');
-            stEl.textContent = 'Memproses & mengunggah ' + files.length + ' berkas ke Drive...';
-          }
-          var tasks = files.map(function (file) {
-            var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-            if (isPdf && file.size > 3 * 1024 * 1024) {
-              showToast('File PDF "' + file.name + '" melebihi batas 3 MB.', 'warn');
-              return Promise.resolve();
-            }
-            var prep = isPdf ? readBinaryFileAsDataUrl(file) : compressImageFile(file, 960, 0.74);
-            return prep.then(function (comp) {
-              return apiCall('uploadFileToDrive', {
-                base64: comp.dataUrl,
-                fileName: comp.fileName,
-                mimeType: comp.mimeType,
-                subFolder: subFolder || 'BuktiJurnal'
-              });
-            }).then(function (up) {
-              if (up && up.ok) {
+
+          state.failedFiles = [];
+          state.uploadingCount += files.length;
+          var successCount = 0;
+
+          try {
+            for (var fi = 0; fi < files.length; fi++) {
+              var file = files[fi];
+              var fName = file.name || ('berkas_' + (fi + 1));
+              state.uploadingText = 'Mengunggah (' + (fi + 1) + '/' + files.length + '): ' + fName + ' ... Harap tunggu sampai aman tersimpan.';
+              render();
+
+              try {
+                var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(fName);
+                var isImg = (file.type && file.type.indexOf('image/') === 0) || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(fName);
+                if (!isPdf && !isImg) {
+                  throw new Error('Format file tidak didukung (hanya JPG/PNG/WEBP/PDF).');
+                }
+                if (isPdf && file.size > 3 * 1024 * 1024) {
+                  throw new Error('Ukuran PDF melebihi batas maksimal 3 MB.');
+                }
+
+                var comp = isPdf ? await readBinaryFileAsDataUrl(file) : await compressImageFile(file, 960, 0.74);
+                if (!isPdf && comp && comp.dataUrl && comp.dataUrl.length > 4200000) {
+                  comp = await compressImageFile(file, 760, 0.58);
+                }
+                if (!comp || !comp.dataUrl || comp.dataUrl.length > 4800000) {
+                  throw new Error('Ukuran file hasil kompres masih terlalu besar untuk Drive.');
+                }
+
+                var up = await apiCall('uploadFileToDrive', {
+                  base64: comp.dataUrl,
+                  fileName: comp.fileName,
+                  mimeType: comp.mimeType,
+                  subFolder: subFolder || 'BuktiJurnal'
+                }, { timeoutMs: 90000 });
+
+                if (!up || !up.ok || !up.fileId || !up.url) {
+                  throw new Error((up && up.error) || 'Drive tidak mengembalikan File ID / URL yang valid.');
+                }
+
                 state.uploadedFiles.push({
                   type: 'UPLOAD',
                   fileId: up.fileId,
-                  fileName: up.fileName,
-                  mimeType: up.mimeType,
+                  fileName: up.fileName || comp.fileName,
+                  mimeType: up.mimeType || comp.mimeType,
                   url: up.url,
-                  thumbnailUrl: up.thumbnailUrl
+                  thumbnailUrl: up.thumbnailUrl || getDriveThumbUrl(up.fileId)
                 });
-              } else {
-                showToast((up && up.error) || 'Gagal mengunggah berkas.', 'error');
+                successCount++;
+              } catch (err) {
+                state.failedFiles.push({ name: fName, reason: (err && err.message) || 'Gagal upload' });
+                showToast('Gagal upload "' + fName + '": ' + ((err && err.message) || 'Error'), 'error');
+              } finally {
+                state.uploadingCount = Math.max(0, state.uploadingCount - 1);
               }
-            }).catch(function (err) {
-              showToast(err.message, 'error');
-            });
-          });
-          await Promise.all(tasks);
-          render();
-          showToast('Unggahan selesai.', 'success');
+            }
+          } finally {
+            state.uploadingCount = 0;
+            state.uploadingText = '';
+            render();
+            if (successCount > 0 && !state.failedFiles.length) {
+              showToast(successCount + ' file bukti terupload aman ke Google Drive.', 'success');
+            } else if (state.failedFiles.length > 0 && successCount > 0) {
+              showToast(successCount + ' file berhasil, ' + state.failedFiles.length + ' file gagal diunggah.', 'warn');
+            }
+          }
         });
       }
     }
 
     render();
 
+    function buildCombined() {
+      var cleanUrls = state.urls.map(function (u) { return u.trim(); }).filter(Boolean).map(function (u, i) {
+        return { type: 'URL', label: 'Tautan ' + (i + 1), url: u, thumbnailUrl: getDriveThumbUrl(u) };
+      });
+      var cleanFiles = state.uploadedFiles.filter(function (f) { return !!(f && (f.fileId || f.url)); }).map(function (f) {
+        return { type: 'UPLOAD', fileId: f.fileId || '', label: f.fileName || f.label || 'File', fileName: f.fileName || f.label, mimeType: f.mimeType || '', url: f.url, thumbnailUrl: f.thumbnailUrl || '' };
+      });
+      return { cleanUrls: cleanUrls, cleanFiles: cleanFiles, combined: cleanFiles.concat(cleanUrls) };
+    }
+
     return {
+      isUploading: function () { return state.uploadingCount > 0; },
+      hasFailed: function () { return state.failedFiles.length > 0; },
+      validate: function (vOpts) {
+        vOpts = vOpts || {};
+        var req = vOpts.required !== undefined ? vOpts.required : isRequired;
+        if (state.uploadingCount > 0) {
+          return { ok: false, error: 'Proses upload file bukti ke Google Drive belum selesai! Mohon tunggu hingga upload selesai.' };
+        }
+        var b = buildCombined();
+        for (var i = 0; i < b.cleanUrls.length; i++) {
+          if (!/^https?:\/\/[^\s]+$/i.test(b.cleanUrls[i].url)) {
+            return { ok: false, error: 'Tautan URL bukti harus valid dan diawali http:// atau https://.' };
+          }
+        }
+        if (req && b.combined.length === 0) {
+          if (state.failedFiles.length > 0) {
+            return { ok: false, error: 'Upload file bukti sebelumnya gagal. Silakan unggah ulang sampai aman tersimpan di Drive.' };
+          }
+          return { ok: false, error: 'Lampiran Bukti Kegiatan (*) wajib diisi (unggah file ke Drive atau masukkan Tautan URL).' };
+        }
+        if (state.failedFiles.length > 0 && b.cleanFiles.length === 0 && state.mode === 'UPLOAD') {
+          return { ok: false, error: 'Terdapat berkas gagal unggah (' + state.failedFiles[0].name + '). Pastikan berkas terupload aman sebelum menyimpan.' };
+        }
+        return { ok: true };
+      },
       getValue: function () {
-        var cleanUrls = state.urls.map(function (u) { return u.trim(); }).filter(Boolean).map(function (u, i) {
-          return { type: 'URL', label: 'Tautan ' + (i + 1), url: u, thumbnailUrl: getDriveThumbUrl(u) };
-        });
-        var cleanFiles = state.uploadedFiles.map(function (f) {
-          return { type: 'UPLOAD', fileId: f.fileId || '', label: f.fileName || f.label || 'File', fileName: f.fileName || f.label, mimeType: f.mimeType || '', url: f.url, thumbnailUrl: f.thumbnailUrl || '' };
-        });
-        var combined = cleanFiles.concat(cleanUrls);
-        return { mode: cleanFiles.length ? 'UPLOAD' : 'URL', list: combined };
+        var b = buildCombined();
+        return { mode: b.cleanFiles.length ? 'UPLOAD' : 'URL', list: b.combined };
       },
       setValue: function (mode, list) {
         list = Array.isArray(list) ? list : [];
@@ -1232,6 +1348,9 @@
         });
         state.uploadedFiles = upList;
         state.urls = urlList.length ? urlList : [''];
+        state.uploadingCount = 0;
+        state.uploadingText = '';
+        state.failedFiles = [];
         state.mode = upList.length ? 'UPLOAD' : (mode === 'URL' ? 'URL' : 'UPLOAD');
         render();
       },
@@ -1239,6 +1358,9 @@
         state.mode = 'UPLOAD';
         state.urls = [''];
         state.uploadedFiles = [];
+        state.uploadingCount = 0;
+        state.uploadingText = '';
+        state.failedFiles = [];
         render();
       }
     };

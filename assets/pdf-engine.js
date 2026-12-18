@@ -146,6 +146,119 @@
     return 40;
   }
 
+  function wrapTextStrict(doc, text, maxWidthMm) {
+    var safe = toPdfSafeText(text);
+    if (!safe || safe === '-') return ['-'];
+    var rawLines = String(safe).split('\n');
+    var out = [];
+    var breakChars = '/?&=-_#.,:;';
+
+    rawLines.forEach(function (rawLn) {
+      var words = rawLn.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return;
+      var cur = '';
+
+      function flushLine() {
+        if (cur) { out.push(cur); cur = ''; }
+      }
+
+      function pushLongToken(tok) {
+        var i = 0;
+        while (i < tok.length) {
+          var end = tok.length;
+          while (end > i + 1 && doc.getTextWidth(tok.slice(i, end)) > maxWidthMm) {
+            end--;
+          }
+          if (end < tok.length && end - i > 6) {
+            var bestBreak = -1;
+            for (var k = end - 1; k >= i + Math.floor((end - i) * 0.55); k--) {
+              if (breakChars.indexOf(tok.charAt(k)) !== -1) {
+                bestBreak = k + 1;
+                break;
+              }
+            }
+            if (bestBreak > i) end = bestBreak;
+          }
+          out.push(tok.slice(i, end));
+          i = end;
+        }
+      }
+
+      words.forEach(function (w) {
+        var cand = cur ? (cur + ' ' + w) : w;
+        if (doc.getTextWidth(cand) <= maxWidthMm) {
+          cur = cand;
+        } else {
+          flushLine();
+          if (doc.getTextWidth(w) <= maxWidthMm) {
+            cur = w;
+          } else {
+            pushLongToken(w);
+          }
+        }
+      });
+      flushLine();
+    });
+
+    return out.length ? out : ['-'];
+  }
+
+  function drawHeaderWithWrappedLinks(doc, startY, opts) {
+    opts = opts || {};
+    var pageW = doc.internal.pageSize.getWidth();
+    var centerX = pageW / 2;
+    var maxW = pageW - 28;
+    var y = startY;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(15, 23, 42);
+    doc.text(toPdfSafeText(opts.title), centerX, y + 1, { align: 'center' });
+    y += 5.5;
+
+    if (opts.categoryText) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(15, 118, 110);
+      var catLines = wrapTextStrict(doc, opts.categoryText, maxW);
+      catLines.forEach(function (ln) {
+        doc.text(ln, centerX, y, { align: 'center' });
+        y += 4.3;
+      });
+    }
+
+    if (opts.filterText) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.4);
+      doc.setTextColor(71, 85, 105);
+      var fltLines = wrapTextStrict(doc, opts.filterText, maxW);
+      fltLines.forEach(function (ln) {
+        doc.text(ln, centerX, y, { align: 'center' });
+        y += 4.0;
+      });
+    }
+
+    var sumber = String(opts.sumberUrl || '').trim();
+    if (sumber) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      doc.setTextColor(3, 105, 161);
+      var sumberLbl = 'Sumber Data: ' + toPdfSafeText(sumber);
+      var sumLines = wrapTextStrict(doc, sumberLbl, maxW);
+      var isHttp = /^https?:\/\//i.test(sumber);
+      sumLines.forEach(function (ln) {
+        doc.text(ln, centerX, y + 0.5, { align: 'center' });
+        if (isHttp && typeof doc.link === 'function') {
+          var lw = doc.getTextWidth(ln);
+          doc.link(centerX - lw / 2, y - 2.8, lw, 3.8, { url: sumber });
+        }
+        y += 3.9;
+      });
+    }
+
+    return y + 3.5;
+  }
+
   function addFooterPageNumbers(doc) {
     var total = doc.internal.getNumberOfPages();
     var pageW = doc.internal.pageSize.getWidth();
@@ -365,7 +478,7 @@
       var rowSlice = flatItems.slice(rStart, rStart + cols);
       var rowHasImg = rowSlice.some(function (it) { return !!it.imgData; });
       var headerH = 5.5;
-      var bodyH = rowHasImg ? 29 : 12.5;
+      var bodyH = rowHasImg ? 29 : 16;
       var footerH = 5.5;
       var cardH = headerH + bodyH + footerH;
 
@@ -400,13 +513,13 @@
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(7.2);
           doc.setTextColor(3, 105, 161);
-          doc.text('Buka Tautan Bukti', x + cardW / 2, y + headerH + 4.8, { align: 'center' });
+          doc.text('Buka Tautan Bukti', x + cardW / 2, y + headerH + 4.6, { align: 'center' });
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(5.8);
+          doc.setFontSize(5.5);
           doc.setTextColor(71, 85, 105);
           var disp = linkUrl.replace(/^https?:\/\//i, '');
-          var wrapped = doc.splitTextToSize(toPdfSafeText(disp), cardW - 5);
-          doc.text(wrapped.slice(0, 2), x + 2.5, y + headerH + 8.5);
+          var wrapped = wrapTextStrict(doc, disp, cardW - 5);
+          doc.text(wrapped.slice(0, 3), x + 2.5, y + headerH + 8.0);
         }
 
         if (linkUrl && typeof doc.link === 'function') {
@@ -511,29 +624,11 @@
     var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     var y = await drawKopSurat(doc, settings);
 
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(15, 23, 42);
-    doc.text('LAPORAN REKAPITULASI KEHADIRAN SISWA', 105, y + 1, { align: 'center' });
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.setTextColor(71, 85, 105);
-    doc.text(toPdfSafeText(filterSummary), 105, y + 6, { align: 'center' });
-
-    var startTblY = y + 10;
-    var sumber = String(settings.linkHasilAbsen || '').trim();
-    if (sumber) {
-      doc.setFontSize(7.8);
-      doc.setTextColor(3, 105, 161);
-      var sumberLbl = 'Sumber Data: ' + toPdfSafeText(sumber);
-      doc.text(sumberLbl, 105, y + 10.5, { align: 'center' });
-      if (/^https?:\/\//i.test(sumber) && typeof doc.link === 'function') {
-        var tw = doc.getTextWidth(sumberLbl);
-        doc.link(105 - tw / 2, y + 7.5, tw, 4, { url: sumber });
-      }
-      startTblY = y + 14;
-    }
+    var startTblY = drawHeaderWithWrappedLinks(doc, y, {
+      title: 'LAPORAN REKAPITULASI KEHADIRAN SISWA',
+      filterText: filterSummary,
+      sumberUrl: settings.linkHasilAbsen
+    });
 
     // Ringkasan per siswa
     var summaryArr = summarizeAbsenByStudent(rows).map(function (s) {
@@ -621,30 +716,12 @@
     var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
     var y = await drawKopSurat(doc, settings);
 
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(15, 23, 42);
-    doc.text('LAPORAN JURNAL KEGIATAN BELAJAR MENGAJAR (KBM)', 148.5, y + 1, { align: 'center' });
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.setTextColor(71, 85, 105);
     var subText = toPdfSafeText(filterSummary) + (effSummary ? ('  |  ' + toPdfSafeText(effSummary)) : '');
-    doc.text(subText, 148.5, y + 6, { align: 'center' });
-
-    var startTblY = y + 10;
-    var sumber = String(settings.linkHasilJurnal || '').trim();
-    if (sumber) {
-      doc.setFontSize(7.8);
-      doc.setTextColor(3, 105, 161);
-      var sumberLbl = 'Sumber Data: ' + toPdfSafeText(sumber);
-      doc.text(sumberLbl, 148.5, y + 10.5, { align: 'center' });
-      if (/^https?:\/\//i.test(sumber) && typeof doc.link === 'function') {
-        var tw = doc.getTextWidth(sumberLbl);
-        doc.link(148.5 - tw / 2, y + 7.5, tw, 4, { url: sumber });
-      }
-      startTblY = y + 14;
-    }
+    var startTblY = drawHeaderWithWrappedLinks(doc, y, {
+      title: 'LAPORAN JURNAL KEGIATAN BELAJAR MENGAJAR (KBM)',
+      filterText: subText,
+      sumberUrl: settings.linkHasilJurnal
+    });
 
     var rowMeta = await prepareJurnalRowMeta(rows, sigMap, teacherInfo);
 
@@ -747,22 +824,12 @@
     var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     var y = await drawKopSurat(doc, settings);
 
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(15, 23, 42);
-    doc.text('REKAPITULASI PERINGKAT KETIDAKHADIRAN SISWA', 105, y + 1, { align: 'center' });
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(15, 118, 110);
-    doc.text('Kategori: ' + toPdfSafeText(categoryLabel), 105, y + 5.8, { align: 'center' });
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.2);
-    doc.setTextColor(71, 85, 105);
-    doc.text(toPdfSafeText(filterSummary), 105, y + 10.2, { align: 'center' });
-
-    var startTblY = y + 14;
+    var startTblY = drawHeaderWithWrappedLinks(doc, y, {
+      title: 'REKAPITULASI PERINGKAT KETIDAKHADIRAN SISWA',
+      categoryText: 'Kategori: ' + toPdfSafeText(categoryLabel),
+      filterText: filterSummary,
+      sumberUrl: settings.linkHasilAbsen
+    });
     doc.autoTable({
       startY: startTblY,
       margin: { left: 14, right: 14 },
