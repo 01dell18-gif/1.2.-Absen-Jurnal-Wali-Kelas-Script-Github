@@ -2,16 +2,16 @@
  * ============================================================================
  * SIGURU — Sistem Informasi Guru Terpadu (Absensi Murid & Jurnal KBM)
  * Dual-Host Backend: Google Apps Script Web App API (doGet / doPost / rpcCall)
- * Database Spreadsheet : 1pSL4ujUsXoD5x0tMw2slyftgCGxMnbOXVFo-VYWhNUQ
- * Google Drive Folder  : 1hTK1TcaEH0Etrc8SQgIdSHp-Z8u-9xuq
+ * Database Spreadsheet : 1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE
+ * Google Drive Folder  : 1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae
  * ============================================================================
  */
 
 var CONFIG = {
   APP_NAME: 'SIGURU',
   SCHEMA_VERSION: '3.5.0',
-  SPREADSHEET_ID: '1pSL4ujUsXoD5x0tMw2slyftgCGxMnbOXVFo-VYWhNUQ',
-  UPLOAD_FOLDER_ID: '1hTK1TcaEH0Etrc8SQgIdSHp-Z8u-9xuq',
+  SPREADSHEET_ID: '1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE',
+  UPLOAD_FOLDER_ID: '1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae',
   DEFAULT_LOGO_ID: '1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI',
   DEFAULT_KOP_ID: '1Z80pVGJv9v-GFwjE1_kBi_G9uRlR2gN7',
   DEFAULT_TTD_KEPSEK_ID: '1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI',

@@ -12,15 +12,15 @@
 | **Nama Aplikasi** | **SIGURU** — Sistem Informasi Guru Terpadu (Presensi Murid & Jurnal KBM) |
 | **Versi Frontend (`assets/config.js`)** | `v3.7.1` (`APP_VERSION`) |
 | **Versi Skema Backend (`backend/Code.gs`)** | `3.5.0` (`CONFIG.SCHEMA_VERSION`) |
-| **Spreadsheet Database ID** | `1pSL4ujUsXoD5x0tMw2slyftgCGxMnbOXVFo-VYWhNUQ` |
-| **Folder Upload Google Drive ID** | `1hTK1TcaEH0Etrc8SQgIdSHp-Z8u-9xuq` |
+| **Spreadsheet Database ID** | `1C-6d3S4-iuwvQnUP2zJ84uovi2oQ-caTr7jO0itdrpE` |
+| **Folder Upload Google Drive ID** | `1VHNMGtrx9ajVd_uEYnXyiNHvRu5GqOae` |
 | **Default Logo Sekolah ID** | `1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI` |
 | **Default Kop Surat ID** | `1Z80pVGJv9v-GFwjE1_kBi_G9uRlR2gN7` |
 | **Default TTD Kepala Sekolah URL** | `https://drive.google.com/thumbnail?id=1GUfUommgYjV-cnhU0tTB8kRJy8iXagkI` |
-| **Google Apps Script ID (`backend/.clasp.json`)** | `12YCv2po8xnBumj2vKJuWO_C_2SZ4q6cF1P83uQvKGv0Yc8WZzjHMoPNt` |
-| **Deployment ID Web App** | `AKfycbzsVSMcbHgDi8Oar4sRuZePqhsLSTROR_N0ej4h9nbJSnWXStnYot0vRU1U1SWtL5Y1` |
-| **Default URL `/exec` Web App** | `https://script.google.com/macros/s/AKfycbzsVSMcbHgDi8Oar4sRuZePqhsLSTROR_N0ej4h9nbJSnWXStnYot0vRU1U1SWtL5Y1/exec` |
-| **Repositori GitHub Target** | `https://github.com/Rixz-001/2026-S2-Absen-Jurnal-Wali.git` |
+| **Google Apps Script ID (`backend/.clasp.json`)** | `1wI93GR2S0LOBWHubhIUBFrCW8XBmvmYtWDz0gkpbM452yca7115CBSx7` |
+| **Deployment ID Web App** | `AKfycby0s3FZpqj4KAcm6FT-mUygo4ykbb4pgO_A3YnFAOCGKziKJC-a7lDQg7_co3U4xQZT` |
+| **Default URL `/exec` Web App** | `https://script.google.com/macros/s/AKfycby0s3FZpqj4KAcm6FT-mUygo4ykbb4pgO_A3YnFAOCGKziKJC-a7lDQg7_co3U4xQZT/exec` |
+| **Repositori GitHub Target** | `https://github.com/01dell18-gif/1.2.-Absen-Jurnal-Wali-Kelas-Script-Github.git` |
 | **Zona Waktu Backend** | `Asia/Makassar` (`WITA`) |
 
 ---
@@ -120,7 +120,7 @@ Seluruh tulis-baca memakai **Header-Mapped Row Builder** (tidak bergantung pada 
 5. **Uji sintaks sebelum push**:
    - Jalankan validasi sintaks JS/GS (`Code.gs`, `assets/*.js`, dan script inline semua `*.html`).
 6. **Deploy dua arah setelah update**:
-   - Backend: `cd backend && npx @google/clasp push --force && npx @google/clasp deploy -i AKfycbzsVSMcbHgDi8Oar4sRuZePqhsLSTROR_N0ej4h9nbJSnWXStnYot0vRU1U1SWtL5Y1 -d "SIGURU <versi>"` (catatan: otorisasi browser diperlukan 1 kali apabila scope OAuth berubah).
+   - Backend: `cd backend && npx @google/clasp push --force && npx @google/clasp deploy -i AKfycby0s3FZpqj4KAcm6FT-mUygo4ykbb4pgO_A3YnFAOCGKziKJC-a7lDQg7_co3U4xQZT -d "SIGURU <versi>"` (catatan: otorisasi browser diperlukan 1 kali apabila scope OAuth berubah).
    - Frontend/Repo: `git add -A && git commit -m "..." && git push origin main` ke GitHub (atau gunakan `push-otomatis.cmd`).
 7. **Perbarui `Catatan.md` ini** setiap kali menambah fitur, endpoint, halaman HTML, kolom sheet, atau deployment ID baru.
 
