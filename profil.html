@@ -65,7 +65,7 @@
         </div>
 
         <!-- Ubah Password Opsional -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+        <div id="sec-keamanan-password" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
           <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Ubah Kata Sandi (Opsional)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -115,6 +115,17 @@
       document.getElementById('prof-nama').value = user.namaGuru || user.namaLengkap || '';
       document.getElementById('prof-nip').value = user.nip || '';
       document.getElementById('prof-kelas').value = user.kelas || '-';
+
+      if (window.location.hash === '#sec-keamanan-password') {
+        var secPass = document.getElementById('sec-keamanan-password');
+        if (secPass) {
+          setTimeout(function () {
+            secPass.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            var curPassInp = document.getElementById('prof-cur-pass');
+            if (curPassInp) curPassInp.focus();
+          }, 120);
+        }
+      }
 
       var pad = AppCore.createSignaturePad('canvas-ttd-profil');
       var imgPrev = document.getElementById('img-ttd-preview');

@@ -551,6 +551,8 @@
       upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
       edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
       eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+      lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      chevron: '<polyline points="6 9 12 15 18 9"/>',
       check: '<polyline points="20 6 9 17 4 12"/>',
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
       refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
@@ -884,10 +886,32 @@
             : '') +
           (isGuest
             ? '<a href="login.html" class="flat-btn flat-btn-primary text-xs py-1.5 px-3">' + iconSvg('login', 'w-3.5 h-3.5') + '<span>Login</span></a>'
-            : '<a href="profil.html" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 no-underline">' +
-                '<span class="w-6 h-6 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px] font-bold">' + escapeHtml((user.namaGuru || user.username || 'U').charAt(0).toUpperCase()) + '</span>' +
-                '<span class="hidden sm:inline max-w-[130px] truncate">' + escapeHtml(user.namaGuru || user.username) + '</span>' +
-              '</a>') +
+            : '<div class="action-dd-wrap" id="header-profile-dd">' +
+                '<button type="button" data-dd-trigger class="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition" aria-label="Menu Profil" title="Menu Profil &amp; Akun">' +
+                  '<span class="w-6 h-6 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px] font-bold shrink-0">' + escapeHtml((user.namaGuru || user.namaLengkap || user.username || 'U').charAt(0).toUpperCase()) + '</span>' +
+                  '<span class="hidden sm:inline max-w-[130px] truncate">' + escapeHtml(user.namaGuru || user.namaLengkap || user.username) + '</span>' +
+                  iconSvg('chevron', 'w-3.5 h-3.5 text-slate-400 shrink-0') +
+                '</button>' +
+                '<div class="action-dd-menu" style="min-width:225px">' +
+                  '<div class="px-2.5 py-2 border-b border-slate-100 mb-1">' +
+                    '<div class="text-xs font-extrabold text-slate-900 truncate">' + escapeHtml(user.namaGuru || user.namaLengkap || user.username) + '</div>' +
+                    '<div class="text-[11px] text-slate-500 truncate">' + escapeHtml(role) + ' &middot; @' + escapeHtml(user.username || '-') + '</div>' +
+                  '</div>' +
+                  '<a href="profil.html" class="action-dd-item no-underline">' +
+                    iconSvg('profile', 'w-4 h-4 text-teal-700 shrink-0') +
+                    '<span>Profil &amp; TTD Saya</span>' +
+                  '</a>' +
+                  '<a href="profil.html#sec-keamanan-password" class="action-dd-item no-underline">' +
+                    iconSvg('lock', 'w-4 h-4 text-sky-700 shrink-0') +
+                    '<span>Keamanan Password</span>' +
+                  '</a>' +
+                  '<div class="border-t border-slate-100 my-1"></div>' +
+                  '<button type="button" id="btn-header-logout" class="action-dd-item text-red-700 hover:bg-red-50">' +
+                    iconSvg('logout', 'w-4 h-4 text-red-600 shrink-0') +
+                    '<span>Keluar Akun</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>') +
         '</div>' +
       '</header>';
 
@@ -925,6 +949,9 @@
 
       var btnLogout = document.getElementById('btn-sidebar-logout');
       if (btnLogout) btnLogout.addEventListener('click', doLogout);
+
+      var btnHeaderLogout = document.getElementById('btn-header-logout');
+      if (btnHeaderLogout) btnHeaderLogout.addEventListener('click', doLogout);
 
       var btnCache = document.getElementById('btn-header-clear-cache');
       if (btnCache) btnCache.addEventListener('click', function () { clearAllWebCacheAndReload(btnCache); });

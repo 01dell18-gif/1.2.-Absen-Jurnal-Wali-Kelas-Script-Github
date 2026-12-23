@@ -4,9 +4,10 @@
  */
 window.APP_CONFIG = {
   APP_NAME: 'SIGURU',
-  APP_VERSION: 'v3.8.4',
-  VERSION_DATE: '19 Des 2026',
+  APP_VERSION: 'v3.8.5',
+  VERSION_DATE: '23 Des 2026',
   VERSION_NOTES: [
+    'Penambahan menu dropdown pada ikon profil di header untuk akses cepat Profil & TTD Saya, Keamanan Password, dan Keluar Akun.',
     'Penyelarasan tombol penting navigasi bawah mobile di seluruh halaman termasuk login.html (Beranda, Rekap Absen, Jurnal Guru, Jurnal Murid, Login) & label Hasil Jurnal pada Guru Mapel.',
     'Perbaikan tampilan drawer Sidebar mode mobile: menyembunyikan teks nama user di atas tombol Buka Web Publik & menyesuaikan tinggi sidebar agar tombol Keluar tampil penuh di atas bar navigasi bawah.',
     'Penambahan tombol pintasan Buka Web Publik di Sidebar & Topbar khusus untuk role Admin (melengkapi tombol di Hero Banner Dashboard).',
